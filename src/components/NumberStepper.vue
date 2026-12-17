@@ -19,7 +19,9 @@ const props = defineProps({
   modelValue: { type: Number },
   min: { type: Number, default: 0 },
   max: { type: Number, default: 100 },
-  defaultVal: { type: Number, default: 24 },
+  // Shown and stepped from while modelValue is unset, and emitted when the field is emptied.
+  // Without one, an emptied field goes back to its value.
+  defaultVal: { type: Number, default: undefined },
   step: { type: Number, default: 1 }
 })
 
@@ -31,8 +33,13 @@ const formatVal = (val) => {
   return parseFloat(parseFloat(val).toFixed(decimals));
 }
 
+const currentVal = () => {
+  if (props.modelValue !== null && props.modelValue !== undefined) return props.modelValue
+  return props.defaultVal ?? props.min
+}
+
 const increment = () => {
-  let val = props.modelValue === null || props.modelValue === undefined ? props.defaultVal : props.modelValue
+  let val = currentVal()
   if (val + props.step <= props.max) {
     emit('update:modelValue', formatVal(val + props.step))
   } else {
@@ -41,7 +48,7 @@ const increment = () => {
 }
 
 const decrement = () => {
-  let val = props.modelValue === null || props.modelValue === undefined ? props.defaultVal : props.modelValue
+  let val = currentVal()
   if (val - props.step >= props.min) {
     emit('update:modelValue', formatVal(val - props.step))
   } else {
@@ -56,7 +63,8 @@ const handleWheel = (e) => {
 
 const onInput = (e) => {
   let val = parseFloat(e.target.value)
-  if (!isNaN(val)) {
+  // Out-of-range values (e.g. a 0 typed on the way to 0.5) wait for the blur, which clamps them.
+  if (!isNaN(val) && val >= props.min && val <= props.max) {
     emit('update:modelValue', val)
   }
 }
@@ -64,7 +72,12 @@ const onInput = (e) => {
 const onBlur = (e) => {
   let val = parseFloat(e.target.value)
   if (isNaN(val)) {
-    emit('update:modelValue', props.defaultVal)
+    if (props.defaultVal !== undefined) {
+      emit('update:modelValue', props.defaultVal)
+      e.target.value = props.defaultVal
+    } else {
+      e.target.value = currentVal()
+    }
     return
   }
   if (val < props.min) val = props.min
