@@ -31,7 +31,9 @@ content.
     The imported file replaces the project in the app: its labels, its decks and its settings. It doesn't add to them,
     and the app doesn't ask first. Export the current project before you import another one, if you want to keep it.
 
-A file from an older version of the app is updated while it loads. If the file is not a JSON file at all, the app says
-"Invalid JSON file" and keeps the project as it was. Import only files that the app exported.
+A file from an older version of the app is updated while it loads. A file without labels is an empty project: the
+label library is empty after the import. If the file is not a JSON file at all, or a JSON file that holds no project
+(neither decks nor labels), the app says "Invalid JSON file" and keeps the project as it was. Import only files that the
+app exported.
 
 [Backing up your labels](../guides/backup.md) shows how to keep a copy and how to move the project to another computer.

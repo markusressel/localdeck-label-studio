@@ -294,18 +294,24 @@ export function createStore({ storage = globalThis.localStorage } = {}) {
     return data
   }
 
+  // A project is an object with a decks or a labels array; anything else
+  // (an empty object, an array, a number) would silently reset the project
+  const isProjectObject = (data) =>
+    data !== null && typeof data === 'object' && !Array.isArray(data) &&
+    (Array.isArray(data.decks) || Array.isArray(data.labels))
+
+  // Replaces the whole project, labels included; throws and changes nothing if
+  // `data` is not a project. Returns whether the project has labels.
   const loadStateFromObject = (data) => {
+    if (!isProjectObject(data)) throw new Error('Not a LocalDeck Label Studio project')
     migrateState(data)
     for (const [key, setting] of Object.entries(persistedSettings)) {
       if (data[key] !== undefined && data[key] !== null) setting.value = data[key]
     }
-    decks.value = data.decks || createDefaultDecks()
+    decks.value = data.decks?.length ? data.decks : createDefaultDecks()
     activeDeckId.value = data.activeDeckId || decks.value[0].id
-    if (data.labels && data.labels.length > 0) {
-      labels.value = data.labels
-      return true
-    }
-    return false
+    labels.value = Array.isArray(data.labels) ? data.labels : []
+    return labels.value.length > 0
   }
 
   const loadState = () => {
