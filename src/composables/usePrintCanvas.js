@@ -1,5 +1,6 @@
 import { ref, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useStore } from './useStore.js'
+import { moveLabels } from '../utils/printGrid.js'
 
 const MM_TO_PX = 96 / 25.4
 const MIN_ZOOM = 0.3
@@ -139,26 +140,7 @@ export function usePrintCanvas() {
     if (!data) return
     const payload = JSON.parse(data)
 
-    const targetCol = targetIndex % cols.value
-    const targetRow = Math.floor(targetIndex / cols.value)
-
-    const newGrid = [...printGrid.value]
-    payload.forEach(item => newGrid[item.sourceIdx] = null)
-
-    payload.forEach(item => {
-      const c = targetCol + item.dc
-      const r = targetRow + item.dr
-      if (c >= 0 && c < cols.value && r >= 0 && r < rows.value) {
-        const idx = r * cols.value + c
-        if (payload.length === 1) {
-          newGrid[item.sourceIdx] = printGrid.value[idx] // swap
-        }
-        newGrid[idx] = item.id
-      } else {
-        newGrid[item.sourceIdx] = item.id // bounce back
-      }
-    })
-    printGrid.value = newGrid
+    printGrid.value = moveLabels(printGrid.value, payload, targetIndex, cols.value, rows.value)
     selectedPrintSlots.value.clear()
   }
 

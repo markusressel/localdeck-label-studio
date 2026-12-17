@@ -28,7 +28,7 @@
 | Drag a label on the sheet | Moves it, or swaps it with the label in its new place. |
 | Drag on the empty sheet | Selects the labels in the box. |
 | ++shift++ + drag | Adds the labels in the box to the selection. |
-| Drag one of several selected labels | Moves them all. |
+| Drag one of several selected labels | Moves them all, unless one would land on a label that is not selected. |
 | Mouse wheel over the sheet | Zooms in and out. |
 | Middle mouse button + drag, or ++space++ + drag | Moves the view. |
 

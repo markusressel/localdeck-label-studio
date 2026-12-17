@@ -34,9 +34,9 @@ line.
 - **Move a label:** drag it to another place. If the place is taken, the two labels swap.
 - **Move several labels:** drag a box around them, starting on the empty sheet, or hold Shift and drag a box to add
   labels to those already selected. Then drag one of the selected labels: the others keep their distance to it. A
-  label that would land outside the sheet stays where it was. Drop several labels only onto free places: a label that
-  was already in one of those places leaves the sheet. To get it back, tick or untick any label, or open the print view
-  again: it then goes into the first free place.
+  label that would land outside the sheet stays where it was. If one of the labels would land on a place where another
+  label stays, for example one that is not selected, nothing moves and no label is lost: drag them to free places
+  instead.
 - **Zoom:** turn the mouse wheel over the sheet.
 - **Pan:** drag with the middle mouse button, or hold Space and drag.
 
