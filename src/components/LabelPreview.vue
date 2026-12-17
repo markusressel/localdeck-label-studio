@@ -37,7 +37,7 @@
             class="label-icon-container draggable-content" 
             :class="{ 'is-draggable': isCtrlPressed, 'is-dragging': currentlyDragging === 'icon', 'snapped-x': currentlyDragging === 'icon' && snappedX, 'snapped-y': currentlyDragging === 'icon' && snappedY }"
             :key="label.icon"
-            @mousedown.stop="onMouseDown($event, 'icon')"
+            @mousedown="onMouseDown($event, 'icon')"
             :style="{ 
               fontSize: effectiveIconSize + 'px', 
               color: isColorTransparent(effectiveIconColor) ? '#000' : effectiveIconColor,
@@ -58,7 +58,7 @@
             v-if="label.text" 
             class="label-text draggable-content"
             :class="{ 'is-draggable': isCtrlPressed, 'is-dragging': currentlyDragging === 'text', 'snapped-x': currentlyDragging === 'text' && snappedX, 'snapped-y': currentlyDragging === 'text' && snappedY }"
-            @mousedown.stop="onMouseDown($event, 'text')"
+            @mousedown="onMouseDown($event, 'text')"
             :style="{ 
               fontSize: effectiveTextSize + 'px', 
               color: isColorTransparent(effectiveTextColor) ? '#000' : effectiveTextColor,
@@ -146,6 +146,8 @@ onMounted(() => {
 const onMouseDown = (e, target) => {
   if (!e.ctrlKey && !e.metaKey) return
   e.preventDefault()
+  // Only a positioning drag is kept from the print sheet, which pans and box-selects on mousedown
+  e.stopPropagation()
 
   const startX = e.clientX
   const startY = e.clientY
