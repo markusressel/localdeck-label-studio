@@ -72,10 +72,10 @@ label and fills the space above the text, keeping its proportions. A picture wit
 example) looks best. **Remove** under the button takes the picture off, and the label shows its icon again.
 
 !!! warning "Use small pictures"
-    The picture is saved inside the project, in your browser. Browsers keep only about 5 MB per web site, and the app
-    shows no warning when the project no longer fits: your newest changes are then not saved. A label is about 14 mm
-    wide, so a picture of a few hundred pixels is plenty. [Export](saving.md#export) the project now and then to keep
-    a copy.
+    The picture is saved inside the project, in your browser. Browsers keep only about 5 MB per web site. When the
+    project no longer fits, your newest changes are not saved, and the app says so above the deck (see
+    [Saving and loading](saving.md#saved-as-you-work)). A label is about 14 mm wide, so a picture of a few hundred
+    pixels is plenty. [Export](saving.md#export) the project now and then to keep a copy.
 
 ## Text
 

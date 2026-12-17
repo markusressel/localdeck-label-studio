@@ -327,8 +327,18 @@ export function createStore({ storage = globalThis.localStorage } = {}) {
     labels: labels.value
   })
 
+  // True while the last autosave failed, e.g. when big pictures exceed the
+  // browser's storage quota; the app shows a warning until a save succeeds
+  const saveFailed = ref(false)
+
   const saveState = () => {
-    storage.setItem(STORAGE_KEY, JSON.stringify(getStateObject()))
+    try {
+      storage.setItem(STORAGE_KEY, JSON.stringify(getStateObject()))
+      saveFailed.value = false
+    } catch (e) {
+      console.error('Failed to save the project', e)
+      saveFailed.value = true
+    }
   }
 
   const addLabel = (overrides = {}, slot = null) => {
@@ -599,6 +609,7 @@ export function createStore({ storage = globalThis.localStorage } = {}) {
     syncPrintGrid,
     loadState,
     saveState,
+    saveFailed,
     loadStateFromObject,
     getStateObject,
     addLabel,
