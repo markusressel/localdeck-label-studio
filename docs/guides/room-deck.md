@@ -7,9 +7,9 @@ adds a deck for it, fills it with labels and prints only those.
 
 1. Click **+** next to the list of decks at the top left of the deck.
 2. Type the name, `Kitchen`, and confirm. The app shows the new, empty deck with 6 columns and 4 rows.
-3. If this LocalDeck has another number of keys, set **Grid Columns** and **Grid Rows** under
-   [LocalDeck Hardware](../usage/project-settings.md#localdeck-hardware) now, before you place labels: see
-   [The size of a deck](../usage/decks.md#the-size-of-a-deck).
+3. A LocalDeck has 6 × 4 keys, and keys without a label simply stay empty. Only for a keyboard of another size, set
+   **Grid Columns** and **Grid Rows** under [LocalDeck Hardware](../usage/project-settings.md#localdeck-hardware) now,
+   before you place labels: see [The size of a deck](../usage/decks.md#the-size-of-a-deck).
 
 ## 2. Make the labels
 

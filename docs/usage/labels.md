@@ -36,8 +36,8 @@ The section **Icon / Image** sets what the label shows above its text.
 
 The field under **Icon / Image** is both the name of the icon and its search field: it shows the name of the current
 icon, such as `mdi:lightbulb`. Empty it and type what you look for, in English, for example `light` or `door`. A list
-opens with matching emoji at the top and matching icons below it. Click one to use it. Whatever is in the field is the
-label's icon, so while you type, the label shows no icon. Without a search text, the list shows a few common emoji and
+opens with matching emoji at the top and matching icons below it. Click one to use it. While you type, the label shows
+no icon; it gets one when you click an entry in the list. Without a search text, the list shows a few common emoji and
 icons.
 
 The icons come from [Iconify](https://icon-sets.iconify.design/), which collects Material Design Icons and many more
@@ -56,28 +56,31 @@ The icon search needs an internet connection: see [Privacy](../reference/privacy
 By default an icon has the size and color of the [default styles](project-settings.md#default-label-styles). To change
 them for this label, click **Override Size/Color** next to the large icon. This shows:
 
-- the size in pixels (10 to 64) and the color of the icon,
+- the size in pixels (10 to 64, see [Sizes](../reference/sizes.md#text-and-icon-sizes) for millimeters) and the color
+  of the icon,
 - **Flatten to solid silhouette**, which draws a colorful emoji or icon as a plain shape in the icon color,
 - **Flip Horizontal** and **Flip Vertical**, which mirror the icon or the picture.
 
-The **×** button ends the override: the icon takes the size and color of the default styles again. Flatten and the
-flips stay as they are, but their switches are hidden then: turn them off before you click **×**.
+The **×** button ends the override: the icon takes the size and color of the default styles again. **×** doesn't undo
+Flatten or the flips, and afterwards their switches are hidden: turn them off first, then click **×**.
 
 ### Your own picture
 
-Click **Or upload custom image** and choose a picture file from your computer. The picture replaces the icon on the
+Click **Or upload custom image** and choose a picture file from your computer, in any format your browser shows, such
+as PNG, JPEG or SVG. The picture replaces the icon on the
 label and fills the space above the text, keeping its proportions. A picture with a transparent background (a PNG, for
 example) looks best. **Remove** under the button takes the picture off, and the label shows its icon again.
 
 !!! warning "Use small pictures"
     The picture is saved inside the project, in your browser. Browsers keep only about 5 MB per web site, and the app
     shows no warning when the project no longer fits: your newest changes are then not saved. A label is about 14 mm
-    wide, so a picture of a few hundred pixels is plenty.
+    wide, so a picture of a few hundred pixels is plenty. [Export](saving.md#export) the project now and then to keep
+    a copy.
 
 ## Text
 
 Type the text of the label into the field under **Label Text**. Enter starts a new line. The text is centered under the
-icon, and a word that is too long for the label is broken in the middle. Emoji short codes such as `:fire:` also work in
+icon, and a word that is too long for the label is broken in the middle: use a shorter word or a smaller text size. Emoji short codes such as `:fire:` also work in
 the text.
 
 **Override Global Text Style** gives this label its own text size (6 to 32 pixels) and text color. Without the tick,
@@ -85,17 +88,23 @@ the label uses the [default styles](project-settings.md#default-label-styles).
 
 ## Moving the text or the icon
 
-The icon and the text sit centered on the label. To move one of them, hold Ctrl (Cmd on a Mac), press the mouse button
-on it in the deck or in the label library, and drag. Close to the middle, it snaps back into the center line.
+The icon and the text sit centered on the label. A picture can't be moved. To move the icon or the text, hold Ctrl (Cmd
+on a Mac) and drag it, in the deck or in the label library. Close to the middle, it snaps to the center line. Without
+Ctrl, a drag moves the whole label to another key. See [Keyboard and mouse](../reference/keyboard-and-mouse.md).
 
 After a move, **Reset Pos** appears next to **Icon / Image** or **Label Text**. It puts the icon or the text back into
-the middle. A picture can't be moved.
+the middle.
 
 ## Background
 
 **Override Global Background** gives this label a background color of its own. Once it is ticked, **Invert (Black)**
-appears: it makes the background black and the icon and the text white (as overrides of their colors), which is a good start for a label on film: see
+appears. It makes the background black, and sets the icon and the text color of this label to white. Printers print no
+white, so on film the white symbol stays clear and lights up: see
 [Printing on overhead film](../guides/overhead-film.md#light-symbols-on-a-dark-label).
+
+**Invert (Black)** is not a switch. Unticking **Override Global Background** takes the black off, but the white icon
+and text stay; untick **Override Global Text Style** and end the icon override to take them off too. For many labels,
+set the colors in the [default styles](project-settings.md#default-label-styles) instead.
 
 ## Transparent colors
 
@@ -107,7 +116,9 @@ black background, a transparent text leaves the letters clear, so on film the li
 
 The switch next to **LED Backlight** turns the light of this key on or off in the [backlight
 preview](backlight-preview.md). **Custom Override LED** gives the key its own brightness, color and effect, instead of
-the light set at the top of the deck. The round arrow next to it sets the override to green at 80 %, **Static**.
+the [light set at the top of the deck](backlight-preview.md#the-light-of-all-keys). The round arrow next to it sets
+this key's own light back to its starting values, green at 80 %, **Static**; to use the light of the deck again,
+untick **Custom Override LED**.
 
 These settings only change the picture in the app. The real LEDs are set on the LocalDeck itself.
 

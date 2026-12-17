@@ -1,7 +1,8 @@
 # Project settings
 
 **Project Settings** at the top right hold what all labels of the project share. When a label is selected, the panel
-shares its space with **Edit Label**; drag the bar between them to give it more room.
+shares its space with **Edit Label**: scroll the panel, or drag the bar between them down, to reach **LocalDeck
+Hardware** at its end.
 
 ![Project Settings: Label Properties, Default Label Styles and LocalDeck Hardware](../images/project-settings.png){ .screenshot }
 
@@ -9,7 +10,7 @@ shares its space with **Edit Label**; drag the bar between them to give it more 
 
 **Width (mm)** and **Height (mm)**
 :   The size of every label, as printed, from 1 to 100 mm. The default of 14 × 14 mm fits the relegendable keycaps of
-    the LocalDeck once the dashed cut line is cut away. [Sizes](../reference/sizes.md) shows how many labels fit on a
+    the LocalDeck once it is [cut out](../guides/cutting.md). [Sizes](../reference/sizes.md) shows how many labels fit on a
     sheet.
 
 **Material**
@@ -19,7 +20,9 @@ shares its space with **Edit Label**; drag the bar between them to give it more 
 
 ## Default Label Styles
 
-These are the default styles: every label uses them, unless it [overrides](labels.md) them.
+These are the default styles. Every label uses them, unless you change a setting for that one label in
+[Edit Label](labels.md). To give all labels the same look, for example white symbols on black, change it here instead
+of in each label.
 
 | Setting | Default | What it sets |
 |---|---|---|

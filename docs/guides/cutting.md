@@ -24,8 +24,8 @@ Product images are © their manufacturers and are shown only to identify the pro
 2. Cut the block into strips: along each line between two rows.
 3. Cut each strip into single labels: along each line between two labels.
 
-Neighboring labels share one cut line. Cut right on it, or just inside the label you keep, so that no dark line stays
-on its edge: the dashed line lies just inside each label, and a 14 × 14 mm label fits the keycap once the line is gone.
+Two neighboring labels share one dashed line. Cut through the middle of it. The line is very thin (about 0.2 mm), so
+what stays of it on the edge of a label hardly shows, and a 14 × 14 mm label fits the keycap.
 
 With a paper trimmer, line up the cut line with the cutting edge of the trimmer before each cut.
 
@@ -35,6 +35,7 @@ With a paper trimmer, line up the cut line with the cutting edge of the trimmer 
 2. Lay the label onto the white base of the keycap.
 3. Press the cover back on.
 
-If the label is too big or too small for the keycap, check that the print dialog printed at 100 %: see
+Without a paper trimmer, a ruler and a craft knife on a cutting mat also give straight cuts. If a label is a little too
+big, trim one edge. If the labels are much too big or too small for the keycap, check that the print dialog printed at 100 %: see
 [Printing](../usage/printing.md#print). For keycaps of another size, change the label size in
 [Project settings](../usage/project-settings.md#label-properties).

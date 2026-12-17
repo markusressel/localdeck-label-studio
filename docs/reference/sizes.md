@@ -12,8 +12,8 @@ dashed cut line is cut away. **Width (mm)** and **Height (mm)** in
 - The labels start 5 mm from the left and the top edge of the paper, plus the
   [top margin](../usage/printing.md#print-settings) of the print settings.
 - They sit side by side without a gap, row by row.
-- The dashed cut line is 0.5 pt (about 0.18 mm) wide and lies inside the edge of each label. Two neighbors share one
-  line.
+- The dashed cut line is 0.5 pt (about 0.18 mm) wide and lies on the inner side of the edge of a label. Two neighbors
+  share one line: it is drawn only once, inside the label to the left or above.
 
 ## Labels per sheet
 

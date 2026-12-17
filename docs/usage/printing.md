@@ -9,14 +9,19 @@ print the sheet. **Close Print** in the header, or **Cancel** at the bottom righ
 
 **Labels to Print** on the left lists every label of the project, in groups:
 
-- One group per deck, sorted by the name of the deck, with one entry per key that has a label, sorted by the text of
-  the label. The hint on the right, "Slot 3" for example, is the
-  position of the key, counted from the top left, row by row.
+- One group per deck, in the order of their names. In each group, one entry per key that has a label, in the order of
+  their texts. The hint on the right, "Slot 3" for example, is the position of the key, counted from the top left, row
+  by row. This is not the number shown on the key in the deck, which counts from the bottom left (see
+  [Decks](decks.md#the-size-of-a-deck)).
 - **Library (Unused)** for the labels that are on no key.
 
 Tick a label to print it, untick it to leave it off. The tick box of a group ticks or unticks all labels in it; it shows
-a dash when only some are ticked. Two decks with the same name share one group. A label that is on three keys has three entries, and is printed as often as you tick
-it.
+a dash when only some are ticked. Two decks with the same name share one group. A label that is on three keys has
+three entries, and is printed as often as you tick it. The ticks are saved with the project: the next time, the print
+view opens with the same labels ticked.
+
+Labels hidden on a deck that was made smaller are listed and printed with that deck too: see
+[Decks](decks.md#the-size-of-a-deck).
 
 If no label is ticked when you open the print view, the app ticks the labels of the deck you were looking at.
 
@@ -29,9 +34,9 @@ line.
 - **Move a label:** drag it to another place. If the place is taken, the two labels swap.
 - **Move several labels:** drag a box around them, starting on the empty sheet, or hold Shift and drag a box to add
   labels to those already selected. Then drag one of the selected labels: the others keep their distance to it. A
-  label that would land outside the sheet stays where it was. Move several labels only onto free places: a label that
-  is already there drops off the sheet. It comes back into the first free place when you tick or untick any label, or
-open the print view again.
+  label that would land outside the sheet stays where it was. Drop several labels only onto free places: a label that
+  was already in one of those places leaves the sheet. To get it back, tick or untick any label, or open the print view
+  again: it then goes into the first free place.
 - **Zoom:** turn the mouse wheel over the sheet.
 - **Pan:** drag with the middle mouse button, or hold Space and drag.
 
@@ -53,13 +58,16 @@ Click **Print** at the bottom right. The print dialog of your browser opens. Che
 - **Paper size:** the same as **Paper Format** in the app. The yellow box above the button reminds you of it.
 - **Scale:** 100 %, also called "Actual size". "Fit to page" shrinks the labels, and they no longer fit the keys.
 
-The print holds only the labels and their cut lines: no header or margins of the app. The page itself has no margin, so
-the labels start 5 mm from the top left edge of the paper (plus the top margin above).
+- **Margins:** choose None, if the dialog offers margins. The app sets the margins of the page to zero, and the labels
+  start 5 mm from the top left edge of the paper (plus the **Printer Hardware Top Margin**).
+- **Headers and footers:** if the dialog offers them, turn them off.
 
-Each label is printed with a thin dashed line along its edge, just inside its size. Cut the line away, so that no dark
-edge stays on the label: a 14 × 14 mm label then fits the keycap of a LocalDeck. [Cutting the
-labels](../guides/cutting.md) shows how.
+The print holds only the labels and their cut lines, not the rest of the app. **Material** in Project Settings doesn't
+change the print.
+
+Each label is printed with a thin dashed line along its edge. Two neighbors share one line. Cut through the middle of
+each line: a 14 × 14 mm label then fits the keycap of a LocalDeck. [Cutting the labels](../guides/cutting.md) shows how.
 
 !!! tip "Print a test on paper first"
-    Film is expensive. Print the sheet on plain paper first, hold it against a sheet of film or a keycap, and check
-    that the size and the position are right.
+    Film is expensive. Print the sheet on plain paper first, hold it against a keycap, and check that the size and the
+    position are right. [Printing on overhead film](../guides/overhead-film.md) says which film to buy.
