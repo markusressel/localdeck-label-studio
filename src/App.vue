@@ -30,6 +30,10 @@
     </header>
 
     <main class="app-main">
+      <AlertBox v-if="saveFailed" type="error" class="save-warning">
+        <strong>Your changes could not be saved.</strong> The storage of your browser is full, most likely because of
+        large pictures. Click <strong>Export</strong> to keep a copy of the project, and use smaller pictures.
+      </AlertBox>
       <div class="workspace">
         <DeckWorkspace />
         <Sidebar />
@@ -56,6 +60,7 @@ import { useStore } from './composables/useStore.js'
 import DeckWorkspace from './components/DeckWorkspace.vue'
 import Sidebar from './components/Sidebar.vue'
 import PrintWorkspace from './components/PrintWorkspace.vue'
+import AlertBox from './components/AlertBox.vue'
 
 const store = useStore()
 
@@ -69,7 +74,8 @@ const {
   loadState,
   seedDefaultLabels,
   labels,
-  selectedId
+  selectedId,
+  saveFailed
 } = store
 
 onMounted(() => {
@@ -157,6 +163,11 @@ onMounted(() => {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+.save-warning {
+  flex-shrink: 0;
+  margin-bottom: 1rem;
 }
 
 .workspace {

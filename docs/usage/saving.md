@@ -17,6 +17,12 @@ The storage of the browser is not a safe place for good:
 
 Export the project to a file to keep it safe.
 
+The storage of the browser holds only about 5 MB per web site. Pictures on labels take the most room, so a project
+with many large pictures can grow past it. The app then can't save your changes, and shows a red box above the deck:
+"Your changes could not be saved." Until it goes away, your changes are lost when you close the app. Click **Export**
+right away to keep them in a file. Then make room: remove large pictures, or put smaller ones on the labels. The box
+goes away with the next change that the app can save again.
+
 ## Export
 
 **Export** in the header saves the whole project as a file named `localdeck_labels.json` into your downloads. The file
