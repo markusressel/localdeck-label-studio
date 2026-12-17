@@ -123,11 +123,7 @@
           <label>Paper Format</label>
           <CustomSelect 
             v-model="printFormat" 
-            :options="[
-              { value: 'A4', label: 'A4 (Portrait)' },
-              { value: 'A4-L', label: 'A4 (Landscape)' },
-              { value: 'Letter', label: 'US Letter' }
-            ]"
+            :options="paperFormatOptions"
           />
         </div>
         
@@ -140,7 +136,7 @@
 
       <div class="print-actions-bottom" style="margin-top: auto; display: flex; flex-direction: column; gap: 0.5rem; flex-shrink: 0; padding-top: 1.5rem; border-top: 1px solid var(--card-border);">
         <AlertBox type="warning">
-          Please ensure your browser's print dialog is manually set to <strong>{{ printFormat }}</strong> to match your preview.
+          Please ensure your browser's print dialog is manually set to <strong>{{ printFormatName }}</strong> to match your preview.
         </AlertBox>
         <button @click="printLabels" class="primary print-now-btn" style="width: 100%;">
           <Icon icon="mdi:printer" /> Print
@@ -199,6 +195,14 @@ const {
   endPanOrSelect,
   handleZoom
 } = usePrintCanvas()
+
+const paperFormatOptions = [
+  { value: 'A4', label: 'A4 (Portrait)' },
+  { value: 'A4-L', label: 'A4 (Landscape)' },
+  { value: 'Letter', label: 'US Letter' }
+]
+// The reminder names the format as the list shows it, not its stored value
+const printFormatName = computed(() => paperFormatOptions.find(o => o.value === printFormat.value)?.label ?? printFormat.value)
 
 const getSlotBorderStyle = (index, labelId) => {
   if (!labelId) return {}
