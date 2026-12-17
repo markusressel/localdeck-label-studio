@@ -1,4 +1,5 @@
 import { ref, computed, watch, nextTick } from 'vue'
+import { getKeyNumber } from '../utils/keyNumber.js'
 
 /**
  * Create an independent store instance: all reactive app state, its derived
@@ -125,7 +126,8 @@ export function createStore({ storage = globalThis.localStorage } = {}) {
             labelId: label.id,
             label: label,
             category: deck.name || 'Deck',
-            hint: `Slot ${parseInt(slotIdx) + 1}`
+            // only visible keys are listed, so each has a number
+            hint: `Slot ${getKeyNumber(slotIdx, deck.width, deck.height)}`
           })
         }
       })
