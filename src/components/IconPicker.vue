@@ -13,7 +13,7 @@
           <span style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted);">Icon Library</span>
           <Icon v-if="isSearching" icon="mdi:loading" class="spin-animation" style="color: var(--primary); font-size: 0.9rem;" />
         </div>
-        <button class="icon-btn" @click.prevent="isOpen = false" style="padding: 2px; color: var(--text-muted); cursor: pointer; background: transparent; border: none;">
+        <button class="icon-btn" @click.prevent="closePicker" style="padding: 2px; color: var(--text-muted); cursor: pointer; background: transparent; border: none;">
           <Icon icon="mdi:close" style="font-size: 1rem;" />
         </button>
       </div>
@@ -103,6 +103,8 @@ watch(() => props.modelValue, (newVal) => {
   }
 })
 
+const isIconName = (str) => /^[a-z0-9]+(-[a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$/.test(str)
+
 let searchTimeout = null
 watch(searchQuery, (newVal) => {
   if (!isSelecting) isOpen.value = true
@@ -122,11 +124,17 @@ watch(searchQuery, (newVal) => {
     return
   }
   
-  emit('update:modelValue', newVal)
   clearTimeout(searchTimeout)
   
   // Strip colons if the user typed :mdi:lock:
   const cleanVal = newVal.replace(/^:/, '').replace(/:$/, '')
+
+  // Only a full icon name (mdi:lock) or an emoji becomes the icon; a search text like "lamp" doesn't.
+  // selectIcon and closePicker set the field themselves and emit what is needed.
+  if (!isSelecting) {
+    if (isEmoji(newVal)) emit('update:modelValue', newVal)
+    else if (isIconName(cleanVal)) emit('update:modelValue', cleanVal)
+  }
   
   if (cleanVal.length > 1 && !isEmoji(cleanVal)) {
     searchTimeout = setTimeout(() => {
@@ -175,10 +183,18 @@ const selectIcon = (iconStr) => {
   setTimeout(() => isSelecting = false, 50)
 }
 
+// Close without a choice: the field shows the name of the current icon again
+const closePicker = () => {
+  isSelecting = true
+  searchQuery.value = props.modelValue
+  isOpen.value = false
+  setTimeout(() => isSelecting = false, 50)
+}
+
 // Close on outside click
 const handleClickOutside = (e) => {
-  if (pickerRef.value && !pickerRef.value.contains(e.target)) {
-    isOpen.value = false
+  if (isOpen.value && pickerRef.value && !pickerRef.value.contains(e.target)) {
+    closePicker()
   }
 }
 onMounted(() => document.addEventListener('click', handleClickOutside))

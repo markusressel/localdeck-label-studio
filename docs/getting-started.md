@@ -34,8 +34,8 @@ Below the header with its buttons, the screen has four parts:
 Click a key of the deck. Its label gets a pencil mark, and **Edit Label** shows it.
 
 1. The field under **Icon / Image** shows the name of the icon, such as `mdi:sofa`. It is also the search field: delete
-   the name, type a word such as `lamp`, and click an icon in the list that opens. Until you click one, the label
-   shows no icon. See [Icons and emoji](usage/labels.md#icons-and-emoji).
+   the name, type a word such as `lamp`, and click an icon in the list that opens. The label gets the icon when you
+   click it. See [Icons and emoji](usage/labels.md#icons-and-emoji).
 2. In the field under **Label Text**, type the text, for example `Desk Lamp`. Press Enter for a second line.
 
 The key shows the change at once. If the text breaks in the middle of a word, the label is too narrow for it: use a
