@@ -121,13 +121,13 @@ export function createStore({ storage = globalThis.localStorage } = {}) {
         const label = labels.value.find(l => l.id === labelId)
         if (label) {
           usedLabelIds.add(labelId)
-          const keyNumber = getKeyNumber(slotIdx, deck.width, deck.height)
           items.push({
             id: `deck-${deck.id}-slot-${slotIdx}`,
             labelId: label.id,
             label: label,
             category: deck.name || 'Deck',
-            hint: keyNumber === null ? 'Hidden' : `Slot ${keyNumber}`
+            // only visible keys are listed, so each has a number
+            hint: `Slot ${getKeyNumber(slotIdx, deck.width, deck.height)}`
           })
         }
       })

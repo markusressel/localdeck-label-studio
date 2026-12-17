@@ -28,11 +28,13 @@ describe('print checklist hint', () => {
     expect(hintOf(bottomLeft)).toBe('Slot 1')
   })
 
-  it('marks a label on a key hidden by a smaller deck', () => {
+  it('lists no deck entry for a key hidden by a smaller deck', () => {
     const id = store.addLabel({ text: 'Hidden' })
     store.decks.value[0].slots = { 30: id }
-    const item = store.printChecklistItems.value.find(i => i.labelId === id)
-    expect(item.hint).toBe('Hidden')
+    const items = store.printChecklistItems.value.filter(i => i.labelId === id)
+    expect(items).toHaveLength(1)
+    expect(items[0].category).toBe('Library (Unused)')
+    expect(items[0].hint).toBe('')
   })
 })
 
