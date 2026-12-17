@@ -197,6 +197,7 @@ import CustomInput from './CustomInput.vue'
 import CustomSlider from './CustomSlider.vue'
 import DragHandle from './DragHandle.vue'
 import NumberStepper from './NumberStepper.vue'
+import { getKeyNumber } from '../utils/keyNumber.js'
 
 const show2dSettings = ref(false)
 
@@ -266,13 +267,7 @@ const filteredLabels = computed(() => {
   })
 })
 
-const getButtonIndex = (slotIndex) => {
-  const w = matrixWidth.value
-  const h = matrixHeight.value
-  const row = Math.floor(slotIndex / w)
-  const col = slotIndex % w
-  return ((h - 1 - row) * w) + col + 1
-}
+const getButtonIndex = (slotIndex) => getKeyNumber(slotIndex, matrixWidth.value, matrixHeight.value)
 
 const promptRenameDeck = () => {
   if (!activeDeck.value) return

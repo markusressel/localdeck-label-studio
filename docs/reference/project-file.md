@@ -70,7 +70,7 @@ Colors are written as `#rrggbb`, `#rrggbbaa` with opacity, or `transparent`.
 | `id` | A name the app gives the deck. |
 | `name` | The name shown in the list of decks. |
 | `width`, `height` | The number of columns and rows. |
-| `slots` | Which label is on which key: the position of the key (`"0"` is the top left key, counted row by row) and the `id` of the label. An empty key has no entry. |
+| `slots` | Which label is on which key: the position of the key (`"0"` is the top left key, counted row by row, so not the number that the deck shows on the key) and the `id` of the label. An empty key has no entry. |
 
 ## Labels
 

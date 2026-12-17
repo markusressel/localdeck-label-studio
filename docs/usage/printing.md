@@ -10,8 +10,8 @@ print the sheet. **Close Print** in the header, or **Cancel** at the bottom righ
 **Labels to Print** on the left lists every label of the project, in groups:
 
 - One group per deck, in the order of their names. In each group, one entry per key that has a label, in the order of
-  their texts. The hint on the right, "Slot 3" for example, is the position of the key, counted from the top left, row
-  by row. This is not the number shown on the key in the deck, which counts from the bottom left (see
+  their texts. The hint on the right, "Slot 3" for example, is the number that the deck shows on the key:
+  1 is the bottom left key. A label on a key that a smaller deck hides has the hint "Hidden" (see
   [Decks](decks.md#the-size-of-a-deck)).
 - **Library (Unused)** for the labels that are on no key you can see.
 
