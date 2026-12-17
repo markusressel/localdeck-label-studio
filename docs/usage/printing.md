@@ -13,15 +13,15 @@ print the sheet. **Close Print** in the header, or **Cancel** at the bottom righ
   their texts. The hint on the right, "Slot 3" for example, is the position of the key, counted from the top left, row
   by row. This is not the number shown on the key in the deck, which counts from the bottom left (see
   [Decks](decks.md#the-size-of-a-deck)).
-- **Library (Unused)** for the labels that are on no key.
+- **Library (Unused)** for the labels that are on no key you can see.
 
 Tick a label to print it, untick it to leave it off. The tick box of a group ticks or unticks all labels in it; it shows
 a dash when only some are ticked. Two decks with the same name share one group. A label that is on three keys has
 three entries, and is printed as often as you tick it. The ticks are saved with the project: the next time, the print
 view opens with the same labels ticked.
 
-Labels hidden on a deck that was made smaller are listed and printed with that deck too: see
-[Decks](decks.md#the-size-of-a-deck).
+A deck's group lists only the keys you can see. A label that was hidden when the deck was made smaller is not in it;
+if it is on no other key, it is under **Library (Unused)**. See [Decks](decks.md#the-size-of-a-deck).
 
 If no label is ticked when you open the print view, the app ticks the labels of the deck you were looking at.
 

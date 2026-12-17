@@ -26,9 +26,10 @@ from 1 to 24 each.
     Change the size before you place labels. The app numbers the keys row by row, so with fewer columns, labels slide
     into the next row: with 5 columns instead of 6, the last label of the first row moves to the start of the second.
 
-    Labels that no longer fit are hidden. They still belong to the deck: the [print view](printing.md#choose-the-labels)
-    lists and prints them with the deck, and **Fill Empty Deck Slots** skips them. They come back when you make the
-    deck bigger again; to get rid of them, make the deck bigger, take them off their keys, and make it smaller.
+    Labels that no longer fit are hidden. The deck remembers their keys: they come back when you make the deck bigger
+    again. Until then, the [print view](printing.md#choose-the-labels) doesn't list them with the deck, and
+    **Fill Empty Deck Slots** can put them onto a free key. To get rid of them for good, make the deck bigger, take
+    them off their keys, and make it smaller.
 
 The small number at the corner of each key counts the keys from the bottom left: 1 is the key at the bottom left, the
 count goes left to right, then up one row.
@@ -40,9 +41,9 @@ keys. If the key had a label, the new one replaces it.
 
 Drag a label from one key to another to move it. If the other key has a label, the two swap places.
 
-**Fill Empty Deck Slots** above the label library fills every empty key of the deck with a label that is not on this
-deck yet. It takes the labels in the order of the library, and stops when every key has a label or every label is on
-this deck.
+**Fill Empty Deck Slots** above the label library fills every empty key of the deck with a label that is not on a key of
+this deck yet (a hidden key doesn't count). It takes the labels in the order of the library, and stops when every key
+has a label or every label is on this deck.
 
 ## Take a label off a key
 

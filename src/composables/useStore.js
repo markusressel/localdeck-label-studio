@@ -103,13 +103,19 @@ export function createStore({ storage = globalThis.localStorage } = {}) {
     return labels.value.find(l => l.id === labelId) || null
   }
 
+  // The slots of a deck's visible keys: a deck made smaller keeps the labels of
+  // its hidden keys in `slots`, so they come back when it grows again
+  const visibleSlotIndexes = (deck) => {
+    if (!deck.slots) return []
+    return Object.keys(deck.slots).filter(slotIdx => Number(slotIdx) < deck.width * deck.height)
+  }
+
   const printChecklistItems = computed(() => {
     const items = []
     const usedLabelIds = new Set()
 
     decks.value.forEach(deck => {
-      if (!deck.slots) return
-      Object.keys(deck.slots).forEach(slotIdx => {
+      visibleSlotIndexes(deck).forEach(slotIdx => {
         const labelId = deck.slots[slotIdx]
         const label = labels.value.find(l => l.id === labelId)
         if (label) {
@@ -385,7 +391,7 @@ export function createStore({ storage = globalThis.localStorage } = {}) {
     const deck = activeDeck.value
     if (!deck.slots) deck.slots = {}
 
-    const usedLabelIds = new Set(Object.values(deck.slots))
+    const usedLabelIds = new Set(visibleSlotIndexes(deck).map(slotIdx => deck.slots[slotIdx]))
     const availableLabels = labels.value.filter(l => !usedLabelIds.has(l.id))
 
     let availableIdx = 0
