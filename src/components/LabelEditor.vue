@@ -341,6 +341,8 @@ const handleFileUpload = (event) => {
     }
     reader.readAsDataURL(file)
   }
+  // Reset so choosing the same file again (e.g. after Remove) fires a change event
+  event.target.value = ''
 }
 
 const clearImage = () => update({ image: null })
