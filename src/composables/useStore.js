@@ -308,11 +308,15 @@ export function createStore({ storage = globalThis.localStorage } = {}) {
     return false
   }
 
+  // Returns whether a saved project was loaded; false means a first run (or
+  // unreadable data), which App.vue fills with starter labels. A saved project
+  // without labels counts as loaded, so deleted labels don't come back.
   const loadState = () => {
     const saved = storage.getItem(STORAGE_KEY)
     if (!saved) return false
     try {
-      return loadStateFromObject(JSON.parse(saved))
+      loadStateFromObject(JSON.parse(saved))
+      return true
     } catch (e) {
       console.error('Failed to load saved labels', e)
       return false

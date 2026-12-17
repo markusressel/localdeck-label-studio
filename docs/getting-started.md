@@ -10,8 +10,7 @@ no account to create.
 
 On the first start, the app shows a deck called "Main Deck" with 6 columns and 4 rows, like a LocalDeck, and puts a
 starter label on each key: a room or a device with a fitting icon, chosen at random. They are examples to try things
-with: change them, or delete them with **Delete Label** in **Edit Label**. If you delete all labels, the app makes new
-starter labels the next time you open it.
+with: change them, or delete them with **Delete Label** in **Edit Label**.
 
 ![The app with a sample project: the deck at the top, the label library below it, the project settings and the label editor on the right](images/screenshot.png){ .screenshot }
 
