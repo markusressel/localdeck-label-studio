@@ -116,9 +116,9 @@ const formattedLabelText = computed(() => {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
-    
-  text = emojify(text);
-  return text.replace(/:([a-zA-Z0-9\-:]+):/g, '<Icon icon="$1" />')
+
+  // Only emoji short codes are replaced; other text between colons stays as typed
+  return emojify(text)
 })
 
 const previewRef = ref(null)
