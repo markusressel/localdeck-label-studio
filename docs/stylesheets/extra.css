@@ -1,0 +1,196 @@
+/*
+ * The colors of the site, taken from the app (src/colors.css, its Tailwind-like palette):
+ *   - dark scheme: the app's own look. Page slate-900 #0f172a (--bg-color), header, code and admonitions
+ *     slate-800 #1e293b (--card-bg), lines slate-700 #334155 (--card-border), text slate-50 #f8fafc (--text-main)
+ *     and slate-400 #94a3b8 (--text-muted).
+ *   - light scheme: the app has none, so it is derived from the same palette: page slate-50, header and code
+ *     slate-100/200, lines slate-300, text slate-900/600.
+ *   - accent: the app's emerald (--primary, emerald-500 #10b981), emerald-400 on dark and a darker emerald on light,
+ *     so links keep at least 4.5:1 (WCAG AA). The blue of the app's title gradient (blue-400/600) marks the links
+ *     that terms.js makes.
+ * Corners as in the app: 8px for buttons and boxes, 12px for panels.
+ */
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 222;
+  --md-default-bg-color: #0f172a;
+  --md-default-bg-color--light: #0f172ab3;
+  --md-default-bg-color--lighter: #0f172a4d;
+  --md-default-bg-color--lightest: #0f172a1f;
+  --md-default-fg-color: #f1f5f9;
+  --md-default-fg-color--light: #94a3b8;
+  --md-default-fg-color--lighter: #94a3b880;
+  --md-default-fg-color--lightest: #94a3b829;
+  --md-typeset-color: #e2e8f0;
+  --md-typeset-a-color: #34d399;
+  --md-primary-fg-color: #1e293b;
+  --md-primary-fg-color--light: #334155;
+  --md-primary-fg-color--dark: #0f172a;
+  --md-primary-bg-color: #f8fafc;
+  --md-primary-bg-color--light: #94a3b8;
+  --md-accent-fg-color: #6ee7b7;
+  --md-accent-fg-color--transparent: #10b98126;
+  --md-code-bg-color: #1e293b;
+  --md-code-fg-color: #e2e8f0;
+  --md-footer-bg-color: #1e293b;
+  --md-footer-bg-color--dark: #0f172a;
+  --md-footer-fg-color: #f8fafc;
+  --md-footer-fg-color--light: #94a3b8;
+  --md-footer-fg-color--lighter: #64748b;
+  --md-typeset-table-color: #334155;
+  --md-admonition-bg-color: #1e293b;
+  --lds-term-color: #60a5fa;
+}
+
+/* the theme makes the headings of the dark scheme pure white; the app's headings are slate-50 */
+[data-md-color-scheme="slate"] .md-typeset :is(h1, h2, h3, h4, h5, h6),
+[data-md-color-scheme="slate"] .md-header__title {
+  color: #f8fafc;
+}
+
+[data-md-color-scheme="default"] {
+  --md-default-bg-color: #f8fafc;
+  --md-default-bg-color--light: #f8fafcb3;
+  --md-default-bg-color--lighter: #f8fafc4d;
+  --md-default-bg-color--lightest: #f8fafc1f;
+  --md-default-fg-color: #0f172a;
+  --md-default-fg-color--light: #475569;
+  --md-typeset-color: #1e293b;
+  --md-typeset-a-color: #047857;
+  --md-primary-fg-color: #f1f5f9;
+  --md-primary-fg-color--light: #f8fafc;
+  --md-primary-fg-color--dark: #e2e8f0;
+  --md-primary-bg-color: #0f172a;
+  --md-primary-bg-color--light: #475569;
+  --md-accent-fg-color: #065f46;
+  --md-accent-fg-color--transparent: #10b9811f;
+  --md-code-bg-color: #f1f5f9;
+  --md-code-fg-color: #0f172a;
+  --md-footer-bg-color: #f1f5f9;
+  --md-footer-bg-color--dark: #e2e8f0;
+  --md-footer-fg-color: #0f172a;
+  --md-footer-fg-color--light: #475569;
+  --md-footer-fg-color--lighter: #475569;
+  --md-typeset-table-color: #cbd5e1;
+  --lds-term-color: #1d4ed8;
+}
+
+/* the header ends in a plain line, like the app's header */
+.md-header {
+  box-shadow: none;
+  border-bottom: 1px solid var(--md-typeset-table-color);
+}
+
+[data-md-color-scheme="default"] .md-header {
+  background-color: var(--md-primary-fg-color);
+}
+
+/* the site name in the gradient of the app's title, from emerald-500 to blue-500 */
+.md-header__topic:first-child .md-ellipsis {
+  font-weight: 700;
+  background: linear-gradient(to right, #10b981, #3b82f6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/*
+ * The active page in the navigation: only its color and corners. The theme draws the box with its own padding;
+ * a margin or padding here shifts it out of line on wide screens.
+ */
+.md-nav__link--active {
+  border-radius: 8px;
+}
+
+/* tables, code blocks, admonitions and images with the app's corners */
+.md-typeset table:not([class]) {
+  border: 1px solid var(--md-typeset-table-color);
+  border-radius: 8px;
+}
+
+.md-typeset pre > code {
+  border: 1px solid var(--md-typeset-table-color);
+  border-radius: 8px;
+}
+
+.md-typeset .admonition,
+.md-typeset details {
+  border-radius: 8px;
+}
+
+.md-typeset img.screenshot {
+  border: 1px solid var(--md-typeset-table-color);
+  border-radius: 12px;
+}
+
+/* a button in the app's emerald, as its Print button */
+.md-typeset .md-button--primary {
+  background-color: #10b981;
+  border-color: #10b981;
+  color: #0f172a;
+  border-radius: 8px;
+}
+
+.md-typeset .md-button--primary:hover,
+.md-typeset .md-button--primary:focus {
+  background-color: #059669;
+  border-color: #059669;
+  color: #f8fafc;
+}
+
+.md-typeset .md-button {
+  border-radius: 8px;
+}
+
+/* the "Open the app" link that app-link.js puts into the header */
+.lds-app-link {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 8px;
+  background-color: #10b981;
+  color: #0f172a;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lds-app-link:hover,
+.lds-app-link:focus {
+  background-color: #059669;
+  color: #f8fafc;
+}
+
+/* a link that terms.js made: in the blue of the app's title, with a dotted line until it is hovered */
+.md-typeset a.lds-term {
+  color: var(--lds-term-color);
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+.md-typeset a.lds-term:hover {
+  text-decoration-style: solid;
+}
+
+/* the terms of a definition list stand out from their text, as the bold names of a list do */
+.md-typeset dt {
+  font-weight: 600;
+}
+
+/* product photos of the materials side by side */
+.md-typeset .materials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.md-typeset .materials figure {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+
+.md-typeset .materials img {
+  max-height: 10rem;
+  border-radius: 8px;
+}

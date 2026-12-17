@@ -26,3 +26,15 @@ test:
     npm run test:unit
 coverage:
     npm run test:coverage
+
+zensical := "uvx zensical@0.1.7"
+docs_port := "8001"
+
+# Build the documentation site into site/ (a broken link or anchor fails)
+docs:
+    {{zensical}} build --clean --strict
+    python3 scripts/check-terms.py site
+
+# Serve the documentation on http://localhost:8001, rebuilt on changes
+docs-serve:
+    {{zensical}} serve --dev-addr localhost:{{docs_port}}

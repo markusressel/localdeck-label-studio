@@ -1,0 +1,45 @@
+# Project settings
+
+**Project Settings** at the top right hold what all labels of the project share. When a label is selected, the panel
+shares its space with **Edit Label**; drag the bar between them to give it more room.
+
+![Project Settings: Label Properties, Default Label Styles and LocalDeck Hardware](../images/project-settings.png){ .screenshot }
+
+## Label Properties
+
+**Width (mm)** and **Height (mm)**
+:   The size of every label, as printed, from 1 to 100 mm. The default of 14 × 14 mm fits the relegendable keycaps of
+    the LocalDeck once the dashed cut line is cut away. [Sizes](../reference/sizes.md) shows how many labels fit on a
+    sheet.
+
+**Material**
+:   What you print on: **Transparent Film**, **Thin Paper** or **Thick Paper**. It changes how much light the
+    [backlight preview](backlight-preview.md) lets through the labels, and how the empty sheet looks in the print view.
+    It doesn't change the print itself.
+
+## Default Label Styles
+
+These are the default styles: every label uses them, unless it [overrides](labels.md) them.
+
+| Setting | Default | What it sets |
+|---|---|---|
+| **Text Size (px)** | 10 | The size of the text, from 6 to 32 pixels. |
+| **Text Color** | black | The color of the text. |
+| **Icon Size (px)** | 24 | The size of the icon or emoji, from 10 to 64 pixels. |
+| **Icon Color** | black | The color of the icon. Emoji keep their own colors, unless they are flattened. |
+| **Background Color** | transparent | The color of the label around the icon and the text. |
+| **Flatten icons to solid silhouette** | off | Draws colorful emoji and icons as plain shapes in the icon color. |
+
+The sizes are pixels of the screen. On paper, one pixel is about a quarter of a millimeter: see
+[Sizes](../reference/sizes.md#text-and-icon-sizes).
+
+## LocalDeck Hardware
+
+**Grid Columns** and **Grid Rows**
+:   The number of keys of the deck you are looking at, from 1 to 24 each. Unlike the other settings here, they belong to
+    one deck. See [Decks](decks.md#the-size-of-a-deck) before you change them on a deck with labels.
+
+## Number fields
+
+The number fields have arrows above and below the number. You can also type a number, or turn the mouse wheel over the
+field.

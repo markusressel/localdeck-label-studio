@@ -24,8 +24,13 @@ If you use [just](https://github.com/casey/just), the same tasks are available a
 | Production build (to `dist/`) | `npm run build` | `just build` |
 | Preview the production build | `npm run preview` | |
 | Lint | `npm run lint` | `just lint` |
-| Unit tests | `npm test` | `just test` |
+| Unit tests | `npm test` | `just test` (in watch mode) |
 | Coverage report | `npm run test:coverage` | `just coverage` |
+| Build the documentation (strict) | | `just docs` |
+| Preview the documentation on http://localhost:8001 | | `just docs-serve` |
+
+The documentation tasks need [uv](https://docs.astral.sh/uv/) (they run [Zensical](https://zensical.org) with `uvx`).
+How to write the documentation is in the sections "Documentation" and "Writing docs" of [AGENTS.md](AGENTS.md).
 
 Tech stack: Vue 3, Vite, plain JavaScript and CSS, Iconify, Vitest and ESLint.
 
@@ -46,7 +51,10 @@ complaint, so only the linter catches them.
 
 ## CI and deployment
 
-- `.github/workflows/ci.yml` lints, tests (with coverage) and builds every push to `main` and every pull request.
-- `.github/workflows/deploy.yml` runs the checks again and publishes `dist/` to GitHub Pages on every push
-  to `main`. It needs **Settings → Pages → Source: GitHub Actions** in the repository.
+- `.github/workflows/ci.yml` lints, tests (with coverage) and builds every push to `main` and every pull request, and
+  builds the documentation strictly. Its `changes` job skips the app checks for a change of only the documentation, and
+  the documentation build for a change only in `src/`, `public/` or the npm package files.
+- `.github/workflows/deploy.yml` runs the checks again, builds the app into `dist/` and the documentation into
+  `dist/docs/`, and publishes both to GitHub Pages on every push to `main`: the app at the root, the documentation under
+  `/docs/`. It needs **Settings → Pages → Source: GitHub Actions** in the repository.
 - Dependabot opens weekly update PRs for npm packages and the workflows' actions.

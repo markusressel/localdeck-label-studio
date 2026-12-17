@@ -1,0 +1,37 @@
+# Saving and loading
+
+## Saved as you work
+
+The app saves the whole project after every change, in the storage of your browser for this web site. When you open
+the app again in the same browser, on the same computer, your project is back where you left it. There is no save
+button, and nothing is sent to a server.
+
+The project includes the labels with their pictures, the decks, all settings, the labels ticked for printing and their
+places on the sheet.
+
+The storage of the browser is not a safe place for good:
+
+- Clearing the browsing data of the browser ("cookies and site data") deletes the project.
+- A private window forgets the project when it closes.
+- Another browser, or another computer, has a storage of its own and doesn't see the project.
+
+Export the project to a file to keep it safe.
+
+## Export
+
+**Export** in the header saves the whole project as a file named `localdeck_labels.json` into your downloads. The file
+holds everything the app saves, including the pictures. [Project file](../reference/project-file.md) describes its
+content.
+
+## Import
+
+**Import** in the header loads a project from such a file.
+
+!!! warning "Import replaces your project"
+    The imported file replaces the project in the app: its labels, its decks and its settings. It doesn't add to them,
+    and the app doesn't ask first. Export the current project before you import another one, if you want to keep it.
+
+A file from an older version of the app is updated while it loads. If the file is not a JSON file at all, the app says
+"Invalid JSON file" and keeps the project as it was. Import only files that the app exported.
+
+[Backing up your labels](../guides/backup.md) shows how to keep a copy and how to move the project to another computer.

@@ -1,0 +1,93 @@
+# The documentation site, built with Zensical (https://zensical.org):
+#   just docs-serve     # preview on http://localhost:8001, rebuilt on changes
+#   just docs           # build into site/; a broken link or anchor fails
+# .github/workflows/deploy.yml publishes it to GitHub Pages under /docs/, next to the app at the root.
+
+[project]
+site_name = "LocalDeck Label Studio"
+site_description = "Design and print labels for the relegendable keycaps of a LocalDeck"
+site_author = "Markus Ressel"
+site_url = "https://markusressel.github.io/localdeck-label-studio/docs/"
+repo_url = "https://github.com/markusressel/localdeck-label-studio"
+repo_name = "markusressel/localdeck-label-studio"
+edit_uri = "edit/main/docs/"
+copyright = "Copyright &copy; Markus Ressel, AGPL-3.0"
+docs_dir = "docs"
+site_dir = "site"
+extra_css = ["stylesheets/extra.css"]
+extra_javascript = ["javascripts/terms.js", "javascripts/app-link.js"]
+
+nav = [
+  { "Home" = "index.md" },
+  { "Getting started" = "getting-started.md" },
+  { "Using the app" = [
+    "usage/index.md",
+    { "Designing labels" = "usage/labels.md" },
+    { "Decks" = "usage/decks.md" },
+    { "Project settings" = "usage/project-settings.md" },
+    { "Backlight preview" = "usage/backlight-preview.md" },
+    { "Printing" = "usage/printing.md" },
+    { "Saving and loading" = "usage/saving.md" },
+  ] },
+  { "Guides" = [
+    { "Printing on overhead film" = "guides/overhead-film.md" },
+    { "Cutting the labels" = "guides/cutting.md" },
+    { "A deck for one room" = "guides/room-deck.md" },
+    { "Backing up your labels" = "guides/backup.md" },
+  ] },
+  { "Reference" = [
+    { "Sizes" = "reference/sizes.md" },
+    { "Keyboard and mouse" = "reference/keyboard-and-mouse.md" },
+    { "Project file" = "reference/project-file.md" },
+    { "Browsers" = "reference/browsers.md" },
+    { "Privacy" = "reference/privacy.md" },
+  ] },
+  { "Development" = [
+    "development/index.md",
+  ] },
+  { "Open the app" = "https://markusressel.github.io/localdeck-label-studio/" },
+]
+
+[project.theme]
+language = "en"
+logo = "images/logo.svg"
+favicon = "images/logo.svg"
+# the fonts of the system instead of fonts loaded from Google (the app itself loads Inter from Google Fonts)
+font = false
+features = [
+  "content.action.edit",
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+]
+
+# The app itself has only a dark look; the light scheme is derived from its colors (see stylesheets/extra.css).
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
