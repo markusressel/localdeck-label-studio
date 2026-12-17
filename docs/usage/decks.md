@@ -42,8 +42,8 @@ keys. If the key had a label, the new one replaces it.
 Drag a label from one key to another to move it. If the other key has a label, the two swap places.
 
 **Fill Empty Deck Slots** above the label library fills every empty key of the deck with a label that is not on a key of
-this deck yet (a hidden key doesn't count). It takes the labels in the order of the library, and stops when every key has a label or every label is on
-this deck.
+this deck yet (a hidden key doesn't count). It takes the labels in the order of the library, and stops when every key
+has a label or every label is on this deck.
 
 ## Take a label off a key
 
