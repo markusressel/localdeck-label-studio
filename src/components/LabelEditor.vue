@@ -259,12 +259,15 @@ const useCustomText = computed({
   }
 })
 
+// Flatten and the flips live in the same override block, so they count as part of it:
+// the block stays visible while one of them is on, and × resets them too
 const useCustomIcon = computed({
-  get: () => props.label.iconSize !== null && props.label.iconSize !== undefined,
+  get: () => (props.label.iconSize !== null && props.label.iconSize !== undefined)
+    || !!props.label.iconFlatten || !!props.label.iconFlipH || !!props.label.iconFlipV,
   set: (val) => {
     update(val
       ? { iconSize: globalIconSize.value, iconColor: globalIconColor.value }
-      : { iconSize: null, iconColor: null })
+      : { iconSize: null, iconColor: null, iconFlatten: null, iconFlipH: false, iconFlipV: false })
   }
 })
 

@@ -61,8 +61,9 @@ them for this label, click **Override Size/Color** next to the large icon. This 
 - **Flatten to solid silhouette**, which draws a colorful emoji or icon as a plain shape in the icon color,
 - **Flip Horizontal** and **Flip Vertical**, which mirror the icon or the picture.
 
-The **×** button ends the override: the icon takes the size and color of the default styles again. **×** doesn't undo
-Flatten or the flips, and afterwards their switches are hidden: turn them off first, then click **×**.
+The **×** button ends the override: the icon takes the size and color of the default styles again, and Flatten and the
+flips are turned off (Flatten follows the default styles again). While Flatten or a flip is on, the override stays
+open, so you always see their switches.
 
 ### Your own picture
 
