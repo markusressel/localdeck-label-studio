@@ -125,6 +125,7 @@ export function createStore({ storage = globalThis.localStorage } = {}) {
             id: `deck-${deck.id}-slot-${slotIdx}`,
             labelId: label.id,
             label: label,
+            groupId: `deck-${deck.id}`,
             category: deck.name || 'Deck',
             // only visible keys are listed, so each has a number
             hint: `Slot ${getKeyNumber(slotIdx, deck.width, deck.height)}`
@@ -139,6 +140,7 @@ export function createStore({ storage = globalThis.localStorage } = {}) {
           id: `unused-${label.id}`,
           labelId: label.id,
           label: label,
+          groupId: 'library',
           category: 'Library (Unused)',
           hint: ''
         })

@@ -6,7 +6,7 @@
       
       <div class="setting-group-vertical" style="flex: 1; overflow: hidden; display: flex; flex-direction: column;">
         <div class="labels-checklist" style="overflow-y: auto; flex: 1; padding-right: 1rem;">
-          <div v-for="group in groupedChecklistItems" :key="group.category" style="margin-bottom: 1.5rem;">
+          <div v-for="group in groupedChecklistItems" :key="group.id" style="margin-bottom: 1.5rem;">
             <div style="font-size: 0.75rem; color: var(--text-color); font-weight: 600; margin-bottom: 0.5rem;">
               <CustomCheckbox 
                 :modelValue="isGroupFullySelected(group)" 
@@ -220,27 +220,29 @@ const getSlotBorderStyle = (index, labelId) => {
   return style
 }
 
+// Group by deck id, not by name: two decks may share a name, and a deck may be called like the library group
 const groupedChecklistItems = computed(() => {
   const groups = {}
   printChecklistItems.value.forEach(item => {
-    if (!groups[item.category]) groups[item.category] = []
-    groups[item.category].push(item)
+    if (!groups[item.groupId]) groups[item.groupId] = { id: item.groupId, category: item.category, items: [] }
+    groups[item.groupId].items.push(item)
   })
   
-  const sortedKeys = Object.keys(groups).sort((a, b) => {
-    if (a === 'Library (Unused)') return 1
-    if (b === 'Library (Unused)') return -1
-    return a.localeCompare(b)
+  const sortedGroups = Object.values(groups).sort((a, b) => {
+    if (a.id === 'library') return 1
+    if (b.id === 'library') return -1
+    return a.category.localeCompare(b.category)
   })
   
-  return sortedKeys.map(key => {
-    const items = groups[key].sort((a, b) => {
+  return sortedGroups.map(group => {
+    const items = group.items.sort((a, b) => {
       const textA = a.label.text || 'Unnamed'
       const textB = b.label.text || 'Unnamed'
       return textA.localeCompare(textB)
     })
     return {
-      category: key,
+      id: group.id,
+      category: group.category,
       items
     }
   })
