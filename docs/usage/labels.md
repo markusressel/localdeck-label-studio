@@ -36,14 +36,17 @@ The section **Icon / Image** sets what the label shows above its text.
 
 The field under **Icon / Image** is both the name of the icon and its search field: it shows the name of the current
 icon, such as `mdi:lightbulb`. Empty it and type what you look for, in English, for example `light` or `door`. A list
-opens with matching emoji at the top and matching icons below it. Click one to use it. While you type, the label shows
-no icon; it gets one when you click an entry in the list. Without a search text, the list shows a few common emoji and
-icons.
+opens with matching emoji at the top and matching icons below it. Click one to use it. Without a search text, the list
+shows a few common emoji and icons.
+
+A search word such as `lamp` doesn't change the label: it keeps its icon until you click an entry in the list. If you
+click somewhere else instead, the list closes and the field shows the name of the label's icon again. Emptying the
+field removes the icon from the label.
 
 The icons come from [Iconify](https://icon-sets.iconify.design/), which collects Material Design Icons and many more
 icon sets. Each icon has a name of its set and the icon, such as `mdi:lightbulb` (`mdi` is Material Design Icons). You
-can also type such a name into the field directly. Emoji can be pasted, or typed as a short code between colons, such
-as `:fire:`, which becomes 🔥.
+can also type or paste such a name into the field directly: the label uses it as soon as it has this form. Emoji can be
+pasted, or typed as a short code between colons, such as `:fire:`, which becomes 🔥.
 
 !!! note "Emoji look like the emoji of your computer"
     Icons are drawings that look the same everywhere. Emoji are characters, and each operating system draws them in its
