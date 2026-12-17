@@ -47,6 +47,7 @@ this deck.
 ## Take a label off a key
 
 Click the key and press Delete or Backspace. The key is empty, and the label stays in the label library. If the label
-is on several keys of this deck, each press takes it off one of them, starting with the key at the top left.
+is on several keys of this deck, each press takes it off one of them, starting with the key at the top left. Delete and
+Backspace do nothing while the print view is open: close it first.
 
 To remove a label from the project, delete it in **Edit Label**: see [Designing labels](labels.md#the-label-library).
