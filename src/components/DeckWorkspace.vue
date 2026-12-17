@@ -302,6 +302,7 @@ const {
   labels,
   dragOverTarget,
   selectedId,
+  previewMode,
   getLabelAtSlot,
   fillMatrix,
   matrixWidth,
@@ -317,6 +318,8 @@ const {
 
 const handleKeydown = (e) => {
   if (e.key === 'Delete' || e.key === 'Backspace') {
+    // The print view covers the deck: don't change keys the user can't see
+    if (previewMode.value) return
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return
     if (!selectedId.value) return
     const deck = activeDeck.value

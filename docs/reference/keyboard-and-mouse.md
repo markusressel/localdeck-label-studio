@@ -8,7 +8,7 @@
 | Drag a label from the library onto a key | Puts the label on the key; it stays in the library. See [Decks](../usage/decks.md#put-labels-on-keys). |
 | Drag a label from a key onto another key | Moves it there, or swaps it with the label there. |
 | Drag a label onto another label in the library | Moves it to that place in the library. |
-| ++delete++ or ++backspace++ | Takes the selected label off its key; it stays in the library. See [Decks](../usage/decks.md#take-a-label-off-a-key). |
+| ++delete++ or ++backspace++ | Takes the selected label off its key; it stays in the library. Does nothing while the print view is open. See [Decks](../usage/decks.md#take-a-label-off-a-key). |
 | ++ctrl++ + drag the text or the icon of a label (++cmd++ on a Mac) | Moves the text or the icon on the label; it snaps to the middle. See [Designing labels](../usage/labels.md#moving-the-text-or-the-icon). |
 | ++esc++ in **Search labels...** | Empties the search. |
 | Drag the bar below the deck, or between Project Settings and Edit Label | Changes the height of the parts. |
