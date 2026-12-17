@@ -7,8 +7,9 @@ use for them.
 
 ## The parts
 
-The **header** at the top holds three buttons:
+The **header** at the top holds four buttons:
 
+- **Help** opens this documentation in a new tab.
 - **Import** loads a project from a file, and **Export** saves the project to a file. See
   [Saving and loading](saving.md).
 - **Print** opens the [print view](printing.md), where you choose the labels to print and arrange them on the sheet.

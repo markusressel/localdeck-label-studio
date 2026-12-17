@@ -11,6 +11,10 @@
         </div>
         <div class="settings">
 
+          <!-- The documentation is published next to the app, under /docs/ (see .github/workflows/deploy.yml) -->
+          <a href="./docs/" target="_blank" rel="noopener" class="button secondary docs-link" title="Open the documentation in a new tab">
+            <Icon icon="mdi:help-circle-outline" /> Help
+          </a>
           <input type="file" ref="fileInput" @change="importData" accept=".json" style="display: none" />
           <button @click="triggerImport" class="secondary import-btn">
             <Icon icon="mdi:import" /> Import
