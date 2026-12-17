@@ -1,3 +1,6 @@
+# Publishes the app and its documentation to GitHub Pages on every push to main, as one site: the app at the root,
+# the documentation (docs/, zensical.toml) under /docs/.
+# GitHub Pages must use "GitHub Actions" as its source (Settings > Pages > Build and deployment).
 name: Deploy to GitHub Pages
 
 on:
@@ -35,6 +38,17 @@ jobs:
       - run: npm test
 
       - run: npm run build
+
+      # The documentation, next to the app: dist/docs/
+      - uses: actions/setup-python@v7
+        with:
+          python-version: 3.x
+      - run: pip install zensical==0.1.7
+      # --strict: a broken link or anchor fails the build
+      - run: zensical build --clean --strict
+      # the links of docs/javascripts/terms.js, which the strict build cannot see
+      - run: python3 scripts/check-terms.py site
+      - run: cp -r site dist/docs
 
       - uses: actions/configure-pages@v6
 

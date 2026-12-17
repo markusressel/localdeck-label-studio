@@ -1,42 +1,48 @@
-# LocalDeck Label Studio
+<p align="center">
+  <img src="docs/images/logo.svg" width="96" alt="LocalDeck Label Studio icon">
+</p>
 
-A browser-based tool for designing and printing labels for
-[LocalDeck](https://www.mylocalbytes.com/products/localdeck-set) macro pads that use Cherry MX
-relegendable keycaps. Lay out your deck, design each label with text, icons, emoji or your own images,
-preview how it looks backlit, and print a sheet of correctly sized labels with cut lines.
+<h1 align="center">LocalDeck Label Studio</h1>
 
-**Try it: https://markusressel.github.io/localdeck-label-studio/**
+<p align="center">
+  <a href="https://github.com/markusressel/localdeck-label-studio/actions/workflows/ci.yml"><img src="https://github.com/markusressel/localdeck-label-studio/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/markusressel/localdeck-label-studio/actions/workflows/deploy.yml"><img src="https://github.com/markusressel/localdeck-label-studio/actions/workflows/deploy.yml/badge.svg" alt="Deploy"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/markusressel/localdeck-label-studio" alt="License"></a>
+</p>
 
-Everything runs locally in your browser. There is no backend and no account, and your work is
-saved automatically in the browser's local storage.
+<p align="center">
+  <b><a href="https://markusressel.github.io/localdeck-label-studio/">Open the app</a></b> ·
+  <b><a href="https://markusressel.github.io/localdeck-label-studio/docs/">Documentation</a></b>
+</p>
 
-![LocalDeck Label Studio with a 6×4 deck in the 2D preview, the label library and the label editor](docs/screenshot.png)
+A web app for the labels of a [LocalDeck](https://www.mylocalbytes.com/products/localdeck-set), the macro pad with
+relegendable Cherry MX keycaps. Lay out your deck, design each label with text, icons, emoji or your own pictures,
+see how it looks backlit, and print a sheet of labels at their exact size with cut lines.
+
+Everything runs in your browser. There is no backend and no account, and your work is saved automatically in the
+browser.
+
+![LocalDeck Label Studio with a 6×4 deck in the middle, the label library below it and the settings on the right](docs/images/screenshot.png)
 
 ## Features
 
-- **Label design**
-  - Text, [Iconify](https://icon-sets.iconify.design/) icons (Material Design Icons and many more sets),
-    emoji, and uploaded images
-  - Per-label overrides for text and icon size, color and position, background color,
-    icon flipping and flattening; everything else inherits the global settings
-  - Ctrl/Cmd+drag on a label to position its text or icon, with snapping to the center
-- **Decks**
-  - Several deck configurations with a configurable key matrix (6×4 by default)
-  - Drag labels from the library onto deck slots to place them; drag between slots to move or swap them
-  - One-click fill of empty slots with unused library labels
-- **Preview**
-  - 2D preview with LED backlight color, brightness and effects (static, breathing, rainbow), and
-    label materials (transparent film, thin paper, thick paper)
-  - Day and night room lighting
-- **Printing**
-  - A4 portrait, A4 landscape and US Letter sheets
-  - Choose which labels to print per deck, arrange them on the sheet by drag and drop, with box selection
-    for moving several at once
-  - Dashed cut lines and an adjustable vertical offset to compensate for printer alignment
-  - Prints without browser margins at the exact label size (14×14 mm by default)
-- **Data**
-  - Automatic saving in the browser
-  - Export and import of the full project as JSON
+- **Labels** with text, [Iconify](https://icon-sets.iconify.design/) icons (Material Design Icons and many more sets),
+  emoji or uploaded pictures. Each label can override the default size, color and background of the project, and
+  Ctrl/Cmd+drag moves its text or icon.
+- **Decks:** several LocalDecks in one project, each with its own grid of keys. Drag labels from the library onto the
+  keys; one label can be on several keys.
+- **Backlight preview** with the LED color, brightness and effect, the label material (film or paper), by day and at
+  night.
+- **Printing** on A4 or US Letter: choose the labels per deck, arrange them on the sheet, and print them at their exact
+  size (14×14 mm by default) with dashed cut lines and without browser margins.
+- **Saving** in the browser as you work, and export and import of the whole project as a JSON file.
+
+## Printing and cutting
+
+Clear overhead film looks best, and a paper trimmer cuts the labels straight. The documentation has the details:
+[which film fits your printer](https://markusressel.github.io/localdeck-label-studio/docs/guides/overhead-film/),
+[the print settings](https://markusressel.github.io/localdeck-label-studio/docs/usage/printing/) and
+[cutting the labels](https://markusressel.github.io/localdeck-label-studio/docs/guides/cutting/).
 
 ## Related
 
@@ -45,64 +51,11 @@ saved automatically in the browser's local storage.
   configurator. It is less sophisticated, but it supports their official Home Assistant integration, which
   this tool does not.
 
-## Usage
-
-Open **https://markusressel.github.io/localdeck-label-studio/** in your browser. Nothing needs to be
-installed.
-
-## Printing and cutting
-
-### Materials
-
-Clear overhead projector film looks best: the LED shines through it like through the real cap, and the
-unprinted areas stay transparent. Use film made for your printer type: inkjet film can melt in a laser
-printer's hot fuser and damage it, and inkjet ink does not dry on laser film.
-
-<table>
-  <tr>
-    <td align="center" width="33%">
-      <img src="docs/materials/overhead-film-laser.jpg" width="160" alt="Pack of A4 overhead projector film for laser printers"><br>
-      <b>Laser printer: overhead film</b><br>
-      e.g. ELES VIDA "Overheadfolie Premium", A4, 0.11 mm, 100 sheets
-      (<a href="https://www.amazon.de/dp/B092KHJ383">Amazon</a>).<br>
-      The best result: very clear and sharp.
-    </td>
-    <td align="center" width="33%">
-      <img src="docs/materials/overhead-film-inkjet.jpg" width="120" alt="Pack of A4 inkjet transparency film"><br>
-      <b>Inkjet printer: transparency film</b><br>
-      e.g. PPD "Inkjet OHP Transparency Film" PPD-34, A4, 150 µm, 20 sheets
-      (<a href="https://www.amazon.de/dp/B00PFW935Q">Amazon</a>).<br>
-      Works, but is less transparent and less sharp than laser film.
-    </td>
-    <td align="center" width="33%">
-      <img src="docs/materials/paper-trimmer.jpg" width="150" alt="A4 paper trimmer with a sliding blade and grid"><br>
-      <b>Cutting: paper trimmer</b><br>
-      e.g. WORKLION A4 paper trimmer with safety blade, 30.5 cm
-      (<a href="https://www.amazon.de/dp/B07MP9JQ4W">Amazon</a>).<br>
-      Gives straight, repeatable cuts, much easier than scissors.
-    </td>
-  </tr>
-</table>
-
-Paper also works (choose thin or thick paper as the material in the app to preview it), but lets less of
-the LED light through.
-
-### Printing
-
-- Print at **100% scale** ("Actual size"). Do not use "Fit to page".
-- If the labels are shifted vertically on paper, adjust the print offset in the print settings.
-
-### Cutting
-
-- Cut along the dashed cut lines, first into strips, then into single labels.
-- 14×14 mm labels fit the relegendable cap once the cut line is trimmed off.
-
-Product images are © their manufacturers and are shown only to identify the products.
-
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for running the project locally, the development tasks and how CI
-and deployment work.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for running the project locally, the development tasks and how CI and
+deployment work, and the [Development](https://markusressel.github.io/localdeck-label-studio/docs/development/) page of
+the documentation for the architecture.
 
 ## Credits
 

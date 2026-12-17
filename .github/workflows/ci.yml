@@ -14,8 +14,43 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # What the change touches. The code jobs are skipped for a change of only the docs, the docs job for a change without
+  # docs (a skipped job counts as passed for required checks). Only pull requests and pushes to a branch are filtered:
+  # a manual run runs everything.
+  changes:
+    if: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'branch') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+      docs: ${{ steps.filter.outputs.docs }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v4.0.3
+        id: filter
+        with:
+          predicate-quantifier: every
+          filters: |
+            code:
+              - '**'
+              - '!docs/**'
+              - '!*.md'
+              - '!zensical.toml'
+              - '!scripts/check-terms.py'
+            docs:
+              - '**'
+              - '!src/**'
+              - '!public/**'
+              - '!package.json'
+              - '!package-lock.json'
+
   check:
     name: Lint, test and build
+    needs: changes
+    # also when the check of the changes didn't run (a manual run) or failed
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -43,3 +78,24 @@ jobs:
           name: coverage
           path: coverage/
           if-no-files-found: ignore
+
+  # The strict build of the documentation, as deploy.yml runs it on main
+  docs:
+    name: Documentation
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.docs == 'true') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: 3.x
+
+      - run: pip install zensical==0.1.7
+
+      # --strict: a broken link or anchor fails the build
+      - run: zensical build --clean --strict
+
+      # the links of docs/javascripts/terms.js, which the strict build cannot see
+      - run: python3 scripts/check-terms.py site
