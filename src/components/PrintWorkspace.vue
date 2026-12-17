@@ -204,7 +204,7 @@ const paperFormatOptions = [
 // The reminder names the format as the list shows it, not its stored value
 const printFormatName = computed(() => paperFormatOptions.find(o => o.value === printFormat.value)?.label ?? printFormat.value)
 
-const getSlotBorderStyle =(index, labelId) => {
+const getSlotBorderStyle = (index, labelId) => {
   if (!labelId) return {}
   
   const borderValue = '0.5pt dashed black'
