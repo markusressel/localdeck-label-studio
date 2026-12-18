@@ -1,6 +1,6 @@
 <template>
-  <div class="alert-box" :class="`alert-${type}`">
-    <div class="alert-icon">
+  <div class="alert-box" :class="`alert-${type}`" :role="type === 'error' ? 'alert' : 'status'">
+    <div class="alert-icon" aria-hidden="true">
       <Icon :icon="iconName" />
     </div>
     <div class="alert-content">
@@ -13,22 +13,22 @@
 import { Icon } from '@iconify/vue'
 import { computed } from 'vue'
 
+const ICONS = {
+  warning: 'mdi:alert-outline',
+  info: 'mdi:information-outline',
+  error: 'mdi:alert-circle-outline',
+  success: 'mdi:check-circle-outline'
+}
+
 const props = defineProps({
+  // warning, info, error or success; an error is read out at once (role=alert)
   type: {
     type: String,
-    default: 'warning', // warning, info, error, success
+    default: 'warning'
   }
 })
 
-const iconName = computed(() => {
-  switch (props.type) {
-    case 'warning': return 'mdi:alert-outline'
-    case 'info': return 'mdi:information-outline'
-    case 'error': return 'mdi:alert-circle-outline'
-    case 'success': return 'mdi:check-circle-outline'
-    default: return 'mdi:alert-outline'
-  }
-})
+const iconName = computed(() => ICONS[props.type] || ICONS.warning)
 </script>
 
 <style scoped>
@@ -51,33 +51,29 @@ const iconName = computed(() => {
   justify-content: center;
 }
 
+/* Backgrounds and borders are the 500 shade of each color (src/colors.css) at 10% and 30%;
+   the text is the light 400 shade, for the dark theme */
 .alert-warning {
-  background-color: rgba(245, 158, 11, 0.1); /* fallback/raw amber */
+  background-color: rgba(245, 158, 11, 0.1);
   border: 1px solid rgba(245, 158, 11, 0.3);
-  color: var(--amber-600);
+  color: var(--amber-400);
 }
 
 .alert-info {
-  background-color: rgba(59, 130, 246, 0.1); /* fallback/raw blue */
+  background-color: rgba(59, 130, 246, 0.1);
   border: 1px solid rgba(59, 130, 246, 0.3);
-  color: var(--blue-600);
+  color: var(--blue-400);
 }
 
 .alert-error {
   background-color: rgba(239, 68, 68, 0.1);
   border: 1px solid rgba(239, 68, 68, 0.3);
-  color: var(--red-600);
+  color: var(--red-400);
 }
 
 .alert-success {
   background-color: rgba(16, 185, 129, 0.1);
   border: 1px solid rgba(16, 185, 129, 0.3);
-  color: var(--emerald-600);
+  color: var(--emerald-400);
 }
-
-/* Dark mode adjustments (Since we default to dark mode, we can use lighter text colors) */
-.alert-warning { color: var(--amber-400); }
-.alert-info { color: var(--blue-400); }
-.alert-error { color: var(--red-400); }
-.alert-success { color: var(--emerald-400); }
 </style>
