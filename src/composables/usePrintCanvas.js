@@ -101,7 +101,7 @@ export function usePrintCanvas() {
   // Entering print preview: default to printing the active deck, then fit and center the sheet
   watch(previewMode, async (newVal) => {
     if (newVal && selectedPrintIds.value.length === 0) {
-      selectedPrintIds.value = printChecklistItems.value.filter(item => item.id.startsWith(`deck-${activeDeckId.value}`)).map(item => item.id)
+      selectedPrintIds.value = printChecklistItems.value.filter(item => item.groupId === `deck-${activeDeckId.value}`).map(item => item.id)
     }
     if (newVal) {
       syncPrintGrid()
