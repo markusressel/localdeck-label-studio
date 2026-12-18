@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import PrintWorkspace from '../PrintWorkspace.vue'
+import CustomCheckbox from '../CustomCheckbox.vue'
 import { useStore } from '../../composables/useStore.js'
 
 describe('PrintWorkspace.vue checklist groups', () => {
@@ -41,5 +42,30 @@ describe('PrintWorkspace.vue checklist groups', () => {
       { name: 'Library (Unused)', items: ['One'] },
       { name: 'Library (Unused)', items: ['Spare'] }
     ])
+  })
+
+  it('ticks the rest of a partly ticked group with its tick box, and unticks it all', async () => {
+    store.addLabel({ text: 'Extra' })
+    const idOf = (text) => store.printChecklistItems.value.find(item => item.label.text === text && item.groupId === 'library').id
+    store.selectedPrintIds.value = ['deck-d2-slot-0', idOf('Spare')]
+    store.previewMode.value = true
+    const wrapper = mount(PrintWorkspace)
+    await nextTick()
+    const library = wrapper.findAll('.checklist-group')[3]
+    const master = library.find('.checklist-group-header').findComponent(CustomCheckbox)
+    expect(master.props('indeterminate')).toBe(true)
+    expect(master.props('modelValue')).toBe(false)
+
+    master.vm.$emit('update:modelValue', true)
+    await nextTick()
+    expect(store.selectedPrintIds.value).toEqual(['deck-d2-slot-0', idOf('Spare'), idOf('Extra')])
+    expect(master.props('modelValue')).toBe(true)
+    expect(master.props('indeterminate')).toBe(false)
+
+    master.vm.$emit('update:modelValue', false)
+    await nextTick()
+    expect(store.selectedPrintIds.value).toEqual(['deck-d2-slot-0'])
+    store.previewMode.value = false
+    wrapper.unmount()
   })
 })

@@ -25,8 +25,9 @@ The app leaves 5 mm free on each side of the paper and fills the rest with whole
 | A4 (Landscape) | 297 × 210 mm | 20 × 14 | 280 |
 | US Letter | 215.9 × 279.4 mm | 14 × 19 | 266 |
 
-For another label size: columns = (paper width − 10 mm) ÷ label width, rows = (paper height − 10 mm) ÷ label height,
-each rounded down.
+For another label size: columns = (paper width − 10 mm) ÷ label width, rows = (paper height − 10 mm − top margin) ÷
+label height, each rounded down. The [top margin](../usage/printing.md#print-settings) of the print settings is 0 mm by
+default. With 14 mm labels on A4, up to 7 mm of it keep all 20 rows.
 
 ## Text and icon sizes
 

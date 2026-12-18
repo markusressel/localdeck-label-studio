@@ -1,101 +1,113 @@
-/* Grid Layout - applies to print and on-screen preview mode */
-.label-grid {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 0 !important;
-  justify-content: flex-start !important;
-  align-items: flex-start !important;
-}
+/*
+ * Printing: all print rules of the app live here. The print view itself is
+ * styled on screen by PrintWorkspace.vue; these rules turn it into one page
+ * that holds only the sheet, at its physical size in mm.
+ *
+ * The page size (@page size) follows Paper Format: PrintWorkspace.vue sets it.
+ */
 
-.print-grid-slot {
-  box-sizing: border-box !important;
-  page-break-inside: avoid;
-  break-inside: avoid;
-  position: relative;
-}
-
-.print-border-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  box-sizing: border-box;
-  z-index: 50;
+/* No browser margins: the sheet brings its own 5 mm margin */
+@page {
+  margin: 0;
 }
 
 @media print {
+  /* Print colors and backgrounds of the labels as they are */
   * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
-}
 
-@media print {
-  /* Hide everything except the print grid */
-  body * {
-    visibility: hidden;
-  }
-  
-  #print-area, #print-area * {
-    visibility: visible;
-  }
-  
-  #print-area {
-    position: relative !important;
-    left: 0 !important;
-    top: 0 !important;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-  }
-
-  /* Remove default browser margins */
-  @page {
-    margin: 0;
-    /* size is now injected dynamically by PrintWorkspace.vue */ 
-  }
-
-  /* Reset body styles that interfere with print */
-  :root, html, body, #app {
-    background: transparent !important;
-    background-color: transparent !important;
-    min-height: auto;
-  }
-}
-
-@media print {
-  /* Flatten the infinite canvas for printing */
-  .canvas-infinite-space {
+  /* One page: nothing outside the sheet may add height */
+  html, body {
+    margin: 0 !important;
     padding: 0 !important;
-    display: block !important;
-    width: 100% !important;
     height: 100% !important;
-    min-width: auto !important;
-    min-height: auto !important;
+    overflow: hidden !important;
   }
 
+  :root, html, body, #app, .app-container {
+    background: transparent !important;
+  }
+
+  .app-container {
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Only the sheet: hide the app around it and everything outside it */
+  .app-header, .app-main, .no-print {
+    display: none !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #print-area, #print-area * {
+    visibility: visible !important;
+  }
+
+  /* On screen the print view is a fixed panel that slides in */
+  #print-area {
+    display: block !important;
+    position: relative !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  /* Flatten the canvas: no scroll area, no padding around the sheet, no zoom */
   .print-preview-content {
+    display: block !important;
+    padding: 0 !important;
     overflow: visible !important;
     height: auto !important;
     background: transparent !important;
+  }
+
+  .canvas-infinite-space {
+    display: block !important;
     padding: 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
   }
 
   .paper-zoom-wrapper {
     width: auto !important;
     height: auto !important;
-    transform: none !important;
+    margin: 0 !important;
   }
 
+  /* The sheet at its size in mm, at the top left of the page. It never grows
+     past the page, so it can't spill onto a second one */
   .paper-sheet {
     transform: none !important;
-    box-shadow: none !important;
     margin: 0 !important;
-    top: 0 !important;
-    left: 0 !important;
-    position: relative !important;
+    box-shadow: none !important;
     background: transparent !important;
-    min-height: auto !important;
-    height: auto !important;
-    page-break-inside: auto !important;
+    min-height: 0 !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .sheet-material-transparent::before {
+    display: none !important;
+  }
+
+  /* Selection and drop highlights are for the screen only */
+  .print-grid-slot.is-selected,
+  .print-grid-slot.is-drag-over {
+    outline: none !important;
+    background: none !important;
   }
 }

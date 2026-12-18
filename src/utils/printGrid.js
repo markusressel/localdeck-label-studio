@@ -1,4 +1,24 @@
 /**
+ * The paper formats of the print view: size of the sheet in mm, and the page
+ * size the print asks the browser for (CSS @page size).
+ */
+export const PAPER_FORMATS = {
+  A4: { w: 210, h: 297, pageSize: 'A4 portrait' },
+  'A4-L': { w: 297, h: 210, pageSize: 'A4 landscape' },
+  Letter: { w: 215.9, h: 279.4, pageSize: 'Letter portrait' }
+}
+
+// An unknown format (from a damaged project file) prints as Letter, as it always did
+export const paperFormat = (format) => PAPER_FORMATS[format] ?? PAPER_FORMATS.Letter
+
+/**
+ * How many labels of `size` mm fit side by side into `space` mm. The tolerance
+ * keeps a label that fits exactly (Letter: 279.4 - 10 = 20 × 13.47 mm) from
+ * being lost to floating point rounding.
+ */
+export const fitCount = (space, size) => (size > 0 ? Math.max(0, Math.floor(space / size + 1e-9)) : 0)
+
+/**
  * Move dragged labels on the print sheet.
  *
  * grid: the print places, row by row (an entry id or null).
@@ -42,4 +62,26 @@ export const moveLabels = (grid, moved, targetIndex, cols, rows) => {
   moved.forEach(item => newGrid[item.sourceIdx] = null)
   moved.forEach((item, i) => newGrid[destinations[i]] = item.id)
   return newGrid
+}
+
+/**
+ * The labels of a drop on the print sheet, read from the drag data of
+ * onPrintDragStart (JSON text), or null if it is not a move of labels that
+ * are on `grid` right now: a drag from elsewhere, another window of the app or
+ * a stale drag must not put unknown ids on the sheet.
+ */
+export const parseMovePayload = (text, grid) => {
+  let moved
+  try {
+    moved = JSON.parse(text)
+  } catch {
+    return null
+  }
+  if (!Array.isArray(moved) || moved.length === 0) return null
+  const valid = moved.every(item =>
+    item && typeof item.id === 'string' &&
+    Number.isInteger(item.sourceIdx) && Number.isInteger(item.dc) && Number.isInteger(item.dr) &&
+    grid[item.sourceIdx] === item.id
+  )
+  return valid ? moved : null
 }

@@ -1,38 +1,37 @@
 <template>
   <div id="print-area">
-    <div v-html="`<style>@media print { @page { margin: 0; size: ${printFormat === 'A4' ? 'A4 portrait' : printFormat === 'A4-L' ? 'A4 landscape' : 'Letter portrait'}; } }</style>`"></div>
-    <div class="print-preview-sidebar no-print" v-if="previewMode">
-      <h2>Labels to Print</h2>
-      
-      <div class="setting-group-vertical" style="flex: 1; overflow: hidden; display: flex; flex-direction: column;">
-        <div class="labels-checklist" style="overflow-y: auto; flex: 1; padding-right: 1rem;">
-          <div v-for="group in groupedChecklistItems" :key="group.id" style="margin-bottom: 1.5rem;">
-            <div style="font-size: 0.75rem; color: var(--text-color); font-weight: 600; margin-bottom: 0.5rem;">
-              <CustomCheckbox 
-                :modelValue="isGroupFullySelected(group)" 
+    <aside class="print-preview-sidebar no-print" v-if="previewMode" aria-labelledby="print-labels-title">
+      <h2 id="print-labels-title">Labels to Print</h2>
+
+      <div class="setting-group-vertical checklist-panel">
+        <div class="labels-checklist">
+          <div v-for="group in groupedChecklistItems" :key="group.id" class="checklist-group">
+            <div class="checklist-group-header">
+              <CustomCheckbox
+                :modelValue="isGroupFullySelected(group)"
                 :indeterminate="isGroupPartiallySelected(group)"
-                @update:modelValue="toggleGroupSelection(group)" 
+                @update:modelValue="toggleGroupSelection(group)"
               >
                 {{ group.category }}
               </CustomCheckbox>
             </div>
-            
-            <div class="tree-children" style="position: relative; margin-left: 9px;">
+
+            <div class="tree-children">
               <!-- Vertical main branch -->
-              <div style="position: absolute; left: 0; top: -0.25rem; bottom: 0.65rem; width: 1px; background: var(--card-border); opacity: 0.6;"></div>
-              
-              <div v-for="item in group.items" :key="item.id" class="checklist-item" style="position: relative; padding-left: 1.25rem; margin-bottom: 0.5rem;">
+              <div class="tree-branch"></div>
+
+              <div v-for="item in group.items" :key="item.id" class="checklist-item">
                 <!-- Horizontal sub-branch -->
-                <div style="position: absolute; left: 0; top: 0.6rem; width: 0.8rem; height: 1px; background: var(--card-border); opacity: 0.6;"></div>
-                
-                <CustomCheckbox :value="item.id" v-model="selectedPrintIds" style="font-size: 0.85rem; width: 100%;">
-                  <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
-                    <span style="display: flex; align-items: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                      <Icon v-if="item.label.icon && !isEmoji(item.label.icon)" :icon="item.label.icon" style="margin-right: 6px; vertical-align: middle; font-size: 1.1em; flex-shrink: 0;" />
-                      <span v-else-if="item.label.icon && isEmoji(item.label.icon)" style="margin-right: 6px; vertical-align: middle; font-size: 1.1em; flex-shrink: 0;">{{ item.label.icon }}</span>
-                      <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ item.label.text || 'Unnamed' }}</span>
+                <div class="tree-twig"></div>
+
+                <CustomCheckbox :value="item.id" v-model="selectedPrintIds" class="checklist-checkbox">
+                  <div class="checklist-row">
+                    <span class="checklist-name">
+                      <Icon v-if="item.label.icon && !isEmoji(item.label.icon)" :icon="item.label.icon" class="checklist-icon" />
+                      <span v-else-if="item.label.icon && isEmoji(item.label.icon)" class="checklist-icon">{{ item.label.icon }}</span>
+                      <span class="checklist-text">{{ item.label.text || 'Unnamed' }}</span>
                     </span>
-                    <span v-if="item.hint" style="font-size: 0.65rem; color: var(--text-muted); opacity: 0.7; margin-left: 0.5rem; flex-shrink: 0;">
+                    <span v-if="item.hint" class="checklist-hint">
                       {{ item.hint }}
                     </span>
                   </div>
@@ -42,49 +41,54 @@
           </div>
         </div>
       </div>
-    </div>
-    
-    <div 
-      class="print-preview-content" 
-      ref="previewContentRef" 
-      @wheel.prevent="handleZoom" 
-      @mousedown="startPanOrSelect" 
-      @mousemove="doPanOrSelect" 
-      @mouseup="endPanOrSelect" 
-      @mouseleave="endPanOrSelect"
+    </aside>
+
+    <div
+      class="print-preview-content"
+      ref="previewContentRef"
+      role="region"
+      aria-label="Print sheet"
+      @wheel.prevent="handleZoom"
+      @mousedown="startPanOrSelect"
     >
-      <div class="canvas-infinite-space" style="padding: 100vh 100vw; display: flex; justify-content: center; align-items: center; min-width: max-content; min-height: max-content;">
-        <div 
-          class="paper-zoom-wrapper" 
-          :style="{ 
-            width: `calc(${paperDimensions.w}mm * ${printZoom})`, 
-            height: `calc(${paperDimensions.h}mm * ${printZoom})` 
+      <div class="canvas-infinite-space">
+        <div
+          class="paper-zoom-wrapper"
+          :style="{
+            width: `calc(${paperDimensions.w}mm * ${printZoom})`,
+            height: `calc(${paperDimensions.h}mm * ${printZoom})`
           }"
         >
-          <div 
-            class="paper-sheet" 
+          <div
+            class="paper-sheet"
             ref="paperSheetRef"
             :class="['format-' + printFormat, 'sheet-material-' + labelMaterial]"
-            :style="{ 
-              transform: `scale(${printZoom})`, 
-              transformOrigin: 'top left',
-              backgroundSize: `${labelWidth}mm ${labelHeight}mm`, 
+            :style="{
+              transform: `scale(${printZoom})`,
+              backgroundSize: `${labelWidth}mm ${labelHeight}mm`,
               backgroundPosition: `5mm calc(5mm + ${printOffsetY}mm)`
             }"
           >
-            <div 
-              v-if="printSelectionBox" 
-              class="print-selection-box no-print" 
-              :style="{ 
-                left: printSelectionBox.x + 'px', 
-                top: printSelectionBox.y + 'px', 
-                width: printSelectionBox.w + 'px', 
-                height: printSelectionBox.h + 'px' 
+            <div
+              v-if="printSelectionBox"
+              class="print-selection-box no-print"
+              :style="{
+                left: printSelectionBox.x + 'px',
+                top: printSelectionBox.y + 'px',
+                width: printSelectionBox.w + 'px',
+                height: printSelectionBox.h + 'px'
               }"
             ></div>
-            
-            <div class="label-grid" :style="{ marginTop: printOffsetY + 'mm' }">
-              <div 
+
+            <div
+              class="label-grid"
+              :style="{
+                marginTop: printOffsetY + 'mm',
+                gridTemplateColumns: `repeat(${cols}, ${labelWidth}mm)`,
+                gridAutoRows: `${labelHeight}mm`
+              }"
+            >
+              <div
                 v-for="(labelId, index) in printGrid.slice(0, totalPrintSlots)"
                 :key="'slot-' + index"
                 class="print-grid-slot"
@@ -94,9 +98,10 @@
                 @dragleave.prevent="printDragTarget = null"
                 @drop="onPrintDrop($event, index)"
               >
-                <div class="print-border-overlay" :style="getSlotBorderStyle(index, labelId)"></div>
+                <div class="print-border-overlay" :style="getSlotBorderStyle(index)"></div>
+                <!-- A place can name an entry that is gone until syncPrintGrid clears it -->
                 <LabelPreview
-                  v-if="labelId"
+                  v-if="hasLabelAt(index)"
                   :label="getLabelByOccurrenceId(labelId)"
                   :width="labelWidth"
                   :height="labelHeight"
@@ -106,7 +111,7 @@
                   :darkRoom="darkRoom"
                   draggable="true"
                   @dragstart="onPrintDragStart($event, labelId, index)"
-                  @dragend="onDragEnd"
+                  @dragend="onPrintDragEnd"
                 />
               </div>
             </div>
@@ -115,37 +120,41 @@
       </div>
     </div>
 
-    <div class="print-preview-sidebar right-sidebar no-print" v-if="previewMode">
-      <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 1.5rem; padding-right: 1rem;">
-        <h2>Print Settings</h2>
-        
+    <aside class="print-preview-sidebar right-sidebar no-print" v-if="previewMode" aria-labelledby="print-settings-title">
+      <div class="print-settings">
+        <h2 id="print-settings-title">Print Settings</h2>
+
         <div class="setting-group-vertical">
           <label>Paper Format</label>
-          <CustomSelect 
-            v-model="printFormat" 
+          <CustomSelect
+            v-model="printFormat"
             :options="paperFormatOptions"
           />
         </div>
-        
-        <div class="setting-group-vertical mt-3">
+
+        <div class="setting-group-vertical">
           <label>Printer Hardware Top Margin (mm)</label>
-          <small style="color: var(--text-muted); font-size: 0.75rem; margin-bottom: 0.25rem;">Shift labels down if your printer cuts them off.</small>
+          <small>Shift labels down if your printer cuts them off.</small>
           <NumberStepper v-model="printOffsetY" :min="0" :max="50" :defaultVal="0" />
         </div>
       </div>
 
-      <div class="print-actions-bottom" style="margin-top: auto; display: flex; flex-direction: column; gap: 0.5rem; flex-shrink: 0; padding-top: 1.5rem; border-top: 1px solid var(--card-border);">
-        <AlertBox type="warning">
+      <div class="print-actions-bottom">
+        <AlertBox v-if="unplacedPrintCount > 0" type="error" class="print-overflow-warning">
+          {{ unplacedText }} fit on the sheet and won't be printed.
+          Untick labels, or choose a bigger <strong>Paper Format</strong>.
+        </AlertBox>
+        <AlertBox type="warning" class="paper-format-reminder">
           Please ensure your browser's print dialog is manually set to <strong>{{ printFormatName }}</strong> to match your preview.
         </AlertBox>
-        <button @click="printLabels" class="primary print-now-btn" style="width: 100%;">
+        <button type="button" @click="printLabels" class="primary print-now-btn">
           <Icon icon="mdi:printer" /> Print
         </button>
-        <button @click="previewMode = false" class="secondary exit-preview-btn" style="width: 100%;">
+        <button type="button" @click="previewMode = false" class="secondary exit-preview-btn">
           Cancel
         </button>
       </div>
-    </div>
+    </aside>
   </div>
 </template>
 
@@ -158,7 +167,8 @@ import CustomSelect from './CustomSelect.vue'
 import NumberStepper from './NumberStepper.vue'
 import CustomCheckbox from './CustomCheckbox.vue'
 import AlertBox from './AlertBox.vue'
-import { computed } from 'vue'
+import { computed, watchEffect, onMounted, onUnmounted } from 'vue'
+import { paperFormat } from '../utils/printGrid.js'
 
 import { isEmoji } from '../utils/emojiUtils.js'
 
@@ -177,7 +187,7 @@ const {
   totalPrintSlots,
   cols,
   printChecklistItems,
-  onDragEnd,
+  unplacedPrintCount,
   getLabelByOccurrenceId,
   printLabels
 } = useStore()
@@ -190,9 +200,8 @@ const {
   printSelectionBox,
   onPrintDragStart,
   onPrintDrop,
+  onPrintDragEnd,
   startPanOrSelect,
-  doPanOrSelect,
-  endPanOrSelect,
   handleZoom
 } = usePrintCanvas()
 
@@ -201,26 +210,48 @@ const paperFormatOptions = [
   { value: 'A4-L', label: 'A4 (Landscape)' },
   { value: 'Letter', label: 'US Letter' }
 ]
+const unplacedText = computed(() => unplacedPrintCount.value === 1
+  ? "1 ticked label doesn't"
+  : `${unplacedPrintCount.value} ticked labels don't`)
+
 // The reminder names the format as the list shows it, not its stored value
 const printFormatName = computed(() => paperFormatOptions.find(o => o.value === printFormat.value)?.label ?? printFormat.value)
 
-const getSlotBorderStyle = (index, labelId) => {
-  if (!labelId) return {}
-  
+// The print asks the browser for the page size of Paper Format. A <style> in
+// the head, as the template can't hold one; print.css sets the margins to zero
+const pageSizeStyle = document.createElement('style')
+pageSizeStyle.dataset.printPageSize = ''
+watchEffect(() => {
+  pageSizeStyle.textContent = `@page { size: ${paperFormat(printFormat.value).pageSize}; }`
+})
+onMounted(() => document.head.appendChild(pageSizeStyle))
+onUnmounted(() => pageSizeStyle.remove())
+
+// Whether place `index` shows a label
+const hasLabelAt = (index) => {
+  const id = printGrid.value[index]
+  return Boolean(id && getLabelByOccurrenceId(id))
+}
+
+// The cut lines of a place: right and bottom always, left and top only where
+// no label is next to it, so two neighbors share one line
+const getSlotBorderStyle = (index) => {
+  if (!hasLabelAt(index)) return {}
+
   const borderValue = '0.5pt dashed black'
   const style = {
     borderRight: borderValue,
     borderBottom: borderValue
   }
-  
-  if (index % cols.value === 0 || !printGrid.value[index - 1]) {
+
+  if (index % cols.value === 0 || !hasLabelAt(index - 1)) {
     style.borderLeft = borderValue
   }
-  
-  if (index < cols.value || !printGrid.value[index - cols.value]) {
+
+  if (index < cols.value || !hasLabelAt(index - cols.value)) {
     style.borderTop = borderValue
   }
-  
+
   return style
 }
 
@@ -252,50 +283,34 @@ const groupedChecklistItems = computed(() => {
   })
 })
 
-const isGroupFullySelected = (group) => {
-  if (group.items.length === 0) return false
-  return group.items.every(item => selectedPrintIds.value.includes(item.id))
-}
+const selectedPrintSet = computed(() => new Set(selectedPrintIds.value))
+const selectedCountOf = (group) => group.items.filter(item => selectedPrintSet.value.has(item.id)).length
+
+const isGroupFullySelected = (group) => group.items.length > 0 && selectedCountOf(group) === group.items.length
 
 const isGroupPartiallySelected = (group) => {
-  if (group.items.length === 0) return false
-  const selectedCount = group.items.filter(item => selectedPrintIds.value.includes(item.id)).length
-  return selectedCount > 0 && selectedCount < group.items.length
+  const count = selectedCountOf(group)
+  return count > 0 && count < group.items.length
 }
 
+// Ticks or unticks all entries of a group; the order of the other ticks stays
 const toggleGroupSelection = (group) => {
-  const allSelected = isGroupFullySelected(group)
-  const newSelection = [...selectedPrintIds.value]
-  
-  if (allSelected) {
-    group.items.forEach(item => {
-      const idx = newSelection.indexOf(item.id)
-      if (idx > -1) newSelection.splice(idx, 1)
-    })
+  const groupIds = new Set(group.items.map(item => item.id))
+  if (isGroupFullySelected(group)) {
+    selectedPrintIds.value = selectedPrintIds.value.filter(id => !groupIds.has(id))
   } else {
-    group.items.forEach(item => {
-      if (!newSelection.includes(item.id)) {
-        newSelection.push(item.id)
-      }
-    })
+    const missing = group.items.map(item => item.id).filter(id => !selectedPrintSet.value.has(id))
+    selectedPrintIds.value = [...selectedPrintIds.value, ...missing]
   }
-  
-  selectedPrintIds.value = newSelection
 }
 </script>
 
-<!-- Unscoped on purpose: these rules also style child components -->
+<!-- Unscoped on purpose: these rules also style child components.
+     The rules for printing are in src/assets/print.css. -->
 <style>
 /* Print Area and Preview Mode */
-.label-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2mm;
-  align-content: flex-start;
-}
-
 #print-area {
-  display: flex !important;
+  display: flex;
   position: fixed;
   top: 76px;
   left: 0;
@@ -357,8 +372,129 @@ const toggleGroupSelection = (group) => {
 .setting-group-vertical small {
   font-size: 0.75rem;
   color: var(--text-muted);
+  margin-bottom: 0.25rem;
 }
 
+/* Labels to Print: one group per deck, as a tree */
+.checklist-panel {
+  flex: 1;
+  overflow: hidden;
+}
+
+.labels-checklist {
+  overflow-y: auto;
+  flex: 1;
+  padding-right: 1rem;
+}
+
+.checklist-group {
+  margin-bottom: 1.5rem;
+}
+
+.checklist-group-header {
+  font-size: 0.75rem;
+  color: var(--text-color);
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.tree-children {
+  position: relative;
+  margin-left: 9px;
+}
+
+.tree-branch,
+.tree-twig {
+  position: absolute;
+  left: 0;
+  background: var(--card-border);
+  opacity: 0.6;
+}
+
+.tree-branch {
+  top: -0.25rem;
+  bottom: 0.65rem;
+  width: 1px;
+}
+
+.tree-twig {
+  top: 0.6rem;
+  width: 0.8rem;
+  height: 1px;
+}
+
+.checklist-item {
+  position: relative;
+  padding-left: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.checklist-checkbox {
+  font-size: 0.85rem;
+  width: 100%;
+}
+
+.checklist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.checklist-name {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.checklist-icon {
+  margin-right: 6px;
+  vertical-align: middle;
+  font-size: 1.1em;
+  flex-shrink: 0;
+}
+
+.checklist-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.checklist-hint {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  opacity: 0.7;
+  margin-left: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* Print Settings */
+.print-settings {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-right: 1rem;
+}
+
+.print-actions-bottom {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--card-border);
+}
+
+.print-actions-bottom button {
+  width: 100%;
+}
+
+/* The canvas: room to pan around the sheet in every direction */
 .print-preview-content {
   flex: 1;
   overflow: auto;
@@ -366,64 +502,31 @@ const toggleGroupSelection = (group) => {
   background: var(--bg-color);
 }
 
+.canvas-infinite-space {
+  padding: 100vh 100vw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: max-content;
+  min-height: max-content;
+}
+
 .paper-zoom-wrapper {
   margin: 2rem auto;
 }
 
+/* The sheet at its size in mm; zoom scales it with a transform */
 .paper-sheet {
   background: white;
   box-shadow: 0 10px 30px rgba(0,0,0,0.5);
   position: relative;
   background-image: linear-gradient(#e5e5e5 1px, transparent 1px), linear-gradient(90deg, #e5e5e5 1px, transparent 1px);
-  padding: 5mm; 
+  padding: 5mm;
   margin: auto;
   flex-shrink: 0;
   box-sizing: border-box;
+  transform-origin: top left;
 }
-
-.sheet-material-transparent {
-  background-color: #f0f4f8;
-}
-.sheet-material-transparent::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: 
-    linear-gradient(45deg, rgba(0,0,0,0.02) 25%, transparent 25%, transparent 75%, rgba(0,0,0,0.02) 75%, rgba(0,0,0,0.02)),
-    linear-gradient(45deg, rgba(0,0,0,0.02) 25%, transparent 25%, transparent 75%, rgba(0,0,0,0.02) 75%, rgba(0,0,0,0.02));
-  background-size: 20px 20px;
-  background-position: 0 0, 10px 10px;
-  z-index: 0;
-}
-
-.print-grid-slot {
-  box-sizing: border-box;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  transition: transform 0.1s;
-}
-.print-grid-slot.is-drag-over {
-  background: rgba(16, 185, 129, 0.2);
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
-}
-
-.print-grid-slot.is-selected {
-  outline: 2px solid #3b82f6;
-  outline-offset: -2px;
-  background: rgba(59, 130, 246, 0.15);
-}
-
-.print-selection-box {
-  position: absolute;
-  background: rgba(59, 130, 246, 0.2);
-  border: 1px solid #3b82f6;
-  pointer-events: none;
-  z-index: 100;
-}
-
 
 .format-A4 {
   width: 210mm;
@@ -438,8 +541,70 @@ const toggleGroupSelection = (group) => {
   min-height: 279.4mm;
 }
 
-.paper-sheet .label-grid {
+.sheet-material-transparent {
+  background-color: #f0f4f8;
+}
+.sheet-material-transparent::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(45deg, rgba(0,0,0,0.02) 25%, transparent 25%, transparent 75%, rgba(0,0,0,0.02) 75%, rgba(0,0,0,0.02)),
+    linear-gradient(45deg, rgba(0,0,0,0.02) 25%, transparent 25%, transparent 75%, rgba(0,0,0,0.02) 75%, rgba(0,0,0,0.02));
+  background-size: 20px 20px;
+  background-position: 0 0, 10px 10px;
+  z-index: 0;
+}
+
+/* The places of the labels: side by side without a gap, so neighbors share a
+   cut line. The columns are set to the count of the store (cols), so the grid
+   can't wrap differently from it by rounding */
+.label-grid {
   position: relative;
   z-index: 1;
+  display: grid;
+  gap: 0;
+  justify-content: start;
+  align-content: start;
+}
+
+.print-grid-slot {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: transform 0.1s;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.print-grid-slot.is-drag-over {
+  background: rgba(16, 185, 129, 0.2);
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.print-grid-slot.is-selected {
+  outline: 2px solid #3b82f6;
+  outline-offset: -2px;
+  background: rgba(59, 130, 246, 0.15);
+}
+
+/* The cut lines of a label (borders set per place in PrintWorkspace.vue) */
+.print-border-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-sizing: border-box;
+  z-index: 50;
+}
+
+.print-selection-box {
+  position: absolute;
+  background: rgba(59, 130, 246, 0.2);
+  border: 1px solid #3b82f6;
+  pointer-events: none;
+  z-index: 100;
 }
 </style>

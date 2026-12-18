@@ -1,6 +1,7 @@
 import { ref, computed, watch, nextTick } from 'vue'
 import { getKeyNumber } from '../../utils/keyNumber.js'
 import { visibleSlotIndexes } from '../../utils/deck.js'
+import { paperFormat, fitCount } from '../../utils/printGrid.js'
 
 /**
  * The print view: paper, the places on the sheet, the list of labels that can
@@ -17,18 +18,17 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labe
   const printGrid = ref([])
 
   const paperDimensions = computed(() => {
-    if (printFormat.value === 'A4') return { w: 210, h: 297 }
-    if (printFormat.value === 'A4-L') return { w: 297, h: 210 }
-    return { w: 215.9, h: 279.4 }
+    const { w, h } = paperFormat(printFormat.value)
+    return { w, h }
   })
 
-  const cols = computed(() => {
-    const w = paperDimensions.value.w - 10
-    return Math.floor(w / labelWidth.value)
-  })
+  // The sheet has a margin of 5 mm on each side (padding of .paper-sheet).
+  // The top margin of the printer moves the labels down, so the rows that
+  // would pass the bottom margin are not on the sheet
+  const cols = computed(() => fitCount(paperDimensions.value.w - 10, labelWidth.value))
   const rows = computed(() => {
-    const h = paperDimensions.value.h - 10
-    return Math.floor(h / labelHeight.value)
+    const h = paperDimensions.value.h - 10 - (Number(printOffsetY.value) || 0)
+    return fitCount(h, labelHeight.value)
   })
   const totalPrintSlots = computed(() => cols.value * rows.value)
 
@@ -71,18 +71,45 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labe
     return items
   })
 
+  const checklistItemsById = computed(() => new Map(printChecklistItems.value.map(item => [item.id, item])))
+
+  // A tick belongs to an entry of the list: a key of a deck (deck-<id>-slot-<n>)
+  // or a label in the library (unused-<id>). Ticks of entries that are gone are
+  // dropped, or a label put on that key later would be ticked at once:
+  // - a key of a removed deck, or a key that holds no label any more (its
+  //   label was removed or moved away). A key hidden by making its deck
+  //   smaller keeps its label, and its tick, for when the deck grows again.
+  // - a library entry whose label was removed or is now on a visible key.
+  const isStaleTick = (id) => {
+    const key = /^deck-(.+)-slot-(\d+)$/.exec(id)
+    if (key) {
+      const deck = decks.value.find(d => d.id === key[1])
+      const labelId = deck?.slots?.[key[2]]
+      return !labelId || !labelsById.value.has(labelId)
+    }
+    const unused = /^unused-(.+)$/.exec(id)
+    if (unused) return !labelsById.value.has(unused[1]) || !checklistItemsById.value.has(id)
+    return false
+  }
+  const staleTicks = computed(() => selectedPrintIds.value.filter(isStaleTick))
+  watch(staleTicks, (stale) => {
+    if (stale.length === 0) return
+    const drop = new Set(stale)
+    selectedPrintIds.value = selectedPrintIds.value.filter(id => !drop.has(id))
+  })
+
   const explicitlyPrintedLabels = computed(() => {
     const selected = new Set(selectedPrintIds.value)
     return printChecklistItems.value.filter(item => selected.has(item.id))
   })
 
-  const checklistItemsById = computed(() => new Map(printChecklistItems.value.map(item => [item.id, item])))
-
   // The label of a print entry (a printGrid place), or null
   const getLabelByOccurrenceId = (id) => checklistItemsById.value.get(id)?.label ?? null
 
   // Fit printGrid to the sheet, clear places of entries that are no longer
-  // printed, and put newly ticked entries on the first free places
+  // printed (or that are there twice), and put newly ticked entries on the
+  // first free places. Entries whose place is gone because the sheet got
+  // smaller count as new, so they move to a free place if there is one
   const syncPrintGrid = () => {
     if (printGrid.value.length !== totalPrintSlots.value) {
       const newGrid = new Array(totalPrintSlots.value).fill(null)
@@ -91,11 +118,14 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labe
     }
 
     const validIds = new Set(explicitlyPrintedLabels.value.map(item => item.id))
+    const existingIds = new Set()
     for (let i = 0; i < printGrid.value.length; i++) {
-      if (printGrid.value[i] && !validIds.has(printGrid.value[i])) printGrid.value[i] = null
+      const id = printGrid.value[i]
+      if (!id) continue
+      if (!validIds.has(id) || existingIds.has(id)) printGrid.value[i] = null
+      else existingIds.add(id)
     }
 
-    const existingIds = new Set(printGrid.value.filter(Boolean))
     let pointer = 0
     explicitlyPrintedLabels.value.forEach(item => {
       if (!existingIds.has(item.id)) {
@@ -105,10 +135,16 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labe
     })
   }
 
+  // Ticked entries without a place on the sheet: they are not printed
+  const unplacedPrintCount = computed(() => {
+    const placed = new Set(printGrid.value.slice(0, totalPrintSlots.value))
+    return explicitlyPrintedLabels.value.filter(item => !placed.has(item.id)).length
+  })
+
   // Only the printed entries and their order matter, not the content of their
   // labels: a deep watch would run on every edit of a label
   watch(() => explicitlyPrintedLabels.value.map(item => item.id).join('\n'), syncPrintGrid)
-  watch([printFormat, labelWidth, labelHeight], syncPrintGrid)
+  watch([printFormat, labelWidth, labelHeight, printOffsetY], syncPrintGrid)
 
   const printLabels = async () => {
     selectedId.value = null
@@ -129,6 +165,7 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labe
     totalPrintSlots,
     printChecklistItems,
     explicitlyPrintedLabels,
+    unplacedPrintCount,
     getLabelByOccurrenceId,
     syncPrintGrid,
     printLabels

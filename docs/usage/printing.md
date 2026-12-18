@@ -18,6 +18,9 @@ Tick a label to print it, untick it to leave it off. The tick box of a group tic
 a dash when only some are ticked. A label that is on three keys has three entries, and is printed as often as you tick
 it. The ticks are saved with the project: the next time, the print view opens with the same labels ticked.
 
+A tick belongs to its key. When the key loses its label, the tick goes too: for example when you delete the label, move
+it to another key or delete the deck. A label that you put on that key later is not ticked.
+
 A deck's group lists only the keys you can see. A label that was hidden when the deck was made smaller is not in it;
 if it is on no other key, it is under **Library (Unused)**. See [Decks](decks.md#the-size-of-a-deck).
 
@@ -46,19 +49,37 @@ line.
 
 **Printer Hardware Top Margin (mm)**
 :   Moves all labels down, from 0 to 50 mm. Most printers can't print at the very edge of the paper. If your printer
-    leaves off the top of the first row, increase this by a few millimeters. The rows at the bottom move down too, and
-    the last row can fall off the sheet.
+    leaves off the top of the first row, increase this by a few millimeters. All rows move down. A row that no longer
+    fits above the 5 mm margin at the bottom leaves the sheet; its labels move to free places, if there are any.
+
+## Labels that don't fit
+
+The sheet has room for a fixed number of labels, see [Sizes](../reference/sizes.md#labels-per-sheet). If you tick more,
+or the sheet gets smaller because you choose another **Paper Format** or a bigger top margin, the labels without a place
+are not printed. A red box above the **Print** button says how many: "2 ticked labels don't fit on the sheet and won't
+be printed." Untick labels, or choose a bigger **Paper Format**. To print the rest on a second sheet, untick the printed
+labels after printing: the others move onto the sheet.
 
 ## Print
 
-Click **Print** at the bottom right. The print dialog of your browser opens. Check two settings in it:
+Click **Print** at the bottom right. The print dialog of your browser opens. Check these settings in it:
 
-- **Paper size:** the same as **Paper Format** in the app. The yellow box above the button reminds you of it.
+- **Paper size:** the same as **Paper Format** in the app. The app asks the browser for this size. Some browsers choose
+  it by themselves, others keep the size that is set in the dialog. The yellow box above the button reminds you of it.
 - **Scale:** 100 %, also called "Actual size". "Fit to page" shrinks the labels, and they no longer fit the keys.
-
 - **Margins:** choose None, if the dialog offers margins. The app sets the margins of the page to zero, and the labels
   start 5 mm from the top left edge of the paper (plus the **Printer Hardware Top Margin**).
 - **Headers and footers:** if the dialog offers them, turn them off.
+
+!!! warning "When the paper doesn't match the Paper Format"
+    Say you chose **A4 (Portrait)** in the app, but the print dialog or the printer uses US Letter paper. Depending on
+    the printer, one of two things happens:
+
+    - The printer shrinks the page to fit the paper. The labels come out a few percent too small for the keys.
+    - The printer prints at full size and leaves off what doesn't fit on the paper. US Letter is 17.6 mm shorter than
+      A4, so with 14 mm labels the bottom row is missing.
+
+    Choose the same size in the app, in the dialog and in the printer, and print a test on paper first.
 
 The print holds only the labels and their cut lines, not the rest of the app. **Material** in Project Settings doesn't
 change the print.
