@@ -2,6 +2,7 @@ import { ref, computed } from 'vue'
 import { generateId } from '../../utils/ids.js'
 import { createDeck, createDefaultDecks, visibleSlotIndexes } from '../../utils/deck.js'
 import { getRandomStarterLabel } from '../../utils/starterLabels.js'
+import { clampDeckSize } from '../../utils/projectFormat.js'
 
 /**
  * The labels, the decks with the labels on their keys, the selected label and
@@ -14,13 +15,14 @@ export function createLabelsAndDecks() {
   const activeDeckId = ref('default')
 
   const activeDeck = computed(() => decks.value.find(d => d.id === activeDeckId.value) || decks.value[0])
+  // The size of the active deck: whole numbers from 1 to 24; no number keeps the size
   const matrixWidth = computed({
     get: () => activeDeck.value.width,
-    set: (v) => activeDeck.value.width = v
+    set: (v) => { activeDeck.value.width = clampDeckSize(v, activeDeck.value.width) }
   })
   const matrixHeight = computed({
     get: () => activeDeck.value.height,
-    set: (v) => activeDeck.value.height = v
+    set: (v) => { activeDeck.value.height = clampDeckSize(v, activeDeck.value.height) }
   })
   const totalMatrixSlots = computed(() => matrixWidth.value * matrixHeight.value)
 

@@ -267,4 +267,15 @@ describe('useStore', () => {
     expect(store.removeDeck(first)).toBe(false) // the last deck stays
     expect(store.decks.value.map(d => d.id)).toEqual([first])
   })
+
+  it('keeps the deck size a whole number from 1 to 24', () => {
+    store.matrixWidth.value = 0
+    store.matrixHeight.value = 30
+    expect([store.activeDeck.value.width, store.activeDeck.value.height]).toEqual([1, 24])
+    store.matrixWidth.value = 3.4
+    expect(store.matrixWidth.value).toBe(3)
+    store.matrixWidth.value = ''
+    store.matrixHeight.value = Number.NaN
+    expect([store.matrixWidth.value, store.matrixHeight.value]).toEqual([3, 24])
+  })
 })
