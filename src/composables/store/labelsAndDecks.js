@@ -211,7 +211,10 @@ export function createLabelsAndDecks() {
     const draggedId = e.dataTransfer.getData('text/plain')
     if (!draggedId) return
     const source = e.dataTransfer.getData('source')
-    placeLabelInSlot(draggedId, targetSlotIndex, source === 'library' ? null : parseInt(source))
+    const fromSlot = source === 'library' ? null : Number.parseInt(source, 10)
+    // A drag without a known source (not from the library or a key) is ignored
+    if (Number.isNaN(fromSlot)) return
+    placeLabelInSlot(draggedId, targetSlotIndex, fromSlot)
   }
 
   const onDropLibrary = (e, targetLabel) => {

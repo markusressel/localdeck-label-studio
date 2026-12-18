@@ -307,4 +307,11 @@ describe('useStore', () => {
     expect(store.preview2dTranslucency.value).toBe(0.2)
     expect(store.preview2dFalloff.value).toBe(8)
   })
+
+  it('ignores a drop on a key that comes neither from the library nor from a key', () => {
+    const a = store.addLabel({ text: 'A' }, 0)
+    const b = store.addLabel({ text: 'B' }, 1)
+    store.onDropDeckSlot({ dataTransfer: { getData: (k) => k === 'text/plain' ? a : '' } }, 1)
+    expect(store.activeDeck.value.slots).toEqual({ 0: a, 1: b })
+  })
 })
