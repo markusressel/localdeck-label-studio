@@ -1,5 +1,5 @@
 import { ref, watch } from 'vue'
-import { STATE_VERSION, isProjectObject, normalizeProject } from '../../utils/projectFormat.js'
+import { STATE_VERSION, isProjectObject, normalizeProject, parseProject } from '../../utils/projectFormat.js'
 import { generateId } from '../../utils/ids.js'
 
 export const STORAGE_KEY = 'localdeck-labels'
@@ -68,7 +68,7 @@ export function createPersistence({
    * Throws, and changes nothing, if `text` is not JSON or holds no project.
    * Returns whether the imported project has labels.
    */
-  const importProject = (text) => loadStateFromObject(JSON.parse(text))
+  const importProject = (text) => loadStateFromObject(parseProject(text))
 
   // True while the last autosave failed, e.g. when big pictures exceed the
   // browser's storage quota; the app shows a warning until a save succeeds

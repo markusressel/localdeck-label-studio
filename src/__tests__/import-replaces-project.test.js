@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { createStore, useStore } from '../composables/useStore.js'
-import { useProjectFile } from '../composables/useProjectFile.js'
+import { useProjectFile, IMPORT_CONFIRMATION } from '../composables/useProjectFile.js'
 
 const createMemoryStorage = () => {
   const data = new Map()
@@ -65,7 +65,7 @@ describe('importing a project', () => {
 
 // The file input of the header, as App.vue wires it
 describe('the Import button', () => {
-  let alertSpy
+  let alertSpy, confirmSpy
 
   // Choose a file with `text` in the file input
   const chooseFile = async (text) => {
@@ -77,22 +77,33 @@ describe('the Import button', () => {
 
   beforeEach(() => {
     alertSpy = vi.spyOn(globalThis, 'alert').mockImplementation(() => {})
+    confirmSpy = vi.spyOn(globalThis, 'confirm').mockImplementation(() => true)
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
   afterEach(() => vi.restoreAllMocks())
 
-  it('loads the chosen file and clears the input, so the same file can be chosen again', async () => {
+  it('loads the chosen file after asking, and clears the input, so the same file can be chosen again', async () => {
     const event = await chooseFile(JSON.stringify({ version: 3, labels: [{ id: 'a', text: 'From file' }] }))
+    expect(confirmSpy).toHaveBeenCalledWith(IMPORT_CONFIRMATION)
     expect(useStore().labels.value.map(l => l.text)).toEqual(['From file'])
     expect(event.target.value).toBe('')
     expect(alertSpy).not.toHaveBeenCalled()
+  })
+
+  it('keeps the project when the question is cancelled', async () => {
+    confirmSpy.mockImplementation(() => false)
+    const before = useStore().exportProject()
+    const event = await chooseFile(JSON.stringify({ version: 3, labels: [{ id: 'b', text: 'Not wanted' }] }))
+    expect(useStore().exportProject()).toBe(before)
+    expect(event.target.value).toBe('')
   })
 
   it.each(INVALID_FILES)('says so for %s and keeps the project', async (_, text) => {
     const before = useStore().exportProject()
     const event = await chooseFile(text)
     expect(alertSpy).toHaveBeenCalledWith('Invalid JSON file')
+    expect(confirmSpy).not.toHaveBeenCalled()
     expect(useStore().exportProject()).toBe(before)
     expect(event.target.value).toBe('')
   })

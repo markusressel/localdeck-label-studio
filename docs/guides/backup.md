@@ -16,7 +16,7 @@ The file holds the whole project, also the pictures you uploaded. Export again a
 
 1. Open the app on the other computer, or in the other browser.
 2. If the app holds a project there that you want to keep, export it first: the import replaces it.
-3. Click **Import** in the header, and choose the file.
+3. Click **Import** in the header, and choose the file. The app asks "Replace your project?": click **OK**.
 
 The app shows the project from the file, and from then on saves it in this browser too. The two copies don't stay in
 step: a change on one computer doesn't reach the other. Export and import again to bring it over.

@@ -1,7 +1,12 @@
 import { ref } from 'vue'
 import { useStore } from './useStore.js'
+import { parseProject } from '../utils/projectFormat.js'
 
 export const PROJECT_FILE_NAME = 'localdeck_labels.json'
+
+export const IMPORT_CONFIRMATION =
+  'The imported file replaces your project: its labels, decks and settings. ' +
+  'Export your project first if you want to keep it.\n\nReplace your project?'
 
 /** Offers `text` as a download named `fileName`. */
 export const downloadTextFile = (text, fileName, type = 'application/json') => {
@@ -18,11 +23,11 @@ export const downloadTextFile = (text, fileName, type = 'application/json') => {
 
 /**
  * The Import and Export buttons of the header: the file input, reading the
- * chosen file and downloading the project file. The store does the rest
- * (importProject, exportProject).
+ * chosen file, asking before it replaces the project, and downloading the
+ * project file. The store does the rest (loadStateFromObject, exportProject).
  */
 export function useProjectFile() {
-  const { importProject, exportProject } = useStore()
+  const { loadStateFromObject, exportProject } = useStore()
 
   // Template ref of the hidden <input type="file">
   const fileInput = ref(null)
@@ -35,7 +40,10 @@ export function useProjectFile() {
     const file = input.files?.[0]
     if (!file) return
     try {
-      importProject(await file.text())
+      const project = parseProject(await file.text())
+      // The import replaces the whole project, so ask first; a file that is
+      // no project doesn't get this far
+      if (confirm(IMPORT_CONFIRMATION)) loadStateFromObject(project)
     } catch (err) {
       console.error('Failed to import the project', err)
       alert('Invalid JSON file')

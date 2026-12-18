@@ -57,6 +57,13 @@ export const isProjectObject = (data) =>
   data !== null && typeof data === 'object' && !Array.isArray(data) &&
   (Array.isArray(data.decks) || Array.isArray(data.labels))
 
+/** The project in `text`, the content of a project file; throws if it is no JSON or holds no project. */
+export const parseProject = (text) => {
+  const data = JSON.parse(text)
+  if (!isProjectObject(data)) throw new Error('Not a LocalDeck Label Studio project')
+  return data
+}
+
 export const MIN_DECK_SIZE = 1
 export const MAX_DECK_SIZE = 24
 
