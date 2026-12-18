@@ -279,4 +279,19 @@ describe('useStore', () => {
     store.matrixHeight.value = Number.NaN
     expect([store.matrixWidth.value, store.matrixHeight.value]).toEqual([3, 24])
   })
+
+  it('places newly ticked print entries on the sheet by itself, and keeps them when a label changes', async () => {
+    const a = store.addLabel({ text: 'One' }, 0)
+    store.addLabel({ text: 'Two' }, 1)
+    store.selectedPrintIds.value = ['deck-default-slot-1', 'deck-default-slot-0']
+    await nextTick()
+    expect(store.printGrid.value.slice(0, 2)).toEqual(['deck-default-slot-0', 'deck-default-slot-1'])
+
+    const grid = store.printGrid.value
+    store.updateLabel(a, { text: 'Changed' })
+    await nextTick()
+    expect(store.printGrid.value).toBe(grid)
+    expect(store.getLabelByOccurrenceId('deck-default-slot-0').text).toBe('Changed')
+    expect(store.getLabelByOccurrenceId('nothing')).toBeNull()
+  })
 })

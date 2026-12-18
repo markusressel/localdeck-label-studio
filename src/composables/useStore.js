@@ -24,6 +24,7 @@ export function createStore({ storage = globalThis.localStorage, saveDelay, life
     labelHeight: settings.labelHeight,
     decks: labelsAndDecks.decks,
     labels: labelsAndDecks.labels,
+    labelsById: labelsAndDecks.labelsById,
     selectedId: labelsAndDecks.selectedId
   })
 

@@ -6,9 +6,9 @@ import { visibleSlotIndexes } from '../../utils/deck.js'
  * The print view: paper, the places on the sheet, the list of labels that can
  * be printed (one entry per key) and which of them are on the sheet.
  *
- * @param {object} deps - refs of the other store parts: labelWidth, labelHeight, decks, labels, selectedId
+ * @param {object} deps - of the other store parts: labelWidth, labelHeight, decks, labels, labelsById, selectedId
  */
-export function createPrintLayout({ labelWidth, labelHeight, decks, labels, selectedId }) {
+export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labelsById, selectedId }) {
   const previewMode = ref(false)
   const printFormat = ref('A4')
   const printZoom = ref(1)
@@ -39,7 +39,7 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, sele
     decks.value.forEach(deck => {
       visibleSlotIndexes(deck).forEach(slotIdx => {
         const labelId = deck.slots[slotIdx]
-        const label = labels.value.find(l => l.id === labelId)
+        const label = labelsById.value.get(labelId)
         if (label) {
           usedLabelIds.add(labelId)
           items.push({
@@ -72,13 +72,14 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, sele
   })
 
   const explicitlyPrintedLabels = computed(() => {
-    return printChecklistItems.value.filter(item => selectedPrintIds.value.includes(item.id))
+    const selected = new Set(selectedPrintIds.value)
+    return printChecklistItems.value.filter(item => selected.has(item.id))
   })
 
-  const getLabelByOccurrenceId = (id) => {
-    const item = printChecklistItems.value.find(i => i.id === id)
-    return item ? item.label : null
-  }
+  const checklistItemsById = computed(() => new Map(printChecklistItems.value.map(item => [item.id, item])))
+
+  // The label of a print entry (a printGrid place), or null
+  const getLabelByOccurrenceId = (id) => checklistItemsById.value.get(id)?.label ?? null
 
   // Fit printGrid to the sheet, clear places of entries that are no longer
   // printed, and put newly ticked entries on the first free places
@@ -104,7 +105,9 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, sele
     })
   }
 
-  watch(explicitlyPrintedLabels, syncPrintGrid, { deep: true })
+  // Only the printed entries and their order matter, not the content of their
+  // labels: a deep watch would run on every edit of a label
+  watch(() => explicitlyPrintedLabels.value.map(item => item.id).join('\n'), syncPrintGrid)
   watch([printFormat, labelWidth, labelHeight], syncPrintGrid)
 
   const printLabels = async () => {

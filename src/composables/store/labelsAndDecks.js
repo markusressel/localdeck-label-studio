@@ -32,14 +32,17 @@ export function createLabelsAndDecks() {
     return idx !== -1 ? idx : null
   })
 
-  const getLabelById = (id) => labels.value.find(l => l.id === id)
+  // The labels by id. It reads only the ids, so editing a label doesn't rebuild it
+  const labelsById = computed(() => new Map(labels.value.map(l => [l.id, l])))
+
+  const getLabelById = (id) => labelsById.value.get(id)
 
   // The label on a key of the active deck, or null. Called while rendering, so
   // it only reads: decks get their slots when they are created or loaded.
   const getLabelAtSlot = (slotIndex) => {
     const labelId = activeDeck.value.slots?.[slotIndex]
     if (!labelId) return null
-    return labels.value.find(l => l.id === labelId) || null
+    return labelsById.value.get(labelId) || null
   }
 
   const addLabel = (overrides = {}, slot = null) => {
@@ -68,7 +71,7 @@ export function createLabelsAndDecks() {
 
   // Apply changes to a label in place, keeping its identity for everything that references it
   const updateLabel = (id, patch) => {
-    const label = labels.value.find(l => l.id === id)
+    const label = labelsById.value.get(id)
     if (label) Object.assign(label, patch)
   }
 
@@ -161,7 +164,7 @@ export function createLabelsAndDecks() {
   // Library labels are stamped onto the slot (they can be on several slots);
   // labels from another slot (fromSlot = its index) move there, swapping with any occupant
   const placeLabelInSlot = (labelId, targetSlotIndex, fromSlot = null) => {
-    if (!labels.value.some(l => l.id === labelId)) return
+    if (!labelsById.value.has(labelId)) return
     const deck = activeDeck.value
     if (!deck.slots) deck.slots = {}
     const targetLabel = getLabelAtSlot(targetSlotIndex)
@@ -219,6 +222,7 @@ export function createLabelsAndDecks() {
 
   return {
     labels,
+    labelsById,
     selectedId,
     selectedItemIndex,
     decks,
