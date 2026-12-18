@@ -1,6 +1,7 @@
 import { ref, computed, watch, nextTick } from 'vue'
 import { getKeyNumber } from '../../utils/keyNumber.js'
 import { visibleSlotIndexes } from '../../utils/deck.js'
+import { paperFormat } from '../../utils/printGrid.js'
 
 /**
  * The print view: paper, the places on the sheet, the list of labels that can
@@ -17,9 +18,8 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labe
   const printGrid = ref([])
 
   const paperDimensions = computed(() => {
-    if (printFormat.value === 'A4') return { w: 210, h: 297 }
-    if (printFormat.value === 'A4-L') return { w: 297, h: 210 }
-    return { w: 215.9, h: 279.4 }
+    const { w, h } = paperFormat(printFormat.value)
+    return { w, h }
   })
 
   const cols = computed(() => {

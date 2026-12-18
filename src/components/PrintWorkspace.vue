@@ -1,6 +1,5 @@
 <template>
   <div id="print-area">
-    <div v-html="`<style>@media print { @page { margin: 0; size: ${printFormat === 'A4' ? 'A4 portrait' : printFormat === 'A4-L' ? 'A4 landscape' : 'Letter portrait'}; } }</style>`"></div>
     <div class="print-preview-sidebar no-print" v-if="previewMode">
       <h2>Labels to Print</h2>
 
@@ -82,7 +81,14 @@
               }"
             ></div>
 
-            <div class="label-grid" :style="{ marginTop: printOffsetY + 'mm' }">
+            <div
+              class="label-grid"
+              :style="{
+                marginTop: printOffsetY + 'mm',
+                gridTemplateColumns: `repeat(${cols}, ${labelWidth}mm)`,
+                gridAutoRows: `${labelHeight}mm`
+              }"
+            >
               <div
                 v-for="(labelId, index) in printGrid.slice(0, totalPrintSlots)"
                 :key="'slot-' + index"
@@ -157,7 +163,8 @@ import CustomSelect from './CustomSelect.vue'
 import NumberStepper from './NumberStepper.vue'
 import CustomCheckbox from './CustomCheckbox.vue'
 import AlertBox from './AlertBox.vue'
-import { computed } from 'vue'
+import { computed, watchEffect, onMounted, onUnmounted } from 'vue'
+import { paperFormat } from '../utils/printGrid.js'
 
 import { isEmoji } from '../utils/emojiUtils.js'
 
@@ -202,6 +209,16 @@ const paperFormatOptions = [
 ]
 // The reminder names the format as the list shows it, not its stored value
 const printFormatName = computed(() => paperFormatOptions.find(o => o.value === printFormat.value)?.label ?? printFormat.value)
+
+// The print asks the browser for the page size of Paper Format. A <style> in
+// the head, as the template can't hold one; print.css sets the margins to zero
+const pageSizeStyle = document.createElement('style')
+pageSizeStyle.dataset.printPageSize = ''
+watchEffect(() => {
+  pageSizeStyle.textContent = `@page { size: ${paperFormat(printFormat.value).pageSize}; }`
+})
+onMounted(() => document.head.appendChild(pageSizeStyle))
+onUnmounted(() => pageSizeStyle.remove())
 
 const getSlotBorderStyle = (index, labelId) => {
   if (!labelId) return {}
@@ -535,16 +552,16 @@ const toggleGroupSelection = (group) => {
   z-index: 0;
 }
 
-/* The places of the labels: side by side without a gap, so neighbors share a cut line */
+/* The places of the labels: side by side without a gap, so neighbors share a
+   cut line. The columns are set to the count of the store (cols), so the grid
+   can't wrap differently from it by rounding */
 .label-grid {
   position: relative;
   z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 0;
-  justify-content: flex-start;
-  align-items: flex-start;
-  align-content: flex-start;
+  justify-content: start;
+  align-content: start;
 }
 
 .print-grid-slot {
