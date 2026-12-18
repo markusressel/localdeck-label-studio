@@ -39,7 +39,7 @@ describe('IconPicker.vue search typing', () => {
     await input.setValue('lamp')
     await nextTick()
 
-    document.body.click()
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
     await nextTick()
 
     expect(emittedValues(wrapper)).toEqual([])
@@ -73,7 +73,9 @@ describe('IconPicker.vue search typing', () => {
     await input.setValue('lamp')
     await nextTick()
 
-    await wrapper.find('.icon-cell[title="mdi:lightbulb"]').trigger('click')
+    // The list is teleported to <body>
+    document.body.querySelector('.icon-cell[title="mdi:lightbulb"]').click()
+    await nextTick()
 
     expect(emittedValues(wrapper)).toEqual(['mdi:lightbulb'])
   })

@@ -15,11 +15,12 @@ export const VIEWPORT_MARGIN = 8
  * @param {object} options
  * @param {import('vue').Ref<HTMLElement>} options.anchorRef - the element the popover belongs to
  * @param {import('vue').Ref<HTMLElement>} options.popoverRef - the teleported popover element
- * @param {import('vue').Ref<HTMLElement>} [options.contentRef] - the part that scrolls, when it is
- *   not the popover itself; its scrollHeight is the full height of the content
+ * @param {import('vue').Ref<HTMLElement>} [options.contentRef] - the part that scrolls when the
+ *   popover is too high, if it is not the popover itself
  * @param {number} [options.gap] - space between anchor and popover
  * @param {'center'|'start'} [options.align] - centered on the anchor, or at its left edge
  * @param {boolean} [options.matchWidth] - as wide as the anchor
+ * @param {number} [options.maxHeight] - never higher than this, in px, even with room for more
  * @param {() => HTMLElement} [options.focusTarget] - what gets the focus back on Escape
  * @param {() => void} [options.onClose] - called whenever the popover closes
  */
@@ -30,6 +31,7 @@ export function usePopover({
   gap = 8,
   align = 'center',
   matchWidth = false,
+  maxHeight = Infinity,
   focusTarget = null,
   onClose = null
 }) {
@@ -44,8 +46,8 @@ export function usePopover({
     if (!anchorEl || !popover) return
     const anchor = anchorEl.getBoundingClientRect()
     const content = contentRef?.value || popover
-    // scrollHeight is the full content height even while it scrolls; add the popover's border
-    const height = content.scrollHeight + (popover.offsetHeight - popover.clientHeight)
+    // The full height: what is shown plus what the scrolling part hides
+    const height = Math.min(maxHeight, popover.offsetHeight + content.scrollHeight - content.clientHeight)
     const width = matchWidth ? anchor.width : popover.offsetWidth
     if (matchWidth) style.width = width + 'px'
 
@@ -55,7 +57,7 @@ export function usePopover({
     const space = Math.max(0, placedAbove.value ? spaceAbove : spaceBelow)
     const shownHeight = Math.min(height, space)
 
-    style.maxHeight = space + 'px'
+    style.maxHeight = Math.min(space, maxHeight) + 'px'
     style.top = (placedAbove.value ? anchor.top - gap - shownHeight : anchor.bottom + gap) + 'px'
 
     const center = anchor.left + anchor.width / 2
