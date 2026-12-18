@@ -1,7 +1,7 @@
 <template>
   <div id="print-area">
-    <div class="print-preview-sidebar no-print" v-if="previewMode">
-      <h2>Labels to Print</h2>
+    <aside class="print-preview-sidebar no-print" v-if="previewMode" aria-labelledby="print-labels-title">
+      <h2 id="print-labels-title">Labels to Print</h2>
 
       <div class="setting-group-vertical checklist-panel">
         <div class="labels-checklist">
@@ -41,11 +41,13 @@
           </div>
         </div>
       </div>
-    </div>
+    </aside>
 
     <div
       class="print-preview-content"
       ref="previewContentRef"
+      role="region"
+      aria-label="Print sheet"
       @wheel.prevent="handleZoom"
       @mousedown="startPanOrSelect"
     >
@@ -118,9 +120,9 @@
       </div>
     </div>
 
-    <div class="print-preview-sidebar right-sidebar no-print" v-if="previewMode">
+    <aside class="print-preview-sidebar right-sidebar no-print" v-if="previewMode" aria-labelledby="print-settings-title">
       <div class="print-settings">
-        <h2>Print Settings</h2>
+        <h2 id="print-settings-title">Print Settings</h2>
 
         <div class="setting-group-vertical">
           <label>Paper Format</label>
@@ -145,14 +147,14 @@
         <AlertBox type="warning" class="paper-format-reminder">
           Please ensure your browser's print dialog is manually set to <strong>{{ printFormatName }}</strong> to match your preview.
         </AlertBox>
-        <button @click="printLabels" class="primary print-now-btn">
+        <button type="button" @click="printLabels" class="primary print-now-btn">
           <Icon icon="mdi:printer" /> Print
         </button>
-        <button @click="previewMode = false" class="secondary exit-preview-btn">
+        <button type="button" @click="previewMode = false" class="secondary exit-preview-btn">
           Cancel
         </button>
       </div>
-    </div>
+    </aside>
   </div>
 </template>
 
@@ -281,35 +283,25 @@ const groupedChecklistItems = computed(() => {
   })
 })
 
-const isGroupFullySelected = (group) => {
-  if (group.items.length === 0) return false
-  return group.items.every(item => selectedPrintIds.value.includes(item.id))
-}
+const selectedPrintSet = computed(() => new Set(selectedPrintIds.value))
+const selectedCountOf = (group) => group.items.filter(item => selectedPrintSet.value.has(item.id)).length
+
+const isGroupFullySelected = (group) => group.items.length > 0 && selectedCountOf(group) === group.items.length
 
 const isGroupPartiallySelected = (group) => {
-  if (group.items.length === 0) return false
-  const selectedCount = group.items.filter(item => selectedPrintIds.value.includes(item.id)).length
-  return selectedCount > 0 && selectedCount < group.items.length
+  const count = selectedCountOf(group)
+  return count > 0 && count < group.items.length
 }
 
+// Ticks or unticks all entries of a group; the order of the other ticks stays
 const toggleGroupSelection = (group) => {
-  const allSelected = isGroupFullySelected(group)
-  const newSelection = [...selectedPrintIds.value]
-  
-  if (allSelected) {
-    group.items.forEach(item => {
-      const idx = newSelection.indexOf(item.id)
-      if (idx > -1) newSelection.splice(idx, 1)
-    })
+  const groupIds = new Set(group.items.map(item => item.id))
+  if (isGroupFullySelected(group)) {
+    selectedPrintIds.value = selectedPrintIds.value.filter(id => !groupIds.has(id))
   } else {
-    group.items.forEach(item => {
-      if (!newSelection.includes(item.id)) {
-        newSelection.push(item.id)
-      }
-    })
+    const missing = group.items.map(item => item.id).filter(id => !selectedPrintSet.value.has(id))
+    selectedPrintIds.value = [...selectedPrintIds.value, ...missing]
   }
-  
-  selectedPrintIds.value = newSelection
 }
 </script>
 

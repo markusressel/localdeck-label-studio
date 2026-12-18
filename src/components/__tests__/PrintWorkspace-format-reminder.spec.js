@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import PrintWorkspace from '../PrintWorkspace.vue'
-import AlertBox from '../AlertBox.vue'
 import { useStore } from '../../composables/useStore.js'
 
 describe('PrintWorkspace.vue print reminder', () => {
@@ -14,7 +13,7 @@ describe('PrintWorkspace.vue print reminder', () => {
     store.printFormat.value = format
     store.previewMode.value = true
     const wrapper = mount(PrintWorkspace)
-    expect(wrapper.findComponent(AlertBox).find('strong').text()).toBe(name)
+    expect(wrapper.find('.paper-format-reminder').find('strong').text()).toBe(name)
     store.previewMode.value = false
   })
 })
