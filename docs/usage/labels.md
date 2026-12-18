@@ -7,7 +7,8 @@ sets it for itself. Such a setting of one label is an override.
 ![Edit Label with the label "Thermostat": the icon at the top, then its text, background, LED and adjustments](../images/label-editor.png){ .screenshot }
 
 To change a label, click it in the deck or in the label library. **Edit Label** on the right then shows it, and every
-change shows at once on all keys that carry this label.
+change shows at once on all keys that carry this label. A frame and a pencil mark what you selected: the key you
+clicked, or, after a click in the label library, every key of the deck that carries the label.
 
 ## The label library
 

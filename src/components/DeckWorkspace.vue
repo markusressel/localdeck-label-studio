@@ -80,11 +80,11 @@
             :key="'deck-slot-' + key.index"
             class="device-slot"
             :class="{ 
-              'is-selected': key.label && selectedId === key.label.id,
+              'is-selected': isKeySelected(key),
               'is-drag-over': dragOverTarget === 'deck-' + key.index,
               'empty-slot': !key.label
             }"
-            @click="key.label ? selectedId = key.label.id : null"
+            @click="selectKey(key)"
             :draggable="!!key.label"
             @dragstart="key.label && onDragStart($event, key.label, String(key.index))"
             @dragenter.prevent="dragOverTarget = 'deck-' + key.index"
@@ -105,7 +105,7 @@
               :printMode="false"
               :darkRoom="darkRoom"
             />
-            <div class="item-overlay" v-if="key.label && selectedId === key.label.id">
+            <div class="item-overlay" v-if="isKeySelected(key)">
               <Icon icon="mdi:pencil" />
             </div>
           </div>
@@ -150,7 +150,7 @@
           'is-in-preview': labelIdsOnKeys.has(label.id),
           'is-drag-over': dragOverTarget === 'lib-' + label.id
         }"
-        @click="selectedId = label.id"
+        @click="selectLibraryLabel(label)"
         draggable="true"
         @dragstart="onDragStart($event, label)"
         @dragenter.prevent="dragOverTarget = 'lib-' + label.id"
@@ -189,7 +189,7 @@
 <script setup>
 import { Icon } from '@iconify/vue'
 import { useStore } from '../composables/useStore.js'
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import LabelPreview from './LabelPreview.vue'
 import ColorPicker from './ColorPicker.vue'
 import CustomSelect from './CustomSelect.vue'
@@ -330,20 +330,43 @@ const onDragStart = (e, label, source) => {
 }
 
 
+// The key the user clicked, so Delete empties that key and not another one with
+// the same label. Null when the label was selected in the library.
+const selectedSlot = ref(null)
+const selectedKey = computed(() => {
+  const index = selectedSlot.value
+  if (index === null || index >= totalMatrixSlots.value) return null
+  return activeDeck.value.slots?.[index] === selectedId.value ? index : null
+})
+watch(activeDeckId, () => { selectedSlot.value = null })
+
+const selectKey = (key) => {
+  if (!key.label) return
+  selectedId.value = key.label.id
+  selectedSlot.value = key.index
+}
+
+const selectLibraryLabel = (label) => {
+  selectedId.value = label.id
+  selectedSlot.value = null
+}
+
+// A clicked key is the selected one; a label selected in the library marks every key it is on
+const isKeySelected = (key) => {
+  if (selectedKey.value !== null) return key.index === selectedKey.value
+  return !!key.label && selectedId.value === key.label.id
+}
+
+// Delete and Backspace belong to a focused control (a field, button, switch, list...), not to the deck
+const INTERACTIVE = 'input, textarea, select, button, a[href], [contenteditable], [tabindex], [role="dialog"]'
+
 const handleKeydown = (e) => {
-  if (e.key === 'Delete' || e.key === 'Backspace') {
-    // The print view covers the deck: don't change keys the user can't see
-    if (previewMode.value) return
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return
-    if (!selectedId.value) return
-    const deck = activeDeck.value
-    if (deck && deck.slots) {
-      const slotStr = Object.keys(deck.slots).find(key => deck.slots[key] === selectedId.value)
-      if (slotStr !== undefined) {
-        delete deck.slots[slotStr]
-      }
-    }
-  }
+  if (e.key !== 'Delete' && e.key !== 'Backspace') return
+  // The print view covers the deck: don't change keys the user can't see
+  if (previewMode.value) return
+  if (e.target instanceof Element && (e.target.isContentEditable || e.target.closest(INTERACTIVE))) return
+  if (selectedKey.value === null) return
+  delete activeDeck.value.slots[selectedKey.value]
 }
 
 onMounted(() => window.addEventListener('keydown', handleKeydown))
