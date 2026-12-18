@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { createStore } from '../composables/useStore.js'
+import { HIDDEN_SLOT_BASE, visibleSlotIndexes } from '../utils/deck.js'
 
 const createMemoryStorage = () => {
   const data = new Map()
@@ -24,8 +25,10 @@ describe('labels hidden on a smaller deck', () => {
     store.matrixHeight.value = 3 // 18 keys: key 23 is hidden
   })
 
-  it('keeps the hidden entry in the deck', () => {
-    expect(store.activeDeck.value.slots[23]).toBe(hiddenId)
+  it('keeps the hidden entry in the deck, outside the visible keys', () => {
+    // Column 5 of row 3, kept as hidden (see utils/deck.js)
+    expect(store.activeDeck.value.slots[HIDDEN_SLOT_BASE + 3 * 24 + 5]).toBe(hiddenId)
+    expect(visibleSlotIndexes(store.activeDeck.value)).toEqual(['0'])
   })
 
   it('lists only visible keys under the deck in the print checklist', () => {
@@ -54,6 +57,6 @@ describe('labels hidden on a smaller deck', () => {
   it('fills empty keys with labels that are only on hidden keys', () => {
     store.fillMatrix()
     expect(store.activeDeck.value.slots[1]).toBe(hiddenId)
-    expect(store.activeDeck.value.slots[23]).toBe(hiddenId)
+    expect(store.activeDeck.value.slots[HIDDEN_SLOT_BASE + 3 * 24 + 5]).toBe(hiddenId)
   })
 })

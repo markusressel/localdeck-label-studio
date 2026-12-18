@@ -79,7 +79,7 @@ Colors are written as `#rrggbb`, `#rrggbbaa` with opacity, or `transparent`.
 | `id` | A name the app gives the deck. |
 | `name` | The name shown in the list of decks. |
 | `width`, `height` | The number of columns and rows. |
-| `slots` | Which label is on which key: the position of the key (`"0"` is the top left key, counted row by row, so not the number that the deck shows on the key) and the `id` of the label. An empty key has no entry. |
+| `slots` | Which label is on which key: the position of the key (`"0"` is the top left key, counted row by row, so not the number that the deck shows on the key) and the `id` of the label. An empty key has no entry. A key hidden because the deck was made smaller counts from `"1000"` on, row by row as if the deck had 24 columns: `"1029"` is column 5 of row 1 (both counted from 0). Older files kept hidden keys right after the visible ones; the app still reads them. |
 
 ## Labels
 

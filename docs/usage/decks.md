@@ -25,10 +25,10 @@ get a label. Change it for a keyboard with another number of keys. **Grid Column
 [LocalDeck Hardware](project-settings.md#localdeck-hardware) in Project Settings change the deck you are looking at,
 from 1 to 24 each.
 
-!!! warning "Set the size first"
-    Change the size before you place labels. The app numbers the keys row by row, so with fewer columns, labels slide
-    into the next row: with 5 columns instead of 6, the last label of the first row moves to the start of the second.
+Each label stays in its column and row when the size changes. With 5 columns instead of 6, the labels of the last
+column are hidden, and all others stay where they were.
 
+!!! note "Hidden labels"
     Labels that no longer fit are hidden. The deck remembers their keys: they come back when you make the deck bigger
     again. Until then, the [print view](printing.md#choose-the-labels) doesn't list them with the deck, and
     **Fill Empty Deck Slots** can put them onto a free key. To get rid of them for good, make the deck bigger, take
