@@ -13,6 +13,9 @@ buttons next to it:
 - The bin deletes the deck you are looking at, after a question. The labels stay in the label library. The last deck
   can't be deleted.
 
+The name and the question appear in a small window over the app. Enter confirms. **Cancel**, Esc or a click next to
+the window closes it without a change. A name can't be empty: spaces at its start and end are dropped.
+
 There is no undo. To empty a deck at once, delete it and add a new one: its labels stay in the library.
 
 ## The size of a deck

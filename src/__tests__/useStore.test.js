@@ -269,6 +269,17 @@ describe('useStore', () => {
     expect(store.decks.value.map(d => d.id)).toEqual([first])
   })
 
+  it('trims deck names and ignores blank ones', () => {
+    const id = store.addDeck('  Kitchen  ')
+    expect(store.activeDeck.value.name).toBe('Kitchen')
+    store.renameDeck(id, '   ')
+    expect(store.activeDeck.value.name).toBe('Kitchen')
+    store.renameDeck(id, ' Hall ')
+    expect(store.activeDeck.value.name).toBe('Hall')
+    store.addDeck('  ')
+    expect(store.activeDeck.value.name).toBe('New Deck')
+  })
+
   it('keeps the deck size a whole number from 1 to 24', () => {
     store.matrixWidth.value = 0
     store.matrixHeight.value = 30

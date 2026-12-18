@@ -5,9 +5,9 @@
       <div class="section-header device-header" ref="panelHeaderRef">
       <CustomSelect v-model="activeDeckId" :options="deckOptions" style="width: 200px; font-weight: 600;" />
       <div style="display: flex; gap: 0.25rem; margin-left: 0.5rem;">
-        <button class="icon-btn" @click="promptAddDeck" title="Add New Deck"><Icon icon="mdi:plus" /></button>
-        <button class="icon-btn" @click="promptRenameDeck" title="Rename Deck"><Icon icon="mdi:pencil" /></button>
-        <button class="icon-btn" @click="confirmRemoveDeck" :disabled="decks.length <= 1" title="Delete Deck" :style="{ opacity: decks.length <= 1 ? 0.3 : 1 }"><Icon icon="mdi:trash-can-outline" /></button>
+        <button class="icon-btn" @click="deckDialog = 'add'" title="Add New Deck" aria-label="Add New Deck"><Icon icon="mdi:plus" /></button>
+        <button class="icon-btn" @click="deckDialog = 'rename'" title="Rename Deck" aria-label="Rename Deck"><Icon icon="mdi:pencil" /></button>
+        <button class="icon-btn" @click="deckDialog = 'delete'" :disabled="decks.length <= 1" title="Delete Deck" aria-label="Delete Deck" :style="{ opacity: decks.length <= 1 ? 0.3 : 1 }"><Icon icon="mdi:trash-can-outline" /></button>
       </div>
 
       <div class="spacer"></div>
@@ -183,6 +183,34 @@
       </div>
     </div>
   </div>
+
+    <ConfirmDialog
+      v-if="deckDialog === 'add'"
+      title="Add a deck"
+      message="Enter a name for the new deck:"
+      initialValue="New Deck"
+      confirmLabel="Add"
+      @confirm="addDeck"
+      @cancel="deckDialog = null"
+    />
+    <ConfirmDialog
+      v-else-if="deckDialog === 'rename'"
+      title="Rename the deck"
+      message="Enter a new name for this deck:"
+      :initialValue="activeDeck.name"
+      confirmLabel="Rename"
+      @confirm="renameDeck"
+      @cancel="deckDialog = null"
+    />
+    <ConfirmDialog
+      v-else-if="deckDialog === 'delete'"
+      title="Delete the deck?"
+      :message="`The deck “${activeDeck.name}” is deleted. Its labels stay in the label library.`"
+      confirmLabel="Delete"
+      danger
+      @confirm="removeDeck"
+      @cancel="deckDialog = null"
+    />
   </div>
 </template>
 
@@ -197,6 +225,7 @@ import CustomInput from './CustomInput.vue'
 import CustomSlider from './CustomSlider.vue'
 import DragHandle from './DragHandle.vue'
 import NumberStepper from './NumberStepper.vue'
+import ConfirmDialog from './ConfirmDialog.vue'
 import { getKeyNumber } from '../utils/keyNumber.js'
 import { setDragGhost } from '../composables/useDragGhost.js'
 
@@ -248,9 +277,22 @@ const onResize = (delta) => {
   deckPanelHeight.value = clampPanelHeight(shownPanelHeight.value + delta)
 }
 
-const promptAddDeck = () => {
-  const name = prompt("Enter a name for the new LocalDeck configuration:", "New Deck")
-  if (name) store.addDeck(name)
+// The open deck dialog: 'add', 'rename', 'delete' or null
+const deckDialog = ref(null)
+
+const addDeck = (name) => {
+  store.addDeck(name)
+  deckDialog.value = null
+}
+
+const renameDeck = (name) => {
+  store.renameDeck(activeDeck.value.id, name)
+  deckDialog.value = null
+}
+
+const removeDeck = () => {
+  store.removeDeck(activeDeck.value.id)
+  deckDialog.value = null
 }
 
 const deckOptions = computed(() => decks.value.map(d => ({ value: d.id, label: d.name })))
@@ -281,19 +323,6 @@ const labelIdsOnKeys = computed(() => new Set(deckKeys.value.filter(k => k.label
 // Entering the next key fires before leaving the last one: only clear our own highlight
 const onDragLeave = (target) => {
   if (dragOverTarget.value === target) dragOverTarget.value = null
-}
-
-const promptRenameDeck = () => {
-  if (!activeDeck.value) return
-  const name = prompt("Enter a new name for this LocalDeck:", activeDeck.value.name)
-  store.renameDeck(activeDeck.value.id, name)
-}
-
-const confirmRemoveDeck = () => {
-  if (decks.value.length <= 1) return
-  if (confirm(`Are you sure you want to delete the configuration "${activeDeck.value.name}"?`)) {
-    store.removeDeck(activeDeck.value.id)
-  }
 }
 
 const {

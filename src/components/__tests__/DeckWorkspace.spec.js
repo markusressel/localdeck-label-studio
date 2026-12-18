@@ -60,3 +60,68 @@ describe('DeckWorkspace.vue', () => {
     expect(keys()[1].classes()).not.toContain('is-drag-over')
   })
 })
+
+describe('DeckWorkspace.vue deck dialogs', () => {
+  let store
+  let wrapper
+
+  beforeEach(async () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+    store = useStore()
+    store.decks.value = [{ id: 'default', name: 'Main Deck', width: 6, height: 4, slots: {} }]
+    store.activeDeckId.value = 'default'
+    wrapper = mount(DeckWorkspace, { attachTo: document.body })
+    await nextTick()
+  })
+
+  afterEach(() => {
+    wrapper.unmount()
+    vi.unstubAllGlobals()
+  })
+
+  const dialog = () => document.querySelector('[role="dialog"]')
+  const dialogInput = () => dialog().querySelector('input')
+  const dialogButton = (text) => [...dialog().querySelectorAll('button')].find(b => b.textContent.trim() === text)
+  const type = async (value) => {
+    dialogInput().value = value
+    dialogInput().dispatchEvent(new Event('input'))
+    await nextTick()
+  }
+
+  it('adds a deck with the name typed into the dialog', async () => {
+    await wrapper.find('[title="Add New Deck"]').trigger('click')
+    expect(dialogInput().value).toBe('New Deck')
+    await type(' Kitchen ')
+    dialogButton('Add').click()
+    await nextTick()
+    expect(dialog()).toBeNull()
+    expect(store.activeDeck.value.name).toBe('Kitchen')
+  })
+
+  it('renames the deck, and allows no blank name', async () => {
+    await wrapper.find('[title="Rename Deck"]').trigger('click')
+    expect(dialogInput().value).toBe('Main Deck')
+    await type('   ')
+    expect(dialogButton('Rename').disabled).toBe(true)
+    await type('Hall')
+    dialogInput().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    await nextTick()
+    expect(store.activeDeck.value.name).toBe('Hall')
+  })
+
+  it('deletes the deck only after the question, and Esc keeps it', async () => {
+    store.addDeck('Second')
+    await nextTick()
+    await wrapper.find('[title="Delete Deck"]').trigger('click')
+    dialog().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await nextTick()
+    expect(dialog()).toBeNull()
+    expect(store.decks.value).toHaveLength(2)
+
+    await wrapper.find('[title="Delete Deck"]').trigger('click')
+    expect(dialog().textContent).toContain('Second')
+    dialogButton('Delete').click()
+    await nextTick()
+    expect(store.decks.value.map(d => d.name)).toEqual(['Main Deck'])
+  })
+})

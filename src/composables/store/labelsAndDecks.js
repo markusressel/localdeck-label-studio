@@ -139,16 +139,20 @@ export function createLabelsAndDecks() {
     }
   }
 
+  // Deck names are trimmed; a blank name is not a name
+  const cleanName = (name) => (typeof name === 'string' ? name.trim() : '')
+
   const addDeck = (name) => {
     const id = generateId(new Set(decks.value.map(d => d.id)))
-    decks.value.push(createDeck(id, name))
+    decks.value.push(createDeck(id, cleanName(name) || 'New Deck'))
     activeDeckId.value = id
     return id
   }
 
   const renameDeck = (id, name) => {
     const deck = decks.value.find(d => d.id === id)
-    if (deck && name) deck.name = name
+    const clean = cleanName(name)
+    if (deck && clean) deck.name = clean
   }
 
   // The last deck cannot be removed; switches to the first remaining deck
