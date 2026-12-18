@@ -1,60 +1,163 @@
 <template>
-  <div class="custom-select-wrapper">
-    <div class="custom-select-trigger" @click.stop="toggle">
+  <div class="custom-select-wrapper" ref="wrapperRef">
+    <button
+      type="button"
+      class="custom-select-trigger"
+      ref="triggerRef"
+      aria-haspopup="listbox"
+      :aria-expanded="String(isOpen)"
+      :aria-controls="isOpen ? listId : undefined"
+      :aria-activedescendant="isOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined"
+      @click.stop="toggle"
+      @keydown="onKeydown"
+    >
       <span class="trigger-label">{{ currentLabel }}</span>
-      <Icon icon="mdi:chevron-down" :class="{ 'is-open': isOpen }" />
-    </div>
-    <div class="custom-select-dropdown" v-if="isOpen">
-      <div 
-        v-for="opt in options" 
-        :key="opt.value" 
-        class="custom-select-option" 
-        :class="{ 'is-active': modelValue === opt.value }"
-        @click.stop="select(opt.value)"
+      <Icon icon="mdi:chevron-down" class="chevron" :class="{ 'is-open': isOpen }" />
+    </button>
+    <Teleport to="body">
+      <div
+        v-if="isOpen"
+        class="custom-select-dropdown"
+        ref="dropdownRef"
+        role="listbox"
+        :id="listId"
+        :style="dropdownStyle"
       >
-        {{ opt.label }}
+        <div
+          v-for="(opt, index) in options"
+          :key="String(opt.value)"
+          :id="optionId(index)"
+          role="option"
+          class="custom-select-option"
+          :aria-selected="String(opt.value === selectedValue)"
+          :class="{ 'is-active': opt.value === selectedValue, 'is-highlighted': index === activeIndex }"
+          @mousedown.prevent
+          @mouseenter="activeIndex = index"
+          @click.stop="select(opt.value)"
+        >
+          {{ opt.label }}
+        </div>
       </div>
-    </div>
+    </Teleport>
   </div>
 </template>
 
 <script setup>
 import { Icon } from '@iconify/vue'
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, nextTick, useId } from 'vue'
+import { usePopover } from './popover/usePopover.js'
 
 const props = defineProps({
   modelValue: { required: false },
+  // [{ value, label }]; a value of null stands for an unset modelValue too
   options: { type: Array, required: true }
 })
 const emit = defineEmits(['update:modelValue'])
 
-const isOpen = ref(false)
+const LIST_GAP = 4
+
+const listId = useId()
+const optionId = (index) => `${listId}-option-${index}`
+
+const wrapperRef = ref(null)
+const triggerRef = ref(null)
+const dropdownRef = ref(null)
+// The option the arrow keys are on
+const activeIndex = ref(-1)
+
+const selectedValue = computed(() => props.modelValue === undefined ? null : props.modelValue)
+const selectedIndex = computed(() => props.options.findIndex(o => o.value === selectedValue.value))
 
 const currentLabel = computed(() => {
-  const val = props.modelValue === undefined ? null : props.modelValue
-  const opt = props.options.find(o => o.value === val)
-  return opt ? opt.label : (props.modelValue || 'Select...')
+  const opt = props.options[selectedIndex.value]
+  if (opt) return opt.label
+  const value = selectedValue.value
+  return value === null || value === '' ? 'Select...' : String(value)
 })
 
-const toggle = () => {
-  isOpen.value = !isOpen.value
+const {
+  isOpen,
+  style: dropdownStyle,
+  open: openPopover,
+  close
+} = usePopover({
+  anchorRef: wrapperRef,
+  popoverRef: dropdownRef,
+  gap: LIST_GAP,
+  align: 'start',
+  matchWidth: true,
+  focusTarget: () => triggerRef.value
+})
+
+const scrollActiveIntoView = () => {
+  if (activeIndex.value < 0) return
+  document.getElementById(optionId(activeIndex.value))?.scrollIntoView?.({ block: 'nearest' })
 }
+
+const open = async () => {
+  activeIndex.value = Math.max(0, selectedIndex.value)
+  // The list lives in <body>: it takes the font weight of the select, as it did inside it
+  if (wrapperRef.value) dropdownStyle.fontWeight = getComputedStyle(wrapperRef.value).fontWeight
+  await openPopover()
+  await nextTick()
+  scrollActiveIntoView()
+}
+
+const toggle = () => (isOpen.value ? close() : open())
 
 const select = (val) => {
   emit('update:modelValue', val)
-  isOpen.value = false
+  close()
+  triggerRef.value?.focus()
 }
 
-const closeDropdown = () => {
-  isOpen.value = false
+const moveTo = (index) => {
+  if (props.options.length === 0) return
+  activeIndex.value = Math.max(0, Math.min(props.options.length - 1, index))
+  nextTick(scrollActiveIntoView)
 }
 
-onMounted(() => {
-  document.addEventListener('click', closeDropdown)
-})
-onUnmounted(() => {
-  document.removeEventListener('click', closeDropdown)
-})
+// The next option whose label starts with the typed letter, after the current one
+const jumpToLetter = (letter) => {
+  const count = props.options.length
+  for (let step = 1; step <= count; step++) {
+    const index = (activeIndex.value + step) % count
+    if (String(props.options[index].label).toLowerCase().startsWith(letter)) {
+      moveTo(index)
+      return true
+    }
+  }
+  return false
+}
+
+// Escape is handled by the popover, which closes and keeps the focus here
+const onKeydown = (e) => {
+  if (!isOpen.value) {
+    if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) {
+      e.preventDefault()
+      open()
+    }
+    return
+  }
+  switch (e.key) {
+    case 'ArrowDown': moveTo(activeIndex.value + 1); break
+    case 'ArrowUp': moveTo(activeIndex.value - 1); break
+    case 'Home': moveTo(0); break
+    case 'End': moveTo(props.options.length - 1); break
+    case 'Enter':
+    case ' ': {
+      const opt = props.options[activeIndex.value]
+      if (opt) select(opt.value)
+      else close()
+      break
+    }
+    case 'Tab': close(); return
+    default:
+      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && jumpToLetter(e.key.toLowerCase())) break
+      return
+  }
+  e.preventDefault()
+}
 </script>
 
 <style scoped>
@@ -68,9 +171,13 @@ onUnmounted(() => {
   border-radius: 6px;
   border: 1px solid var(--input-border);
   background: var(--input-bg);
-  color: var(--text);
+  color: inherit;
   font-family: inherit;
   font-size: 0.9rem;
+  font-weight: inherit;
+  line-height: inherit;
+  text-align: left;
+  box-shadow: none;
   cursor: pointer;
   display: flex;
   justify-content: space-between;
@@ -78,28 +185,38 @@ onUnmounted(() => {
   transition: all 0.2s;
   user-select: none;
 }
-.custom-select-trigger:hover {
+.custom-select-trigger:hover,
+.custom-select-trigger:focus-visible {
   border-color: var(--primary);
 }
+.custom-select-trigger:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--primary-transparent);
+}
+.custom-select-trigger:active {
+  transform: none;
+}
+.trigger-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .chevron {
+  flex-shrink: 0;
   transition: transform 0.2s;
-  color: var(--text-muted);
 }
 .chevron.is-open {
   transform: rotate(180deg);
 }
 .custom-select-dropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  margin-top: 4px;
+  position: fixed;
+  box-sizing: border-box;
   background: var(--card-bg);
   border: 1px solid var(--input-border);
   border-radius: 6px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-  z-index: 100;
-  overflow: hidden;
+  z-index: 100000;
+  overflow-y: auto;
 }
 .custom-select-option {
   padding: 0.6rem 0.8rem;
@@ -107,7 +224,7 @@ onUnmounted(() => {
   cursor: pointer;
   transition: background 0.1s;
 }
-.custom-select-option:hover {
+.custom-select-option.is-highlighted {
   background: var(--hover-bg);
 }
 .custom-select-option.is-active {
