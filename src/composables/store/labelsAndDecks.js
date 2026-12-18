@@ -17,9 +17,14 @@ export function createLabelsAndDecks() {
   const activeDeck = computed(() => decks.value.find(d => d.id === activeDeckId.value) || decks.value[0])
   // The size of the active deck: whole numbers from 1 to 24; no number keeps the size.
   // Labels keep their column and row (see resizeDeck).
+  // Listeners called with (deckId, { oldSlot: newSlot }) when keys move to another slot
+  const slotMoveListeners = []
+  const onSlotsMoved = (listener) => slotMoveListeners.push(listener)
   const resizeActiveDeck = (width, height) => {
     const deck = activeDeck.value
-    if (width !== deck.width || height !== deck.height) resizeDeck(deck, width, height)
+    if (width === deck.width && height === deck.height) return
+    const moves = resizeDeck(deck, width, height)
+    if (Object.keys(moves).length) slotMoveListeners.forEach(listener => listener(deck.id, moves))
   }
   const matrixWidth = computed({
     get: () => activeDeck.value.width,
@@ -233,6 +238,7 @@ export function createLabelsAndDecks() {
   }
 
   return {
+    onSlotsMoved,
     labels,
     labelsById,
     selectedId,

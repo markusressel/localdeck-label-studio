@@ -91,6 +91,16 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labe
     if (unused) return !labelsById.value.has(unused[1]) || !checklistItemsById.value.has(id)
     return false
   }
+  // Keys of a deck moved to other slots (a resized deck, see resizeDeck): their
+  // ticks and places on the sheet follow them, so a hidden key keeps its tick
+  const moveKeyTicks = (deckId, moves) => {
+    const rename = (id) => {
+      const key = /^deck-(.+)-slot-(\d+)$/.exec(id ?? '')
+      return key && key[1] === deckId && moves[key[2]] !== undefined ? `deck-${deckId}-slot-${moves[key[2]]}` : id
+    }
+    selectedPrintIds.value = selectedPrintIds.value.map(rename)
+    printGrid.value = printGrid.value.map(rename)
+  }
   const staleTicks = computed(() => selectedPrintIds.value.filter(isStaleTick))
   watch(staleTicks, (stale) => {
     if (stale.length === 0) return
@@ -153,6 +163,7 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labe
   }
 
   return {
+    moveKeyTicks,
     previewMode,
     printFormat,
     printZoom,

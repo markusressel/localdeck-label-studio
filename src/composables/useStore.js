@@ -27,6 +27,7 @@ export function createStore({ storage = globalThis.localStorage, saveDelay, life
     labelsById: labelsAndDecks.labelsById,
     selectedId: labelsAndDecks.selectedId
   })
+  labelsAndDecks.onSlotsMoved(printLayout.moveKeyTicks)
 
   // Persisted settings, keyed by their name in the saved JSON. This map drives
   // save, load, export/import and autosave, so new settings only need adding here.

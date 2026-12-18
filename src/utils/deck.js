@@ -35,18 +35,25 @@ export const slotPosition = (slotIdx, width) => {
 /**
  * Give a deck a new size. Every label stays in its column and row: labels
  * outside the new size are hidden and come back when the deck grows again.
+ * Returns the moved keys as { oldSlot: newSlot }, so references to a key (the
+ * ticks of the print list) can follow it.
  */
 export const resizeDeck = (deck, width, height) => {
   const slots = {}
+  const moves = {}
   // Visible keys first: a hidden entry can't take the place of a label in sight
   const entries = Object.entries(deck.slots || {}).sort(([a], [b]) => Number(a) - Number(b))
   for (const [slotIdx, labelId] of entries) {
     const { col, row } = slotPosition(slotIdx, deck.width)
     const fits = col < width && row < height
     const target = fits ? row * width + col : HIDDEN_SLOT_BASE + row * HIDDEN_ROW_LENGTH + col
-    if (!(target in slots)) slots[target] = labelId
+    if (!(target in slots)) {
+      slots[target] = labelId
+      if (String(target) !== slotIdx) moves[slotIdx] = String(target)
+    }
   }
   deck.width = width
   deck.height = height
   deck.slots = slots
+  return moves
 }

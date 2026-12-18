@@ -64,13 +64,25 @@ describe('ticks of entries that are gone', () => {
     store.selectedPrintIds.value = [keyTick(), hiddenTick]
     await nextTick()
 
-    store.matrixHeight.value = 3 // key 23 is hidden
+    store.matrixHeight.value = 3 // key 23 is hidden, kept as slot 1077 (column 5, row 3)
     await nextTick()
-    expect(store.selectedPrintIds.value).toEqual([keyTick(), hiddenTick])
+    expect(store.selectedPrintIds.value).toEqual([keyTick(), `deck-${store.activeDeckId.value}-slot-1077`])
 
     store.matrixHeight.value = 4
     await nextTick()
     expect(store.explicitlyPrintedLabels.value.map(item => item.labelId)).toEqual([labelId, hidden])
+  })
+
+  it('moves the ticks with their keys when the deck gets fewer columns', async () => {
+    const moved = store.addLabel({ text: 'Moved' }, 7) // column 1, row 1
+    const deckId = store.activeDeckId.value
+    store.selectedPrintIds.value = [`deck-${deckId}-slot-7`]
+    await nextTick()
+
+    store.matrixWidth.value = 4 // column 1, row 1 is now slot 5
+    await nextTick()
+    expect(store.selectedPrintIds.value).toEqual([`deck-${deckId}-slot-5`])
+    expect(store.explicitlyPrintedLabels.value.map(item => item.labelId)).toEqual([moved])
   })
 
   it('drops stale ticks of a loaded project and keeps the others', async () => {
