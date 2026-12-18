@@ -3,7 +3,6 @@
     class="scale-wrapper"
     :style="wrapperStyle"
     :class="['effect-' + effectiveLightEffect, { 'room-dark': darkRoom && !printMode }]"
-    ref="previewRef"
   >
     <!-- LED light escaping below the cap onto the case -->
     <div v-if="!printMode" class="led-spill"></div>
@@ -12,7 +11,6 @@
       :style="innerStyle" 
       :class="[
         'material-' + material,
-        'effect-' + effectiveLightEffect,
         { 'is-print-mode': printMode, 'is-dark-room': darkRoom && !printMode }
       ]"
     >
@@ -28,7 +26,7 @@
 
       <!-- The Label Insert -->
       <div class="label-insert">
-        <div class="label-content" :style="{ backgroundColor: effectiveBackgroundColor, isolation: 'isolate', filter: `contrast(${label.contrast ?? 100}%) saturate(${label.saturation ?? 100}%)` }">
+        <div class="label-content" :style="{ backgroundColor: effectiveBackgroundColor, filter: `contrast(${label.contrast ?? 100}%) saturate(${label.saturation ?? 100}%)` }">
           <div v-if="label.image" class="label-image-container">
             <img :src="label.image" alt="Custom icon" class="custom-image" :style="{ transform: `scaleX(${label.iconFlipH ? -1 : 1}) scaleY(${label.iconFlipV ? -1 : 1})` }" />
           </div>
@@ -40,8 +38,7 @@
             @mousedown="onMouseDown($event, 'icon')"
             :style="{ 
               fontSize: effectiveIconSize + 'px', 
-              color: isColorTransparent(effectiveIconColor) ? '#000' : effectiveIconColor,
-              mixBlendMode: isColorTransparent(effectiveIconColor) ? 'destination-out' : 'normal',
+              color: shownIconColor,
               transform: `translate(${label.iconOffsetX || 0}px, ${label.iconOffsetY || 0}px) scaleX(${label.iconFlipH ? -1 : 1}) scaleY(${label.iconFlipV ? -1 : 1})`
             }"
           >
@@ -61,8 +58,7 @@
             @mousedown="onMouseDown($event, 'text')"
             :style="{ 
               fontSize: effectiveTextSize + 'px', 
-              color: isColorTransparent(effectiveTextColor) ? '#000' : effectiveTextColor,
-              mixBlendMode: isColorTransparent(effectiveTextColor) ? 'destination-out' : 'normal',
+              color: shownTextColor,
               transform: `translate(${label.textOffsetX || 0}px, ${label.textOffsetY || 0}px)`
             }"
             v-html="formattedLabelText"
@@ -76,12 +72,13 @@
 
 <script setup>
 import { Icon } from '@iconify/vue'
-import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { computed, ref } from 'vue'
 
 import { isEmoji, emojify } from '../utils/emojiUtils.js'
 import { isColorTransparent } from '../utils/colorUtils.js'
 import { resolveLabelStyle } from '../utils/labelStyle.js'
 import { useStore } from '../composables/useStore.js'
+import { useCtrlKey } from '../composables/useCtrlKey.js'
 
 const { preview2dLedIntensity, preview2dTranslucency, preview2dFalloff, updateLabel, globalStyle } = useStore()
 
@@ -108,6 +105,13 @@ const effectiveIconSize = computed(() => style.value.iconSize)
 const effectiveIconColor = computed(() => style.value.iconColor)
 const effectiveBackgroundColor = computed(() => style.value.backgroundColor)
 
+// A transparent text or icon leaves the label unprinted there: it is drawn white,
+// which the printer leaves out and which the multiply blend of the preview turns
+// into a window onto the insert and the light below.
+const CUT_OUT_COLOR = '#ffffff'
+const shownTextColor = computed(() => isColorTransparent(effectiveTextColor.value) ? CUT_OUT_COLOR : effectiveTextColor.value)
+const shownIconColor = computed(() => isColorTransparent(effectiveIconColor.value) ? CUT_OUT_COLOR : effectiveIconColor.value)
+
 const formattedLabelText = computed(() => {
   if (!props.label.text) return ''
   let text = props.label.text
@@ -121,27 +125,12 @@ const formattedLabelText = computed(() => {
   return emojify(text)
 })
 
-const previewRef = ref(null)
-
-const isCtrlPressed = ref(false)
+const isCtrlPressed = useCtrlKey()
 const currentlyDragging = ref(null)
 const snappedX = ref(false)
 const snappedY = ref(false)
 
 const shouldForceFlatColor = computed(() => style.value.iconFlatten)
-
-const handleKeyDown = (e) => { if (e.key === 'Control' || e.key === 'Meta') isCtrlPressed.value = true }
-const handleKeyUp = (e) => { if (e.key === 'Control' || e.key === 'Meta') isCtrlPressed.value = false }
-
-onUnmounted(() => {
-  window.removeEventListener('keydown', handleKeyDown)
-  window.removeEventListener('keyup', handleKeyUp)
-})
-
-onMounted(() => {
-  window.addEventListener('keydown', handleKeyDown)
-  window.addEventListener('keyup', handleKeyUp)
-})
 
 const onMouseDown = (e, target) => {
   if (!e.ctrlKey && !e.metaKey) return
@@ -159,9 +148,7 @@ const onMouseDown = (e, target) => {
   snappedY.value = startOffsetY === 0
 
   const onMouseMove = (moveEvent) => {
-    // scale determines how many screen pixels map to one mm.
-    // Wait, the label CSS is sized in mm, but transform: translate(px) uses px.
-    // It's scaled by props.scale!
+    // The offsets are in unscaled CSS pixels; the preview is drawn `scale` times larger
     const deltaX = (moveEvent.clientX - startX) / props.scale
     const deltaY = (moveEvent.clientY - startY) / props.scale
 
@@ -487,7 +474,9 @@ const innerStyle = computed(() => {
   height: 100%;
   padding: 1mm;
   box-sizing: border-box;
-  mix-blend-mode: multiply; 
+  mix-blend-mode: multiply;
+  /* The text and icon blend inside the label, the label as a whole with the insert */
+  isolation: isolate;
   -webkit-print-color-adjust: exact !important;
   print-color-adjust: exact !important;
 }
@@ -574,13 +563,6 @@ const innerStyle = computed(() => {
 
 .keycap-outer.is-print-mode .label-content {
   mix-blend-mode: normal !important;
-}
-
-@media print {
-  /* Failsafe to ensure normal UI elements are hidden */
-  .no-print, .snap-line {
-    display: none !important;
-  }
 }
 
 /* RGB Light Effects: they animate --led-breath and --led-hue, which every LED layer reads */
