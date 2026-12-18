@@ -1,0 +1,248 @@
+import { ref, computed } from 'vue'
+import { generateId } from '../../utils/ids.js'
+import { createDeck, createDefaultDecks, visibleSlotIndexes } from '../../utils/deck.js'
+import { getRandomStarterLabel } from '../../utils/starterLabels.js'
+
+/**
+ * The labels, the decks with the labels on their keys, the selected label and
+ * the drag and drop between the label library and the keys.
+ */
+export function createLabelsAndDecks() {
+  const labels = ref([])
+  const selectedId = ref(null)
+  const decks = ref(createDefaultDecks())
+  const activeDeckId = ref('default')
+
+  const activeDeck = computed(() => decks.value.find(d => d.id === activeDeckId.value) || decks.value[0])
+  const matrixWidth = computed({
+    get: () => activeDeck.value.width,
+    set: (v) => activeDeck.value.width = v
+  })
+  const matrixHeight = computed({
+    get: () => activeDeck.value.height,
+    set: (v) => activeDeck.value.height = v
+  })
+  const totalMatrixSlots = computed(() => matrixWidth.value * matrixHeight.value)
+
+  const selectedItemIndex = computed(() => {
+    if (!selectedId.value) return null
+    const idx = labels.value.findIndex(l => l.id === selectedId.value)
+    return idx !== -1 ? idx : null
+  })
+
+  const getLabelById = (id) => labels.value.find(l => l.id === id)
+
+  const getLabelAtSlot = (slotIndex) => {
+    const deck = activeDeck.value
+    if (!deck.slots) deck.slots = {}
+    const labelId = deck.slots[slotIndex]
+    if (!labelId) return null
+    return labels.value.find(l => l.id === labelId) || null
+  }
+
+  const addLabel = (overrides = {}, slot = null) => {
+    const newProps = Object.keys(overrides).length > 0 ? overrides : { text: 'New Label', icon: 'mdi:home' }
+    const newId = generateId()
+    labels.value.push({
+      id: newId,
+      text: newProps.text,
+      textSize: null,
+      textColor: null,
+      icon: newProps.icon,
+      iconSize: null,
+      iconColor: null,
+      image: null,
+      lightColor: null,
+      lightBrightness: null,
+      lightEffect: null
+    })
+
+    if (slot !== null) {
+      if (!activeDeck.value.slots) activeDeck.value.slots = {}
+      activeDeck.value.slots[slot] = newId
+    }
+    return newId
+  }
+
+  // Apply changes to a label in place, keeping its identity for everything that references it
+  const updateLabel = (id, patch) => {
+    const label = labels.value.find(l => l.id === id)
+    if (label) Object.assign(label, patch)
+  }
+
+  // Put unused library labels on the empty keys of the active deck
+  const fillMatrix = () => {
+    const deck = activeDeck.value
+    if (!deck.slots) deck.slots = {}
+
+    const usedLabelIds = new Set(visibleSlotIndexes(deck).map(slotIdx => deck.slots[slotIdx]))
+    const availableLabels = labels.value.filter(l => !usedLabelIds.has(l.id))
+
+    let availableIdx = 0
+
+    for (let i = 0; i < totalMatrixSlots.value; i++) {
+      if (!deck.slots[i]) {
+        if (availableIdx < availableLabels.length) {
+          deck.slots[i] = availableLabels[availableIdx].id
+          availableIdx++
+        } else {
+          break
+        }
+      }
+    }
+  }
+
+  // Populate every empty slot of the active deck with a new starter label (first run)
+  const seedDefaultLabels = () => {
+    for (let i = 0; i < totalMatrixSlots.value; i++) {
+      if (!getLabelAtSlot(i)) addLabel(getRandomStarterLabel(), i)
+    }
+  }
+
+  const duplicateSelected = () => {
+    if (selectedItemIndex.value === null) return
+    const toDuplicate = labels.value[selectedItemIndex.value]
+    const newId = generateId()
+    const newIndex = selectedItemIndex.value + 1
+    labels.value.splice(newIndex, 0, {
+      ...toDuplicate,
+      id: newId,
+      // Duplicates go to library
+    })
+    selectedId.value = newId
+  }
+
+  const removeSelected = () => {
+    const idx = selectedItemIndex.value
+    if (idx === null) return
+    const removedId = labels.value[idx].id
+    labels.value.splice(idx, 1)
+    decks.value.forEach(d => {
+      if (d.slots) {
+        Object.keys(d.slots).forEach(key => {
+          if (d.slots[key] === removedId) delete d.slots[key]
+        })
+      }
+    })
+
+    if (labels.value.length === 0) {
+      selectedId.value = null
+    } else if (idx >= labels.value.length) {
+      selectedId.value = labels.value[labels.value.length - 1].id
+    } else {
+      selectedId.value = labels.value[idx].id
+    }
+  }
+
+  const addDeck = (name) => {
+    const id = generateId()
+    decks.value.push(createDeck(id, name))
+    activeDeckId.value = id
+    return id
+  }
+
+  const renameDeck = (id, name) => {
+    const deck = decks.value.find(d => d.id === id)
+    if (deck && name) deck.name = name
+  }
+
+  // The last deck cannot be removed; switches to the first remaining deck
+  const removeDeck = (id) => {
+    if (decks.value.length <= 1) return false
+    const idx = decks.value.findIndex(d => d.id === id)
+    if (idx === -1) return false
+    decks.value.splice(idx, 1)
+    if (activeDeckId.value === id) activeDeckId.value = decks.value[0].id
+    return true
+  }
+
+  // Library labels are stamped onto the slot (they can be on several slots);
+  // labels from another slot (fromSlot = its index) move there, swapping with any occupant
+  const placeLabelInSlot = (labelId, targetSlotIndex, fromSlot = null) => {
+    if (!labels.value.some(l => l.id === labelId)) return
+    const deck = activeDeck.value
+    if (!deck.slots) deck.slots = {}
+    const targetLabel = getLabelAtSlot(targetSlotIndex)
+
+    if (fromSlot === null) {
+      deck.slots[targetSlotIndex] = labelId
+    } else if (targetLabel && targetLabel.id !== labelId) {
+      deck.slots[fromSlot] = targetLabel.id
+      deck.slots[targetSlotIndex] = labelId
+    } else if (!targetLabel) {
+      delete deck.slots[fromSlot]
+      deck.slots[targetSlotIndex] = labelId
+    }
+  }
+
+  // Reorder the library: move a label to another label's position
+  const moveLibraryLabel = (labelId, targetLabelId) => {
+    const draggedIndex = labels.value.findIndex(l => l.id === labelId)
+    const targetIndex = labels.value.findIndex(l => l.id === targetLabelId)
+    if (draggedIndex === -1 || targetIndex === -1 || draggedIndex === targetIndex) return
+    const [draggedLabel] = labels.value.splice(draggedIndex, 1)
+    labels.value.splice(targetIndex, 0, draggedLabel)
+  }
+
+  // Drag and drop between the label library and the keys. The drag image is
+  // UI work: DeckWorkspace sets it (composables/useDragGhost.js).
+  const isDragging = ref(false)
+  const dragOverTarget = ref(null)
+
+  const onDragStart = (e, label, source = 'library') => {
+    isDragging.value = true
+    e.dataTransfer.setData('text/plain', label.id)
+    e.dataTransfer.setData('source', source)
+    e.dataTransfer.effectAllowed = 'move'
+  }
+
+  const onDragEnd = () => {
+    isDragging.value = false
+    dragOverTarget.value = null
+  }
+
+  const onDropDeckSlot = (e, targetSlotIndex) => {
+    dragOverTarget.value = null
+    const draggedId = e.dataTransfer.getData('text/plain')
+    if (!draggedId) return
+    const source = e.dataTransfer.getData('source')
+    placeLabelInSlot(draggedId, targetSlotIndex, source === 'library' ? null : parseInt(source))
+  }
+
+  const onDropLibrary = (e, targetLabel) => {
+    dragOverTarget.value = null
+    const draggedId = e.dataTransfer.getData('text/plain')
+    if (draggedId) moveLibraryLabel(draggedId, targetLabel.id)
+  }
+
+  return {
+    labels,
+    selectedId,
+    selectedItemIndex,
+    decks,
+    activeDeckId,
+    activeDeck,
+    matrixWidth,
+    matrixHeight,
+    totalMatrixSlots,
+    getLabelById,
+    getLabelAtSlot,
+    addLabel,
+    updateLabel,
+    fillMatrix,
+    seedDefaultLabels,
+    duplicateSelected,
+    removeSelected,
+    addDeck,
+    renameDeck,
+    removeDeck,
+    placeLabelInSlot,
+    moveLibraryLabel,
+    isDragging,
+    dragOverTarget,
+    onDragStart,
+    onDragEnd,
+    onDropDeckSlot,
+    onDropLibrary
+  }
+}

@@ -57,20 +57,18 @@
 import { Icon } from '@iconify/vue'
 import { onMounted } from 'vue'
 import { useStore } from './composables/useStore.js'
+import { useProjectFile } from './composables/useProjectFile.js'
 import DeckWorkspace from './components/DeckWorkspace.vue'
 import Sidebar from './components/Sidebar.vue'
 import PrintWorkspace from './components/PrintWorkspace.vue'
 import AlertBox from './components/AlertBox.vue'
 
 const store = useStore()
+const { fileInput, triggerImport, importData, exportData } = useProjectFile()
 
 const {
   previewMode,
   isDragging,
-  fileInput,
-  triggerImport,
-  importData,
-  exportData,
   loadState,
   seedDefaultLabels,
   labels,

@@ -198,6 +198,7 @@ import CustomSlider from './CustomSlider.vue'
 import DragHandle from './DragHandle.vue'
 import NumberStepper from './NumberStepper.vue'
 import { getKeyNumber } from '../utils/keyNumber.js'
+import { setDragGhost } from '../composables/useDragGhost.js'
 
 const show2dSettings = ref(false)
 
@@ -304,11 +305,16 @@ const {
   matrixHeight,
   totalMatrixSlots,
   addLabel,
-  onDragStart,
   onDragEnd,
   onDropDeckSlot,
   onDropLibrary
 } = store
+
+// The store sets the drag data; the drag image is UI work
+const onDragStart = (e, label, source) => {
+  store.onDragStart(e, label, source)
+  setDragGhost(e, label.text)
+}
 
 
 const handleKeydown = (e) => {

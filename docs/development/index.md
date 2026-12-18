@@ -12,23 +12,28 @@ for people and for AI agents alike.
 ```text
 src/
   App.vue                     header, deck workspace, sidebar, print view
-  composables/useStore.js     all state, saving, loading and migrations
+  composables/useStore.js     the store: puts the parts in store/ together
+  composables/store/          settings, labels and decks, print layout, persistence (autosave, load, import, export)
+  composables/useProjectFile.js  the Import and Export buttons: file input and download
   composables/usePrintCanvas.js  pan, zoom, box selection and drag and drop on the print sheet
   components/                 the parts of the screen and the shared input components
+  utils/projectFormat.js      the project format: version and migrations
   utils/labelStyle.js         the style of a label: its overrides on top of the default styles
 ```
 
 **State.** `src/composables/useStore.js` holds the state of the app in one store, which every component gets with
-`useStore()`. Components keep only state that no other part needs, such as an open menu.
+`useStore()`. Components keep only state that no other part needs, such as an open menu. The store doesn't read or download
+files and doesn't touch the page: the file dialog, the download, the drag image and messages are the work of the
+components and of `App.vue`.
 
 **Labels and decks.** A label knows nothing about keys. Each deck maps the position of a key to the `id` of a label
 (`slots: { "0": "<label id>" }`), so one label can be on several keys and decks. A style setting of a label that is
 `null` uses the default style; `utils/labelStyle.js` resolves this for the preview and the editor.
 
 **Saving.** A watcher saves the whole state into `localStorage` (key `localdeck-labels`) after every change. The map
-`persistedSettings` in the store lists the settings that are saved, exported and imported; a new setting only needs an
-entry there. The saved data has a version: when its format changes, `STATE_VERSION` goes up and a function in
-`migrations` updates older data, both from `localStorage` and from imported files.
+`persistedSettings` in `useStore.js` lists the settings that are saved, exported and imported; a new setting only needs
+an entry there. The saved data has a version: when its format changes, `STATE_VERSION` in `utils/projectFormat.js`
+goes up and a function in `migrations` updates older data, both from `localStorage` and from imported files.
 [Project file](../reference/project-file.md) describes the format.
 
 **Printing.** The print view is a page of the real paper size in millimeters. A print style sheet
