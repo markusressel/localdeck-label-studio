@@ -30,12 +30,15 @@ export function createSettings() {
   const preview2dTranslucency = ref(1.0)
   const preview2dFalloff = ref(0.0)
 
+  // Choosing a material applies its 2D preset. Synchronous, so that loading a
+  // project, which sets the material before the 2D values, keeps the saved
+  // values instead of the preset overwriting them a moment later
   watch(labelMaterial, (newMat) => {
     const preset = PREVIEW_2D_PRESETS[newMat]
     if (!preset) return
     preview2dTranslucency.value = preset.preview2dTranslucency
     preview2dFalloff.value = preset.preview2dFalloff
-  })
+  }, { flush: 'sync' })
 
   // Global defaults that labels inherit from; see utils/labelStyle.js
   const globalStyle = computed(() => ({

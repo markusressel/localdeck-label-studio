@@ -294,4 +294,17 @@ describe('useStore', () => {
     expect(store.getLabelByOccurrenceId('deck-default-slot-0').text).toBe('Changed')
     expect(store.getLabelByOccurrenceId('nothing')).toBeNull()
   })
+
+  it('keeps the saved 2D render values of a material other than film after loading', async () => {
+    store.loadStateFromObject({ version: 3, labels: [], material: 'thin-paper', preview2dTranslucency: 0.9, preview2dFalloff: 1 })
+    await nextTick()
+    expect(store.preview2dTranslucency.value).toBe(0.9)
+    expect(store.preview2dFalloff.value).toBe(1)
+
+    // Choosing a material still applies its preset
+    store.labelMaterial.value = 'thick-paper'
+    await nextTick()
+    expect(store.preview2dTranslucency.value).toBe(0.2)
+    expect(store.preview2dFalloff.value).toBe(8)
+  })
 })

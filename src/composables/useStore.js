@@ -30,6 +30,8 @@ export function createStore({ storage = globalThis.localStorage, saveDelay, life
 
   // Persisted settings, keyed by their name in the saved JSON. This map drives
   // save, load, export/import and autosave, so new settings only need adding here.
+  // Loading sets them in this order: material must stay before the preview2d
+  // values, which choosing a material resets to its preset.
   const persistedSettings = {
     width: settings.labelWidth,
     height: settings.labelHeight,
