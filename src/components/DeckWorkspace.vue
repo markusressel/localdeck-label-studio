@@ -1,29 +1,26 @@
 <template>
-  <div class="grid-section" ref="sectionRef" style="background: transparent; border: none; overflow: hidden; gap: 1.5rem;">
+  <div class="grid-section" ref="sectionRef">
     <!-- LocalDeck Preview -->
-    <div class="deck-preview-panel" ref="panelRef" :style="{ flex: `0 0 ${shownPanelHeight}px`, minHeight: '200px', display: 'flex', flexDirection: 'column', background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: '12px', overflow: 'hidden' }">
+    <div class="deck-preview-panel" ref="panelRef" :style="{ flex: `0 0 ${shownPanelHeight}px` }">
       <div class="section-header device-header" ref="panelHeaderRef">
-      <CustomSelect v-model="activeDeckId" :options="deckOptions" style="width: 200px; font-weight: 600;" />
-      <div style="display: flex; gap: 0.25rem; margin-left: 0.5rem;">
+      <CustomSelect v-model="activeDeckId" :options="deckOptions" class="deck-select" />
+      <div class="deck-actions">
         <button class="icon-btn" @click="deckDialog = 'add'" title="Add New Deck" aria-label="Add New Deck"><Icon icon="mdi:plus" /></button>
         <button class="icon-btn" @click="deckDialog = 'rename'" title="Rename Deck" aria-label="Rename Deck"><Icon icon="mdi:pencil" /></button>
-        <button class="icon-btn" @click="deckDialog = 'delete'" :disabled="decks.length <= 1" title="Delete Deck" aria-label="Delete Deck" :style="{ opacity: decks.length <= 1 ? 0.3 : 1 }"><Icon icon="mdi:trash-can-outline" /></button>
+        <button class="icon-btn" @click="deckDialog = 'delete'" :disabled="decks.length <= 1" title="Delete Deck" aria-label="Delete Deck"><Icon icon="mdi:trash-can-outline" /></button>
       </div>
 
       <div class="spacer"></div>
-      
 
+      <button type="button" class="plain-btn room-light-btn" @click="darkRoom = !darkRoom" title="Toggle Room Lighting" aria-label="Toggle Room Lighting" :aria-pressed="darkRoom">
+        <Icon :key="darkRoom ? 'night' : 'sunny'" :icon="darkRoom ? 'mdi:weather-night' : 'mdi:weather-sunny'" />
+      </button>
 
-
-      <div class="setting-group" style="margin-right: 1rem; cursor: pointer;" @click="darkRoom = !darkRoom" title="Toggle Room Lighting">
-        <Icon :key="darkRoom ? 'night' : 'sunny'" :icon="darkRoom ? 'mdi:weather-night' : 'mdi:weather-sunny'" style="font-size: 1.5rem; color: var(--text-muted);" />
-      </div>
-
-      <div class="setting-group global-light-group" style="margin-right: 0;">
-        <Icon icon="mdi:led-on" style="color: var(--text-muted); font-size: 1.2rem;" />
+      <div class="setting-group global-light-group">
+        <Icon icon="mdi:led-on" class="led-icon" />
         <div class="light-controls">
           <ColorPicker v-model="globalLightColor" title="Global LED Color" />
-          <div style="width: 150px; min-width: 120px;" title="Global Brightness"><CustomSlider v-model="globalLightBrightness" :min="0" :max="100" showValue /></div>
+          <div class="brightness-slider" title="Global Brightness"><CustomSlider v-model="globalLightBrightness" :min="0" :max="100" showValue /></div>
           <CustomSelect 
             v-model="globalLightEffect" 
             :options="[
@@ -31,26 +28,28 @@
               { value: 'breathing', label: 'Breathing' },
               { value: 'rainbow', label: 'Rainbow' }
             ]"
-            style="min-width: 120px; margin-left: 0.5rem;"
+            class="effect-select"
           />
         </div>
       </div>
     </div>
-    <div class="device-preview-container" style="overflow: auto; flex: 1; position: relative;">
+    <div class="device-preview-container">
       
       <!-- 2D Render Settings Overlay -->
       <div class="floating-controls">
         <div class="settings-dropdown">
-          <div 
+          <button
+            type="button"
             class="floating-btn" 
             :class="{ active: show2dSettings }"
             @click="show2dSettings = !show2dSettings" 
             title="2D Render Settings"
+            :aria-expanded="show2dSettings"
           >
             <Icon icon="mdi:cog" />
             <span>2D Render Settings</span>
             <Icon :icon="show2dSettings ? 'mdi:chevron-up' : 'mdi:chevron-down'" />
-          </div>
+          </button>
           
           <div class="settings-panel" v-if="show2dSettings">
             
@@ -118,12 +117,12 @@
     <DragHandle @resize="onResize" @reset="deckPanelHeight = null" title="Drag to resize, double-click to fit the deck" />
 
     <!-- Label Library -->
-    <div class="library-panel" style="flex: 1; min-height: 200px; display: flex; flex-direction: column; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; overflow: hidden;">
+    <div class="library-panel">
       <div class="section-header">
       <h2>Label Library</h2>
       <span class="badge">{{ labels.length }} items</span>
       
-      <div style="margin-left: 1rem; width: 200px;">
+      <div class="library-search">
         <CustomInput v-model="librarySearch" @keydown.esc="librarySearch = ''" placeholder="Search labels..." icon="mdi:magnify" />
       </div>
       
@@ -133,14 +132,14 @@
       
       <div class="spacer"></div>
       <div class="zoom-controls">
-        <Icon icon="mdi:magnify-minus" @click="zoomLevel = Math.max(1, zoomLevel - 0.5)" />
-        <div style="width: 100px;" title="Zoom Level"><CustomSlider v-model="zoomLevel" :min="1" :max="6" :step="0.5" /></div>
-        <Icon icon="mdi:magnify-plus" @click="zoomLevel = Math.min(6, zoomLevel + 0.5)" />
+        <button type="button" class="plain-btn" @click="zoomLevel = Math.max(1, zoomLevel - 0.5)" title="Zoom out" aria-label="Zoom out"><Icon icon="mdi:magnify-minus" /></button>
+        <div class="zoom-slider" title="Zoom Level"><CustomSlider v-model="zoomLevel" :min="1" :max="6" :step="0.5" /></div>
+        <button type="button" class="plain-btn" @click="zoomLevel = Math.min(6, zoomLevel + 0.5)" title="Zoom in" aria-label="Zoom in"><Icon icon="mdi:magnify-plus" /></button>
         <span class="zoom-text">{{ zoomLevel }}x</span>
       </div>
     </div>
     
-    <div class="interactive-grid" style="overflow-y: auto; flex: 1;">
+    <div class="interactive-grid">
       <div 
         v-for="label in filteredLabels" 
         :key="label.id"
@@ -173,14 +172,16 @@
         </div>
       </div>
       
-      <div 
+      <button
+        type="button"
         class="add-grid-item" 
         @click="addLabel({}, null)"
         :style="{ width: `calc((${labelWidth + 4}mm) * ${zoomLevel})`, height: `calc((${labelHeight + 4}mm) * ${zoomLevel})` }"
         title="Add new label to library"
+        aria-label="Add new label to library"
       >
         <Icon icon="mdi:plus" />
-      </div>
+      </button>
     </div>
   </div>
 
@@ -237,6 +238,30 @@ const {
   activeDeckId,
   activeDeck,
   deckPanelHeight,
+  labelWidth,
+  labelHeight,
+  labelMaterial,
+  globalLightColor,
+  globalLightBrightness,
+  globalLightEffect,
+  zoomLevel,
+  darkRoom,
+  preview2dLedIntensity,
+  preview2dTranslucency,
+  preview2dFalloff,
+  labels,
+  dragOverTarget,
+  selectedId,
+  previewMode,
+  getLabelAtSlot,
+  fillMatrix,
+  matrixWidth,
+  matrixHeight,
+  totalMatrixSlots,
+  addLabel,
+  onDragEnd,
+  onDropDeckSlot,
+  onDropLibrary
 } = store
 
 const MIN_PANEL_HEIGHT = 200
@@ -325,32 +350,6 @@ const onDragLeave = (target) => {
   if (dragOverTarget.value === target) dragOverTarget.value = null
 }
 
-const {
-  labelWidth,
-  labelHeight,
-  labelMaterial,
-  globalLightColor,
-  globalLightBrightness,
-  globalLightEffect,
-  zoomLevel,
-  darkRoom,
-  preview2dLedIntensity,
-  preview2dTranslucency,
-  preview2dFalloff,
-  labels,
-  dragOverTarget,
-  selectedId,
-  previewMode,
-  getLabelAtSlot,
-  fillMatrix,
-  matrixWidth,
-  matrixHeight,
-  totalMatrixSlots,
-  addLabel,
-  onDragEnd,
-  onDropDeckSlot,
-  onDropLibrary
-} = store
 
 // The store sets the drag data; the drag image is UI work
 const onDragStart = (e, label, source) => {
@@ -402,20 +401,68 @@ onMounted(() => window.addEventListener('keydown', handleKeydown))
 onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
 </script>
 
-<!-- Unscoped on purpose: these rules also style child components -->
-<style>
-/* Prevent dragleave flickering by making children un-hoverable during drag */
-.is-dragging-global .device-slot *,
-.is-dragging-global .empty-slot *,
-.is-dragging-global .grid-item-wrapper * {
+<style scoped>
+/* Prevent dragleave flickering by making the content of keys and tiles un-hoverable during a drag */
+.is-dragging-global .device-slot :deep(*),
+.is-dragging-global .grid-item-wrapper :deep(*) {
   pointer-events: none !important;
 }
 
+.grid-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  overflow: hidden;
+}
+
+.deck-preview-panel,
+.library-panel {
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.library-panel {
+  flex: 1;
+}
+
+.deck-select {
+  width: 200px;
+  font-weight: 600;
+}
+
+.deck-actions {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: 0.5rem;
+}
+
+.deck-actions .icon-btn:disabled {
+  opacity: 0.3;
+}
+
+.room-light-btn {
+  margin-right: 1rem;
+  font-size: 1.5rem;
+  color: var(--text-muted);
+}
+
 .global-light-group {
+  margin-right: 0;
   background: rgba(255,255,255,0.05);
   padding: 0.25rem 0.75rem;
   border-radius: 8px;
   border: 1px solid var(--card-border);
+}
+
+.led-icon {
+  color: var(--text-muted);
+  font-size: 1.2rem;
 }
 
 .light-controls {
@@ -424,26 +471,14 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
   gap: 0.5rem;
 }
 
-.light-controls input[type="color"] {
-  width: 32px;
-  height: 28px;
-  padding: 0;
-  border-radius: 4px;
+.brightness-slider {
+  width: 150px;
+  min-width: 120px;
 }
 
-.light-controls input[type="range"] {
-  width: 80px;
-}
-
-.grid-section {
-  flex: 1;
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  overflow-x: hidden;
+.effect-select {
+  min-width: 120px;
+  margin-left: 0.5rem;
 }
 
 .section-header {
@@ -465,6 +500,9 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
 .device-preview-container {
   /* Let block layout handle the height correctly */
   display: block;
+  overflow: auto;
+  flex: 1;
+  position: relative;
 }
 
 .localdeck-device {
@@ -481,11 +519,10 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
 
 .device-grid {
   display: grid;
-  grid-template-columns: repeat(6, max-content);
   gap: 6px;
 }
 
-.device-slot, .empty-slot, .grid-item-wrapper {
+.device-slot, .grid-item-wrapper {
   position: relative;
   cursor: grab;
   border-radius: 6px;
@@ -518,7 +555,6 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
 
 /* Drag Over animations */
 .device-slot.is-drag-over,
-.empty-slot.is-drag-over,
 .grid-item-wrapper.is-drag-over {
   transform: scale(1.08) !important;
   outline: 3px solid var(--primary) !important;
@@ -543,6 +579,11 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
   border-radius: 12px;
   font-size: 0.75rem;
   color: var(--text-muted);
+}
+
+.library-search {
+  margin-left: 1rem;
+  width: 200px;
 }
 
 .fill-btn {
@@ -574,12 +615,12 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
   border: 1px solid var(--card-border);
 }
 
-.zoom-controls svg {
+.zoom-controls .plain-btn {
   color: var(--text-muted);
   font-size: 1.1rem;
 }
 
-.zoom-controls input[type="range"] {
+.zoom-slider {
   width: 100px;
 }
 
@@ -596,6 +637,8 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
   flex-wrap: wrap;
   gap: 2rem;
   align-content: flex-start;
+  overflow-y: auto;
+  flex: 1;
 }
 
 .grid-item-wrapper.is-in-preview {
@@ -630,6 +673,8 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
 }
 
 .add-grid-item {
+  padding: 0;
+  box-shadow: none;
   border: 2px dashed var(--card-border);
   border-radius: 6px;
   display: flex;
@@ -648,5 +693,85 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
 }
 .add-grid-item svg {
   font-size: 1.5rem;
+}
+/* 2D render settings over the deck */
+.floating-controls {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10;
+}
+
+.floating-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: inherit;
+  transition: all 0.2s;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+
+.floating-btn:hover {
+  background: rgba(255,255,255,0.1);
+  color: var(--text-main);
+}
+
+.floating-btn.active {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: rgba(16, 185, 129, 0.1);
+}
+
+.floating-btn svg {
+  font-size: 1.2rem;
+}
+
+.settings-dropdown {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.settings-panel {
+  margin-top: 0.5rem;
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 1rem;
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+}
+
+.setting-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.setting-field label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.setting-row-multi {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.setting-row-multi .half {
+  flex: 1;
 }
 </style>
