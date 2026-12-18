@@ -40,7 +40,7 @@ opens with matching emoji at the top and matching icons below it. Click one to u
 shows a few common emoji and icons.
 
 A search word such as `lamp` doesn't change the label: it keeps its icon until you click an entry in the list. If you
-click somewhere else instead, the list closes and the field shows the name of the label's icon again. Emptying the
+click somewhere else instead, or press ++esc++, the list closes and the field shows the name of the label's icon again. Emptying the
 field removes the icon from the label.
 
 The icons come from [Iconify](https://icon-sets.iconify.design/), which collects Material Design Icons and many more

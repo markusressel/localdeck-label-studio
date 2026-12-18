@@ -19,6 +19,13 @@
 | Input | What it does |
 |---|---|
 | Mouse wheel over a number field | Raises or lowers the number. |
+| ++arrow-up++ or ++arrow-down++ in a number field | Raises or lowers the number like its arrows. |
+| ++arrow-left++ or ++arrow-right++ on a slider, such as **Brightness** | Moves it one step. ++page-up++ and ++page-down++ move it by a tenth, ++home++ and ++end++ to its ends. |
+| ++arrow-up++ or ++arrow-down++ on the bar below the deck, or between Project Settings and Edit Label | Changes the height of the parts. ++enter++ on the bar below the deck makes the deck as high as it needs to be. |
+| ++space++ on a checkbox or a switch | Ticks or unticks it. |
+| ++arrow-down++ on a list of choices, such as **Paper Format** | Opens it and moves through the choices; ++enter++ takes the marked one. A letter jumps to the next choice that starts with it. |
+| ++arrow-down++ in the icon field | Moves from the field into the list of icons; ++tab++ moves on from icon to icon. |
+| ++esc++ in a color picker, the list of icons or a list of choices | Closes it without a change. |
 | ++enter++ in **Label Text** | Starts a new line. |
 
 ## Print view

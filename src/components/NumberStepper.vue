@@ -1,19 +1,23 @@
 <template>
   <div class="number-stepper" @wheel.prevent="handleWheel">
-    <button class="stepper-btn" @click.prevent="increment"><Icon icon="mdi:chevron-up" /></button>
-    <input 
-      class="stepper-value" 
-      type="number" 
+    <button type="button" class="stepper-btn" tabindex="-1" aria-label="Increase" @click.prevent="increment"><Icon icon="mdi:chevron-up" /></button>
+    <input
+      class="stepper-value"
+      type="number"
+      :min="min"
+      :max="max"
+      :step="step"
       :value="modelValue === null || modelValue === undefined ? defaultVal : modelValue"
       @input="onInput"
       @blur="onBlur"
     />
-    <button class="stepper-btn" @click.prevent="decrement"><Icon icon="mdi:chevron-down" /></button>
+    <button type="button" class="stepper-btn" tabindex="-1" aria-label="Decrease" @click.prevent="decrement"><Icon icon="mdi:chevron-down" /></button>
   </div>
 </template>
 
 <script setup>
 import { Icon } from '@iconify/vue'
+import { clamp, roundToStep } from './formControls/numbers.js'
 
 const props = defineProps({
   modelValue: { type: Number },
@@ -27,34 +31,19 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue'])
 
-const formatVal = (val) => {
-  // Fix precision issues when adding floats
-  const decimals = (props.step.toString().split('.')[1] || '').length;
-  return parseFloat(parseFloat(val).toFixed(decimals));
-}
-
 const currentVal = () => {
   if (props.modelValue !== null && props.modelValue !== undefined) return props.modelValue
   return props.defaultVal ?? props.min
 }
 
-const increment = () => {
-  let val = currentVal()
-  if (val + props.step <= props.max) {
-    emit('update:modelValue', formatVal(val + props.step))
-  } else {
-    emit('update:modelValue', props.max)
-  }
+// Rounded to the decimals of the step, so 0.1 + 0.2 gives 0.3 and not 0.30000000000000004
+const stepBy = (direction) => {
+  const next = roundToStep(currentVal() + direction * props.step, props.step)
+  emit('update:modelValue', clamp(next, props.min, props.max))
 }
 
-const decrement = () => {
-  let val = currentVal()
-  if (val - props.step >= props.min) {
-    emit('update:modelValue', formatVal(val - props.step))
-  } else {
-    emit('update:modelValue', props.min)
-  }
-}
+const increment = () => stepBy(1)
+const decrement = () => stepBy(-1)
 
 const handleWheel = (e) => {
   if (e.deltaY < 0) increment()
@@ -73,16 +62,16 @@ const onBlur = (e) => {
   let val = parseFloat(e.target.value)
   if (isNaN(val)) {
     if (props.defaultVal !== undefined) {
-      emit('update:modelValue', props.defaultVal)
+      if (props.modelValue !== props.defaultVal) emit('update:modelValue', props.defaultVal)
       e.target.value = props.defaultVal
     } else {
       e.target.value = currentVal()
     }
     return
   }
-  if (val < props.min) val = props.min
-  if (val > props.max) val = props.max
-  emit('update:modelValue', val)
+  val = clamp(val, props.min, props.max)
+  // Leaving the field without a change is no change
+  if (val !== props.modelValue) emit('update:modelValue', val)
   e.target.value = val
 }
 

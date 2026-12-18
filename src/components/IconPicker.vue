@@ -1,34 +1,48 @@
 <template>
   <div class="icon-picker-container" ref="pickerRef">
-    <CustomInput 
-      v-model="searchQuery" 
-      @focus="isOpen = true"
-      placeholder="Search icon (e.g. mdi:home or 🚀)" 
+    <CustomInput
+      v-model="searchQuery"
+      @focus="onFocus"
+      @click="open"
+      @keydown="onInputKeydown"
+      placeholder="Search icon (e.g. mdi:home or 🚀)"
       icon="mdi:magnify"
+      aria-haspopup="dialog"
+      :aria-expanded="String(isOpen)"
     />
 
-    <div class="picker-dropdown" v-if="isOpen">
-      <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--card-border); background: rgba(0,0,0,0.2);">
-        <div style="display: flex; align-items: center; gap: 0.5rem;">
-          <span style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted);">Icon Library</span>
-          <Icon v-if="isSearching" icon="mdi:loading" class="spin-animation" style="color: var(--primary); font-size: 0.9rem;" />
+    <Teleport to="body">
+    <div
+      class="picker-dropdown"
+      v-if="isOpen"
+      ref="dropdownRef"
+      :style="dropdownStyle"
+      role="dialog"
+      aria-label="Icon library"
+    >
+      <div class="dropdown-header">
+        <div class="dropdown-title">
+          <span class="header-label">Icon Library</span>
+          <Icon v-if="isSearching" icon="mdi:loading" class="spin-animation searching-icon" />
         </div>
-        <button class="icon-btn" @click.prevent="closePicker" style="padding: 2px; color: var(--text-muted); cursor: pointer; background: transparent; border: none;">
-          <Icon icon="mdi:close" style="font-size: 1rem;" />
+        <button type="button" class="close-btn" aria-label="Close" title="Close" @click.prevent="close()">
+          <Icon icon="mdi:close" />
         </button>
       </div>
-      <div class="dropdown-content">
+      <div class="dropdown-content" ref="contentRef">
         <div v-if="displayedEmojis.length > 0">
           <div class="section-headline">{{ searchQuery && searchQuery.length > 1 ? 'Matching Emojis' : 'Emojis' }}</div>
           <div class="icon-grid emoji-grid">
-            <div 
-              v-for="emoji in displayedEmojis" 
-              :key="emoji" 
-              class="icon-cell emoji-cell" 
+            <button
+              v-for="emoji in displayedEmojis"
+              :key="emoji"
+              type="button"
+              class="icon-cell emoji-cell"
+              :aria-label="emoji"
               @click.prevent="selectIcon(emoji)"
             >
               {{ emoji }}
-            </div>
+            </button>
           </div>
         </div>
 
@@ -37,40 +51,55 @@
           Type to search icons (e.g. 'home', 'arrow', 'user')...
         </div>
         <div v-else class="icon-grid">
-          <div 
-            v-for="icon in iconifyResults" 
-            :key="icon" 
-            class="icon-cell" 
+          <button
+            v-for="icon in iconifyResults"
+            :key="icon"
+            type="button"
+            class="icon-cell"
             :title="icon"
+            :aria-label="icon"
             @click.prevent="selectIcon(icon)"
           >
             <Icon :icon="icon" />
-          </div>
+          </button>
         </div>
       </div>
     </div>
+    </Teleport>
   </div>
 </template>
 
 <script setup>
 import { Icon } from '@iconify/vue'
 import CustomInput from './CustomInput.vue'
-import { ref, watch, onMounted, onUnmounted } from 'vue'
-
+import { ref, watch, onBeforeUnmount } from 'vue'
 import Fuse from 'fuse.js'
+import { isEmoji, emojify, searchEmojis } from '../utils/emojiUtils.js'
+import { usePopover } from './popover/usePopover.js'
 
 const props = defineProps({
   modelValue: { type: String, default: '' }
 })
 const emit = defineEmits(['update:modelValue'])
 
+// Waits this long after the last key before it searches
+const SEARCH_DELAY_MS = 500
+// The Iconify API needs at least this many characters
+const MIN_ICONIFY_QUERY = 3
+const MAX_EMOJI_MATCHES = 32
+const ICONIFY_LIMIT = 100
+// Header plus about seven rows of icons
+const DROPDOWN_MAX_HEIGHT = 440
+const DROPDOWN_GAP = 4
+
 const pickerRef = ref(null)
-const isOpen = ref(false)
-const searchQuery = ref(props.modelValue)
+const dropdownRef = ref(null)
+const contentRef = ref(null)
+const searchQuery = ref(props.modelValue ?? '')
 const isSearching = ref(false)
 const popularIcons = [
-  'mdi:home', 'mdi:lock', 'mdi:settings', 'mdi:account', 'mdi:camera', 
-  'mdi:heart', 'mdi:star', 'mdi:check', 'mdi:close', 'mdi:menu', 
+  'mdi:home', 'mdi:lock', 'mdi:settings', 'mdi:account', 'mdi:camera',
+  'mdi:heart', 'mdi:star', 'mdi:check', 'mdi:close', 'mdi:menu',
   'mdi:magnify', 'mdi:power', 'mdi:play', 'mdi:pause', 'mdi:stop', 'mdi:lightbulb'
 ]
 const iconifyResults = ref([...popularIcons])
@@ -87,118 +116,177 @@ const popularEmojis = [
 ]
 const displayedEmojis = ref([...popularEmojis])
 
-const allEmojis = searchEmojis('')
-const emojiFuse = new Fuse(allEmojis, {
+const emojiFuse = new Fuse(searchEmojis(''), {
   keys: ['name'],
   threshold: 0.4,
   distance: 100
 })
 
-// Simple check if string contains an emoji (non-ascii roughly)
-import { isEmoji, emojify, searchEmojis } from '../utils/emojiUtils.js'
-
-watch(() => props.modelValue, (newVal) => {
-  if (newVal !== searchQuery.value) {
-    searchQuery.value = newVal
-  }
-})
-
 const isIconName = (str) => /^[a-z0-9]+(-[a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$/.test(str)
 
-let searchTimeout = null
-watch(searchQuery, (newVal) => {
-  if (!isSelecting) isOpen.value = true
-  if (!newVal) {
-    emit('update:modelValue', '')
-    iconifyResults.value = [...popularIcons]
-    displayedEmojis.value = [...popularEmojis]
-    clearTimeout(searchTimeout)
-    return
-  }
-  
-  // Auto-resolve emoji shortcodes like :traffic_light:
-  const emojified = emojify(newVal)
-  if (emojified !== newVal && isEmoji(emojified)) {
-    emit('update:modelValue', emojified)
-    searchQuery.value = emojified
-    return
-  }
-  
-  clearTimeout(searchTimeout)
-  
-  // Strip colons if the user typed :mdi:lock:
-  const cleanVal = newVal.replace(/^:/, '').replace(/:$/, '')
+const inputEl = () => pickerRef.value?.querySelector('input')
 
-  // Only a full icon name (mdi:lock) or an emoji becomes the icon; a search text like "lamp" doesn't.
-  // selectIcon and closePicker set the field themselves and emit what is needed.
-  if (!isSelecting) {
-    if (isEmoji(newVal)) emit('update:modelValue', newVal)
-    else if (isIconName(cleanVal)) emit('update:modelValue', cleanVal)
-  }
-  
-  if (cleanVal.length > 1 && !isEmoji(cleanVal)) {
-    searchTimeout = setTimeout(() => {
-      searchIconify(cleanVal)
-    }, 500)
+// Escape gives the focus back to the field: that focus must not open the list again
+let focusFromClose = false
+
+const {
+  isOpen,
+  style: dropdownStyle,
+  open,
+  close
+} = usePopover({
+  anchorRef: pickerRef,
+  popoverRef: dropdownRef,
+  contentRef,
+  gap: DROPDOWN_GAP,
+  align: 'start',
+  maxHeight: DROPDOWN_MAX_HEIGHT,
+  focusTarget: () => {
+    focusFromClose = true
+    return inputEl()
+  },
+  // Closed without a choice: the field shows the name of the current icon again
+  onClose: () => {
+    focusFromClose = false
+    cancelSearch()
+    resetResults()
+    setQuerySilently(props.modelValue)
   }
 })
 
+const onFocus = () => {
+  if (focusFromClose) {
+    focusFromClose = false
+    return
+  }
+  open()
+}
+
+// --- Search ---
+
+let searchTimeout = null
+// Every new search (or cancel) counts up; an answer for an older count is dropped
+let searchSeq = 0
+let searchController = null
+
+const cancelSearch = () => {
+  clearTimeout(searchTimeout)
+  searchTimeout = null
+  searchSeq++
+  searchController?.abort()
+  searchController = null
+  isSearching.value = false
+}
+
+const resetResults = () => {
+  iconifyResults.value = [...popularIcons]
+  displayedEmojis.value = [...popularEmojis]
+}
+
 const searchIconify = async (query) => {
-  if (!query || query.length < 2 || isEmoji(query)) return
-  
+  const seq = ++searchSeq
+
   // Fuzzy search ALL emojis locally
-  const fuseResults = emojiFuse.search(query)
-  const emojiMatches = fuseResults.map(result => result.item.emoji)
-  displayedEmojis.value = emojiMatches.slice(0, 32)
-  
-  if (query.length < 3) return // Iconify requires at least 3 chars
-  
+  displayedEmojis.value = emojiFuse.search(query).map(result => result.item.emoji).slice(0, MAX_EMOJI_MATCHES)
+
+  if (query.length < MIN_ICONIFY_QUERY) return
+
   // Instantly show local fuzzy matches for popular icons while waiting for API
   const localIconMatches = popularIconsFuse.search(query).map(r => r.item)
   if (localIconMatches.length > 0) {
     iconifyResults.value = localIconMatches
   }
-  
+
   isSearching.value = true
+  const controller = new AbortController()
+  searchController = controller
   try {
-    const res = await fetch(`https://api.iconify.design/search?query=${encodeURIComponent(query)}&limit=100`)
+    const res = await fetch(`https://api.iconify.design/search?query=${encodeURIComponent(query)}&limit=${ICONIFY_LIMIT}`, { signal: controller.signal })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const data = await res.json()
+    if (seq !== searchSeq) return
     iconifyResults.value = data.icons || []
-    
-    // Force Iconify to render new results
-    
   } catch (e) {
-    console.error('Failed to search icons', e)
+    if (seq === searchSeq && e?.name !== 'AbortError') console.error('Failed to search icons', e)
   } finally {
-    isSearching.value = false
+    if (seq === searchSeq) {
+      isSearching.value = false
+      searchController = null
+    }
   }
 }
 
-let isSelecting = false
+// --- The field ---
+
+// A value set by the picker itself (a choice, a close, a new modelValue): no search, no emit
+let silentValue = null
+const setQuerySilently = (value) => {
+  value = value ?? ''
+  if (searchQuery.value === value) return
+  silentValue = value
+  searchQuery.value = value
+}
+
+watch(() => props.modelValue, (newVal) => {
+  // Another label was selected, or undo: show its icon without opening the list
+  if ((newVal ?? '') !== searchQuery.value) setQuerySilently(newVal)
+})
+
+watch(searchQuery, (newVal) => {
+  if (silentValue !== null && newVal === silentValue) {
+    silentValue = null
+    return
+  }
+  silentValue = null
+  open()
+  cancelSearch()
+
+  if (!newVal) {
+    emit('update:modelValue', '')
+    resetResults()
+    return
+  }
+
+  // Auto-resolve emoji shortcodes like :traffic_light:
+  const emojified = emojify(newVal)
+  if (emojified !== newVal && isEmoji(emojified)) {
+    emit('update:modelValue', emojified)
+    setQuerySilently(emojified)
+    return
+  }
+
+  // Strip colons if the user typed :mdi:lock:
+  const cleanVal = newVal.replace(/^:/, '').replace(/:$/, '')
+
+  // Only a full icon name (mdi:lock) or an emoji becomes the icon; a search text like "lamp" doesn't.
+  if (isEmoji(newVal)) emit('update:modelValue', newVal)
+  else if (isIconName(cleanVal)) emit('update:modelValue', cleanVal)
+
+  if (cleanVal.length > 1 && !isEmoji(cleanVal)) {
+    searchTimeout = setTimeout(() => searchIconify(cleanVal), SEARCH_DELAY_MS)
+  } else {
+    resetResults()
+  }
+})
+
 const selectIcon = (iconStr) => {
-  isSelecting = true
-  searchQuery.value = iconStr
+  close()
+  setQuerySilently(iconStr)
   emit('update:modelValue', iconStr)
-  isOpen.value = false
-  setTimeout(() => isSelecting = false, 50)
 }
 
-// Close without a choice: the field shows the name of the current icon again
-const closePicker = () => {
-  isSelecting = true
-  searchQuery.value = props.modelValue
-  isOpen.value = false
-  setTimeout(() => isSelecting = false, 50)
-}
-
-// Close on outside click
-const handleClickOutside = (e) => {
-  if (isOpen.value && pickerRef.value && !pickerRef.value.contains(e.target)) {
-    closePicker()
+// Arrow Down goes from the field into the list, where Tab moves on
+const onInputKeydown = (e) => {
+  if (e.key !== 'ArrowDown') return
+  e.preventDefault()
+  if (!isOpen.value) {
+    open()
+    return
   }
+  dropdownRef.value?.querySelector('.icon-cell')?.focus()
 }
-onMounted(() => document.addEventListener('click', handleClickOutside))
-onUnmounted(() => document.removeEventListener('click', handleClickOutside))
+
+onBeforeUnmount(cancelSearch)
 </script>
 
 <style scoped>
@@ -207,23 +295,11 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
   width: 100%;
 }
 
-.input-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.icon-search-input {
-  width: 100%;
-  padding-right: 40px !important;
-}
-
-
 .picker-dropdown {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
+  position: fixed;
   width: 360px;
+  max-width: calc(100vw - 16px);
+  box-sizing: border-box;
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   border-radius: 8px;
@@ -231,6 +307,49 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
   z-index: 1000;
   display: flex;
   flex-direction: column;
+}
+
+.dropdown-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--card-border);
+  background: rgba(0,0,0,0.2);
+  flex-shrink: 0;
+}
+
+.dropdown-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.header-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.searching-icon {
+  color: var(--primary);
+  font-size: 0.9rem;
+}
+
+.close-btn {
+  padding: 2px;
+  color: var(--text-muted);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  font-size: 1rem;
+}
+
+.close-btn:hover {
+  background: transparent;
+  color: var(--text-main);
 }
 
 .section-headline {
@@ -250,7 +369,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 
 .dropdown-content {
   padding: 0.75rem;
-  max-height: 400px;
+  min-height: 0;
   overflow-y: auto;
 }
 
@@ -262,25 +381,35 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 
 .icon-cell {
   height: 54px;
+  padding: 0;
   display: flex;
   justify-content: center;
   align-items: center;
   font-size: 2.5rem;
   border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
   cursor: pointer;
   transition: background 0.1s;
 }
 
-.icon-cell:hover {
+.icon-cell:hover,
+.icon-cell:focus-visible {
   background: var(--primary-transparent);
   color: var(--primary);
+}
+
+.icon-cell:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
 }
 
 .emoji-cell {
   font-size: 2rem;
 }
 
-.loading, .empty-state {
+.empty-state {
   text-align: center;
   color: var(--text-muted);
   font-size: 0.85rem;

@@ -1,9 +1,13 @@
 <template>
-  <div 
-    class="sidebar-resizer" 
-    :class="{ 'is-resizing': isResizing }" 
+  <div
+    class="sidebar-resizer"
+    :class="{ 'is-resizing': isResizing }"
+    role="separator"
+    aria-orientation="horizontal"
+    tabindex="0"
     @mousedown.prevent="startResize"
     @dblclick="emit('reset')"
+    @keydown="onKeydown"
   >
     <div class="resizer-line"></div>
   </div>
@@ -12,12 +16,17 @@
 <script setup>
 import { ref, onUnmounted } from 'vue'
 
+// Emits resize(deltaY in px) while dragged or moved with Arrow Up/Down, and reset on double click or Enter
 const emit = defineEmits(['resize', 'reset'])
+
+// Arrow Up / Arrow Down move by this many pixels
+const KEY_STEP_PX = 10
 
 const isResizing = ref(false)
 const lastY = ref(0)
 
 const startResize = (e) => {
+  if (e.button !== 0) return
   isResizing.value = true
   lastY.value = e.clientY
   document.body.style.cursor = 'row-resize'
@@ -27,7 +36,7 @@ const startResize = (e) => {
 
 const doResize = (e) => {
   if (!isResizing.value) return
-  // Use delta from last recorded position rather than e.movementY, 
+  // Use delta from last recorded position rather than e.movementY,
   // as e.movementY can be inconsistent across browsers and OS scaling
   const delta = e.clientY - lastY.value
   lastY.value = e.clientY
@@ -35,16 +44,23 @@ const doResize = (e) => {
 }
 
 const stopResize = () => {
+  window.removeEventListener('mousemove', doResize)
+  window.removeEventListener('mouseup', stopResize)
+  if (!isResizing.value) return
   isResizing.value = false
   document.body.style.cursor = ''
-  window.removeEventListener('mousemove', doResize)
-  window.removeEventListener('mouseup', stopResize)
 }
 
-onUnmounted(() => {
-  window.removeEventListener('mousemove', doResize)
-  window.removeEventListener('mouseup', stopResize)
-})
+const onKeydown = (e) => {
+  if (e.key === 'ArrowUp') emit('resize', -KEY_STEP_PX)
+  else if (e.key === 'ArrowDown') emit('resize', KEY_STEP_PX)
+  else if (e.key === 'Enter') emit('reset')
+  else return
+  e.preventDefault()
+}
+
+// Removed in the middle of a drag: also give the page its cursor back
+onUnmounted(stopResize)
 </script>
 
 <style scoped>
@@ -58,7 +74,12 @@ onUnmounted(() => {
   z-index: 50;
 }
 
+.sidebar-resizer:focus {
+  outline: none;
+}
+
 .sidebar-resizer:hover .resizer-line,
+.sidebar-resizer:focus-visible .resizer-line,
 .sidebar-resizer.is-resizing .resizer-line {
   background: var(--primary);
 }
