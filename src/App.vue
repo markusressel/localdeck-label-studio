@@ -15,7 +15,7 @@
           <a href="./docs/" target="_blank" rel="noopener" class="button secondary docs-link" title="Open the documentation in a new tab">
             <Icon icon="mdi:help-circle-outline" /> Help
           </a>
-          <input type="file" ref="fileInput" @change="importData" accept=".json" style="display: none" />
+          <input type="file" ref="fileInput" @change="importData" accept=".json" hidden />
           <button @click="triggerImport" class="secondary import-btn">
             <Icon icon="mdi:import" /> Import
           </button>
@@ -43,9 +43,8 @@
     <PrintWorkspace />
 
     <!-- Offscreen drag ghost for custom drag image -->
-    <div style="position: absolute; top: -2000px; left: -2000px; pointer-events: none;">
-      <div id="drag-ghost" style="background: rgba(16, 185, 129, 0.85); padding: 0.4rem 0.8rem; border-radius: 20px; color: white; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; box-shadow: 0 4px 12px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.3); font-weight: 500; white-space: nowrap;">
-
+    <div class="drag-ghost-holder" aria-hidden="true">
+      <div id="drag-ghost">
         <Icon icon="mdi:cursor-move" />
         <span id="drag-ghost-text">Label</span>
       </div>
@@ -148,8 +147,31 @@ onMounted(() => {
   color: var(--text-muted);
 }
 
-.print-btn, .preview-toggle-btn {
+.print-btn {
   height: 42px;
+}
+
+/* The drag image of a label (composables/useDragGhost.js), kept out of sight */
+.drag-ghost-holder {
+  position: absolute;
+  top: -2000px;
+  left: -2000px;
+  pointer-events: none;
+}
+
+#drag-ghost {
+  background: rgba(16, 185, 129, 0.85);
+  padding: 0.4rem 0.8rem;
+  border-radius: 20px;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  border: 1px solid rgba(255,255,255,0.3);
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 .app-main {

@@ -13,6 +13,9 @@ buttons next to it:
 - The bin deletes the deck you are looking at, after a question. The labels stay in the label library. The last deck
   can't be deleted.
 
+The name and the question appear in a small window over the app. Enter confirms. **Cancel**, Esc or a click next to
+the window closes it without a change. A name can't be empty: spaces at its start and end are dropped.
+
 There is no undo. To empty a deck at once, delete it and add a new one: its labels stay in the library.
 
 ## The size of a deck
@@ -22,10 +25,10 @@ get a label. Change it for a keyboard with another number of keys. **Grid Column
 [LocalDeck Hardware](project-settings.md#localdeck-hardware) in Project Settings change the deck you are looking at,
 from 1 to 24 each.
 
-!!! warning "Set the size first"
-    Change the size before you place labels. The app numbers the keys row by row, so with fewer columns, labels slide
-    into the next row: with 5 columns instead of 6, the last label of the first row moves to the start of the second.
+Each label stays in its column and row when the size changes. With 5 columns instead of 6, the labels of the last
+column are hidden, and all others stay where they were.
 
+!!! note "Hidden labels"
     Labels that no longer fit are hidden. The deck remembers their keys: they come back when you make the deck bigger
     again. Until then, the [print view](printing.md#choose-the-labels) doesn't list them with the deck, and
     **Fill Empty Deck Slots** can put them onto a free key. To get rid of them for good, make the deck bigger, take
@@ -47,8 +50,13 @@ has a label or every label is on this deck.
 
 ## Take a label off a key
 
-Click the key and press Delete or Backspace. The key is empty, and the label stays in the label library. If the label
-is on several keys of this deck, each press takes it off one of them, starting with the key at the top left. Delete and
-Backspace do nothing while the print view is open: close it first.
+Click the key and press Delete or Backspace. The key is empty, and the label stays in the label library. Only the key
+you clicked is emptied: if the same label is on other keys, it stays there. Click each of them to take it off there too.
+
+Delete and Backspace do nothing in these cases:
+
+- the label was selected in the label library, not on a key,
+- a field, button, switch or list of the app has the focus: click the key again first,
+- the print view is open: close it first.
 
 To remove a label from the project, delete it in **Edit Label**: see [Designing labels](labels.md#the-label-library).

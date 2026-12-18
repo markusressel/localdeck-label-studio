@@ -7,7 +7,8 @@ sets it for itself. Such a setting of one label is an override.
 ![Edit Label with the label "Thermostat": the icon at the top, then its text, background, LED and adjustments](../images/label-editor.png){ .screenshot }
 
 To change a label, click it in the deck or in the label library. **Edit Label** on the right then shows it, and every
-change shows at once on all keys that carry this label.
+change shows at once on all keys that carry this label. A frame and a pencil mark what you selected: the key you
+clicked, or, after a click in the label library, every key of the deck that carries the label.
 
 ## The label library
 
@@ -75,11 +76,16 @@ as PNG, JPEG or SVG. The picture replaces the icon on the
 label and fills the space above the text, keeping its proportions. A picture with a transparent background (a PNG, for
 example) looks best. **Remove** under the button takes the picture off, and the label shows its icon again.
 
+The app makes a large picture smaller before it keeps it: its longer side becomes 512 pixels. A label is about 14 mm
+wide, so that is still about 900 dots per inch, plenty for a print. A photo from a phone, for example, shrinks from several MB to
+a few dozen KB. A JPEG photo stays a JPEG; other pictures become PNG files, which keep a transparent background. SVG
+drawings and pictures of up to 512 pixels are kept as they are.
+
 !!! warning "Use small pictures"
     The picture is saved inside the project, in your browser. Browsers keep only about 5 MB per web site. When the
     project no longer fits, your newest changes are not saved, and the app says so above the deck (see
-    [Saving and loading](saving.md#saved-as-you-work)). A label is about 14 mm wide, so a picture of a few hundred
-    pixels is plenty. [Export](saving.md#export) the project now and then to keep a copy.
+    [Saving and loading](saving.md#saved-as-you-work)). An SVG drawing is not made smaller, so keep it simple.
+    [Export](saving.md#export) the project now and then to keep a copy.
 
 ## Text
 

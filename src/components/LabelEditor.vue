@@ -2,22 +2,20 @@
   <div class="label-editor">
     
     <div class="style-group">
-      <div class="style-group-header" style="display: flex; justify-content: space-between;">
-        <div style="display: flex; align-items: center; gap: 0.5rem;">
+      <div class="style-group-header split-header">
+        <div class="header-title">
           <Icon icon="mdi:star-outline" class="header-icon" />
           <span>Icon / Image</span>
         </div>
-        <div style="display: flex; gap: 0.5rem; align-items: center;">
-          <span v-if="hasIconPositioning" @click="resetIconPositioning" title="Reset icon position" style="cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; font-size: 0.65rem; font-weight: 600; text-transform: uppercase; color: var(--primary); background: var(--primary-transparent); border-radius: 4px;">
-            <Icon icon="mdi:restore" /> Reset Pos
-          </span>
-        </div>
+        <button v-if="hasIconPositioning" type="button" class="reset-pos-btn" @click="resetIconPositioning" title="Reset icon position">
+          <Icon icon="mdi:restore" /> Reset Pos
+        </button>
       </div>
       <div class="control-group">
-        <div style="display: flex; gap: 0.75rem; align-items: stretch; margin-bottom: 0.5rem;">
+        <div class="icon-row">
           <div class="large-icon-preview" :style="{ color: isColorTransparent(effectiveIconColor) ? '#fff' : effectiveIconColor }">
             <template v-if="label.icon">
-              <span v-if="isEmoji(label.icon)" class="emoji-large" :class="{ 'force-flat-icon': shouldForceFlatColor }">{{ label.icon }}</span>
+              <span v-if="isEmoji(label.icon)" class="emoji-large" :class="{ 'force-flat-icon': shouldForceFlatColor }">{{ emojify(label.icon) }}</span>
               <Icon :icon="label.icon" v-else class="svg-large" :class="{ 'force-flat-icon': shouldForceFlatColor }" />
             </template>
             <div v-else class="placeholder-icon">
@@ -25,34 +23,32 @@
             </div>
           </div>
           
-          <div class="icon-overrides" v-if="useCustomIcon" style="display: flex; flex-direction: column; gap: 0.5rem; flex: 1; justify-content: center;">
-            <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <div class="icon-overrides" v-if="useCustomIcon">
+            <div class="icon-override-controls">
               <NumberStepper :modelValue="label.iconSize" @update:modelValue="update({ iconSize: $event })" :min="10" :max="64" :defaultVal="globalIconSize" title="Icon Size" />
-              <ColorPicker :modelValue="label.iconColor" @update:modelValue="update({ iconColor: $event })" style="flex: 1; border-radius: 8px;" title="Icon Color" />
-              <button @click="useCustomIcon = false" class="icon-btn danger-text" title="Reset Overrides" style="align-self: flex-start; border: 1px dashed var(--card-border); border-radius: 8px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.15);">
-                 <Icon icon="mdi:close" style="font-size: 1.1rem;" />
+              <ColorPicker :modelValue="label.iconColor" @update:modelValue="update({ iconColor: $event })" class="icon-color-picker" title="Icon Color" />
+              <button @click="useCustomIcon = false" class="icon-btn danger-text dashed-btn close-overrides-btn" title="Reset Overrides" aria-label="Reset Overrides">
+                 <Icon icon="mdi:close" />
               </button>
             </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 0.25rem;">
-              <span style="font-size: 0.75rem; color: var(--text-muted);">Flatten to solid silhouette</span>
+            <div class="switch-row">
+              <span class="switch-label">Flatten to solid silhouette</span>
               <CustomSwitch :modelValue="label.iconFlatten" @update:modelValue="update({ iconFlatten: $event })" title="Forces complex/multi-colored icons into a flat shape" />
             </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 0.25rem;">
-              <span style="font-size: 0.75rem; color: var(--text-muted);">Flip Horizontal</span>
+            <div class="switch-row">
+              <span class="switch-label">Flip Horizontal</span>
               <CustomSwitch :modelValue="label.iconFlipH" @update:modelValue="update({ iconFlipH: $event })" />
             </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 0.25rem;">
-              <span style="font-size: 0.75rem; color: var(--text-muted);">Flip Vertical</span>
+            <div class="switch-row">
+              <span class="switch-label">Flip Vertical</span>
               <CustomSwitch :modelValue="label.iconFlipV" @update:modelValue="update({ iconFlipV: $event })" />
             </div>
           </div>
           
-          <div v-else class="icon-overrides-enable" @click="useCustomIcon = true" style="flex: 1; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--card-border); border-radius: 8px; cursor: pointer; color: var(--text-muted); font-size: 0.8rem; background: rgba(255,255,255,0.02); transition: all 0.2s;">
-            <div style="display: flex; flex-direction: column; align-items: center; gap: 0.25rem;">
-              <Icon icon="mdi:pencil-outline" style="font-size: 1.25rem;" />
-              Override Size/Color
-            </div>
-          </div>
+          <button v-else type="button" class="icon-overrides-enable" @click="useCustomIcon = true">
+            <Icon icon="mdi:pencil-outline" />
+            Override Size/Color
+          </button>
         </div>
 
         <IconPicker :modelValue="label.icon" @update:modelValue="update({ icon: $event })" />
@@ -63,28 +59,28 @@
             <Icon icon="mdi:upload" /> Or upload custom image
           </label>
         </div>
-        <div v-if="label.image" class="mt-2 text-sm text-center" style="color: var(--text-muted);">
+        <div v-if="label.image" class="mt-2 image-loaded">
           Custom image loaded. <a href="#" @click.prevent="clearImage" class="danger-text">Remove</a>
         </div>
       </div>
     </div>
 
     <div class="style-group bordered-top">
-      <div class="style-group-header" style="display: flex; justify-content: space-between;">
-        <div style="display: flex; align-items: center; gap: 0.5rem;">
+      <div class="style-group-header split-header">
+        <div class="header-title">
           <Icon icon="mdi:format-text" class="header-icon" />
           <span>Label Text</span>
         </div>
-        <span v-if="hasTextPositioning" @click="resetTextPositioning" title="Reset text position" style="cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; font-size: 0.65rem; font-weight: 600; text-transform: uppercase; color: var(--primary); background: var(--primary-transparent); border-radius: 4px;">
+        <button v-if="hasTextPositioning" type="button" class="reset-pos-btn" @click="resetTextPositioning" title="Reset text position">
           <Icon icon="mdi:restore" /> Reset Pos
-        </span>
+        </button>
       </div>
       <div class="control-group">
         <CustomInput :modelValue="label.text" @update:modelValue="update({ text: $event })" multiline placeholder="Press Enter for new lines..." rows="2" />
       </div>
       
       <div class="control-row">
-        <CustomCheckbox v-model="useCustomText" style="margin-bottom: 0.5rem;  color: var(--text-muted);">Override Global Text Style</CustomCheckbox>
+        <CustomCheckbox v-model="useCustomText" class="override-checkbox">Override Global Text Style</CustomCheckbox>
       </div>
 
       <Transition name="slide-down">
@@ -107,7 +103,7 @@
         <span>Background</span>
       </div>
       <div class="control-row">
-        <CustomCheckbox v-model="useCustomBg" style="margin-bottom: 0.5rem;  color: var(--text-muted);">Override Global Background</CustomCheckbox>
+        <CustomCheckbox v-model="useCustomBg" class="override-checkbox">Override Global Background</CustomCheckbox>
       </div>
       <Transition name="slide-down">
         <div class="control-row mt-2" v-if="useCustomBg">
@@ -115,10 +111,10 @@
             <label>Background Color</label>
             <ColorPicker :modelValue="label.backgroundColor" @update:modelValue="update({ backgroundColor: $event })" />
           </div>
-          <div class="control-group" style="flex: 1;">
+          <div class="control-group half">
             <label>Quick Presets</label>
-            <div style="display: flex; gap: 0.5rem;">
-               <button @click="setBlackLabel" class="icon-btn" style="flex: 1; border: 1px solid var(--card-border); border-radius: 6px; font-size: 0.75rem; background: var(--input-bg);">
+            <div class="presets">
+               <button @click="setBlackLabel" class="icon-btn preset-btn">
                  Invert (Black)
                </button>
             </div>
@@ -128,19 +124,19 @@
     </div>
 
     <div class="style-group bordered-top">
-      <div class="style-group-header" style="justify-content: space-between;">
-        <div style="display: flex; align-items: center; gap: 0.5rem;">
+      <div class="style-group-header split-header">
+        <div class="header-title">
           <Icon icon="mdi:lightbulb-outline" class="header-icon" />
           <span>LED Backlight</span>
         </div>
         <CustomSwitch v-model="lightEnabled" title="Enable/Disable LED for this key" />
       </div>
-      <div class="control-group" :style="{ opacity: lightEnabled ? 1 : 0.4, pointerEvents: lightEnabled ? 'auto' : 'none' }">
+      <div class="control-group" :class="{ 'is-off': !lightEnabled }">
         <div class="light-override">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div class="light-override-header">
             <CustomCheckbox v-model="useCustomLight">Custom Override LED</CustomCheckbox>
-            <button v-if="useCustomLight" @click="resetLight" class="icon-btn danger-text" title="Reset to default LED" style="border: 1px dashed var(--card-border); border-radius: 8px; width: 32px; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.15); height: 28px;">
-              <Icon icon="mdi:restore" style="font-size: 1.1rem;" />
+            <button v-if="useCustomLight" @click="resetLight" class="icon-btn danger-text dashed-btn reset-light-btn" title="Reset to default LED" aria-label="Reset to default LED">
+              <Icon icon="mdi:restore" />
             </button>
           </div>
           
@@ -157,7 +153,7 @@
                 </div>
               </div>
               <div class="control-row mt-2">
-                <div class="control-group" style="width: 100%;">
+                <div class="control-group half">
                   <label>Effect</label>
                   <CustomSelect 
                     :modelValue="label.lightEffect" @update:modelValue="update({ lightEffect: $event })" 
@@ -207,7 +203,8 @@ import IconPicker from './IconPicker.vue'
 import NumberStepper from './NumberStepper.vue'
 import CustomInput from './CustomInput.vue'
 import CustomSlider from './CustomSlider.vue'
-import { isEmoji } from '../utils/emojiUtils.js'
+import { isEmoji, emojify } from '../utils/emojiUtils.js'
+import { readImageFile } from '../utils/imageResize.js'
 import { useStore } from '../composables/useStore'
 import { isColorTransparent } from '../utils/colorUtils.js'
 import { resolveLabelStyle } from '../utils/labelStyle.js'
@@ -332,17 +329,12 @@ const useCustomLight = computed({
 
 const resetLight = () => update({ lightColor: '#10b981', lightBrightness: 80, lightEffect: 'static' })
 
-const handleFileUpload = (event) => {
+// Large pictures are scaled down first, so they don't fill the browser's storage
+const handleFileUpload = async (event) => {
   const file = event.target.files[0]
-  if (file) {
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      update({ image: e.target.result })
-    }
-    reader.readAsDataURL(file)
-  }
   // Reset so choosing the same file again (e.g. after Remove) fires a change event
   event.target.value = ''
+  if (file) update({ image: await readImageFile(file) })
 }
 
 const clearImage = () => update({ image: null })
@@ -355,95 +347,164 @@ const clearImage = () => update({ image: null })
   gap: 1.5rem;
 }
 
-.control-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+.split-header {
+  justify-content: space-between;
 }
 
-.control-group label {
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--text-muted);
-}
-
-.control-group input[type="text"],
-.text-input-area {
-  width: 100%;
-}
-
-.control-group input:focus,
-.control-group textarea:focus,
-.control-group select:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px var(--primary-transparent);
-  background: var(--overlay-bg);
-}
-
-.text-input-area {
-  resize: vertical;
-  min-height: 40px;
-  line-height: 1.4;
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
-}
-
-.text-input-area::-webkit-scrollbar {
-  width: 8px;
-}
-.text-input-area::-webkit-scrollbar-track {
-  background: rgba(0,0,0,0.1);
-  border-radius: 4px;
-}
-.text-input-area::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.2);
-  border-radius: 4px;
-}
-
-.control-row {
-  display: flex;
-  gap: 1rem;
-}
-
-.half {
-  flex: 1;
-}
-
-.divider {
-  height: 1px;
-  background-color: var(--card-border);
-  margin: 0.5rem 0;
-}
-
-.checkbox-label {
+.header-title {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  cursor: pointer;
 }
 
-.checkbox-label input {
-  margin: 0;
-  cursor: pointer;
+.reset-pos-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: inherit;
+  line-height: inherit;
+  color: var(--primary);
+  background: var(--primary-transparent);
+  border-radius: 4px;
+  box-shadow: none;
+}
+.reset-pos-btn:hover {
+  background: var(--primary-transparent);
 }
 
-.color-picker {
-  height: 38px;
+.icon-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: stretch;
+  margin-bottom: 0.5rem;
+}
+
+.icon-overrides {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+  justify-content: center;
+}
+
+.icon-override-controls {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.icon-color-picker {
+  flex: 1;
+  border-radius: 8px;
+}
+
+/* The small square buttons that end an override */
+.dashed-btn,
+.dashed-btn:hover {
+  border: 1px dashed var(--card-border);
+  border-radius: 8px;
+  width: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.15);
+}
+.dashed-btn svg {
+  font-size: 1.1rem;
+}
+
+.close-overrides-btn {
+  align-self: flex-start;
+  height: 32px;
+}
+
+.reset-light-btn {
+  height: 28px;
+}
+
+.switch-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 0.25rem;
+}
+
+.switch-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.icon-overrides-enable {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
   padding: 0;
-  border-radius: 6px;
-  width: 100%;
+  border: 1px dashed var(--card-border);
+  border-radius: 8px;
   cursor: pointer;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: inherit;
+  background: rgba(255,255,255,0.02);
+  box-shadow: none;
+  transition: all 0.2s;
+}
+.icon-overrides-enable svg {
+  font-size: 1.25rem;
+}
+.icon-overrides-enable:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: rgba(16, 185, 129, 0.05);
 }
 
-.mt-2 {
-  margin-top: 0.5rem;
-}
-
-.text-sm {
+.image-loaded {
   font-size: 0.85rem;
-}
-.text-center {
   text-align: center;
+  color: var(--text-muted);
+}
+
+.override-checkbox {
+  margin-bottom: 0.5rem;
+  color: var(--text-muted);
+}
+
+.presets {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.preset-btn,
+.preset-btn:hover {
+  flex: 1;
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  font-size: 0.75rem;
+  background: var(--input-bg);
+}
+
+/* LED Backlight switched off */
+.is-off {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.light-override-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.danger-text:hover {
+  color: var(--danger);
 }
 
 .file-upload-wrapper {
@@ -479,7 +540,8 @@ const clearImage = () => update({ image: null })
   box-sizing: border-box;
 }
 
-.file-upload-wrapper:hover .file-label {
+.file-upload-wrapper:hover .file-label,
+.file-input:focus-visible + .file-label {
   border-color: var(--primary);
   color: var(--primary);
   background: var(--primary-transparent);
@@ -502,21 +564,13 @@ const clearImage = () => update({ image: null })
   font-size: 3.5rem;
   filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
 }
+/* A flattened icon is drawn by the filter of .force-flat-icon (style.css): don't replace it */
+.emoji-large.force-flat-icon, .svg-large.force-flat-icon {
+  filter: drop-shadow(9999px 0 0 currentColor);
+}
 .placeholder-icon {
   font-size: 2.5rem;
   color: var(--text-muted);
   opacity: 0.5;
-}
-.icon-overrides-enable:hover {
-  border-color: var(--primary);
-  color: var(--primary) !important;
-  background: rgba(16, 185, 129, 0.05) !important;
-}
-</style>
-
-<!-- Unscoped on purpose: these rules also style child components -->
-<style>
-.danger-text:hover {
-  color: var(--danger);
 }
 </style>

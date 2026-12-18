@@ -1,0 +1,114 @@
+<template>
+  <Teleport to="body">
+    <div class="dialog-backdrop" @mousedown.self="emit('cancel')">
+      <div
+        ref="dialogRef"
+        class="dialog"
+        role="dialog"
+        aria-modal="true"
+        :aria-labelledby="titleId"
+        tabindex="-1"
+        @keydown.esc.stop="emit('cancel')"
+        @keydown.enter.prevent="confirm"
+      >
+        <h2 :id="titleId" class="dialog-title">{{ title }}</h2>
+        <p v-if="message" class="dialog-message">{{ message }}</p>
+        <CustomInput v-if="withInput" ref="inputRef" v-model="text" :aria-label="title" />
+        <div class="dialog-actions">
+          <button type="button" class="secondary" @click="emit('cancel')">Cancel</button>
+          <button ref="confirmRef" type="button" :class="danger ? 'danger' : 'primary'" :disabled="!canConfirm" @click="confirm">
+            {{ confirmLabel }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </Teleport>
+</template>
+
+<script setup>
+import { ref, computed, onMounted, nextTick, useId } from 'vue'
+import CustomInput from './CustomInput.vue'
+
+// A small in-app replacement for window.confirm and window.prompt.
+// With `initialValue` set it asks for a text, which must not be blank.
+const props = defineProps({
+  title: { type: String, required: true },
+  message: { type: String, default: '' },
+  confirmLabel: { type: String, default: 'OK' },
+  danger: { type: Boolean, default: false },
+  initialValue: { type: String, default: null }
+})
+
+const emit = defineEmits(['confirm', 'cancel'])
+
+const titleId = useId()
+const withInput = computed(() => props.initialValue !== null)
+const text = ref(props.initialValue ?? '')
+const canConfirm = computed(() => !withInput.value || text.value.trim() !== '')
+
+const confirm = () => {
+  if (!canConfirm.value) return
+  emit('confirm', withInput.value ? text.value.trim() : undefined)
+}
+
+const dialogRef = ref(null)
+const inputRef = ref(null)
+const confirmRef = ref(null)
+onMounted(async () => {
+  await nextTick()
+  const input = inputRef.value?.$el?.querySelector('input')
+  if (input) {
+    input.focus()
+    input.select()
+  } else {
+    (confirmRef.value || dialogRef.value)?.focus()
+  }
+})
+</script>
+
+<style scoped>
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+.dialog {
+  width: min(420px, calc(100vw - 2rem));
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  outline: none;
+}
+
+.dialog-title {
+  font-size: 1.1rem;
+}
+
+.dialog-message {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.dialog-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+</style>

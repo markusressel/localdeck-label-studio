@@ -1,11 +1,11 @@
 <template>
-  <aside class="sidebar-section">
-    <div class="editor-panel global-panel" :style="{ flex: selectedItemIndex !== null ? `0 0 ${globalPanelHeight}px` : '1', minHeight: '150px' }">
+  <aside class="sidebar-section" ref="sidebarRef">
+    <div class="editor-panel global-panel" :style="{ flex: selectedLabel ? `0 0 ${shownGlobalPanelHeight}px` : '1' }">
       <div class="panel-header">
         <h2>Project Settings</h2>
       </div>
-      <div class="panel-content" style="padding: 0; display: flex; flex-direction: column;">
-        <div style="padding: 1.5rem; flex: 1;">
+      <div class="panel-content">
+        <div class="panel-body">
           
           <!-- Label Properties -->
           <div class="style-group">
@@ -23,7 +23,7 @@
                 <NumberStepper v-model="labelHeight" :min="1" :max="100" :step="0.1" />
               </div>
             </div>
-            <div class="control-row" style="margin-top: 0.5rem">
+            <div class="control-row mt-2">
               <div class="control-group">
                 <label>Material</label>
                 <CustomSelect 
@@ -45,7 +45,7 @@
               <span>Default Label Styles</span>
             </div>
             
-            <div class="control-row" style="margin-top: 0.5rem">
+            <div class="control-row mt-2">
               <div class="control-group half">
                 <label>Text Size (px)</label>
                 <NumberStepper v-model="globalTextSize" :min="6" :max="32" :step="1" :defaultVal="10" />
@@ -56,7 +56,7 @@
               </div>
             </div>
 
-            <div class="control-row" style="margin-top: 0.5rem">
+            <div class="control-row mt-2">
               <div class="control-group half">
                 <label>Icon Size (px)</label>
                 <NumberStepper v-model="globalIconSize" :min="10" :max="64" :step="1" :defaultVal="24" />
@@ -67,16 +67,16 @@
               </div>
             </div>
             
-            <div class="control-row" style="margin-top: 0.5rem">
+            <div class="control-row mt-2">
               <div class="control-group">
                 <label>Background Color</label>
                 <ColorPicker v-model="globalBackgroundColor" />
               </div>
             </div>
 
-            <div class="control-row" style="margin-top: 0.5rem">
-              <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                <span style="font-size: 0.75rem; color: var(--text-muted);">Flatten icons to solid silhouette</span>
+            <div class="control-row mt-2">
+              <div class="switch-row">
+                <span class="switch-label">Flatten icons to solid silhouette</span>
                 <CustomSwitch v-model="globalIconFlatten" title="Forces complex/multi-colored icons into a flat shape" />
               </div>
             </div>
@@ -105,24 +105,24 @@
         </div>
       </div>
     </div>
-    <DragHandle v-if="selectedItemIndex !== null" @resize="onResize" />
+    <DragHandle v-if="selectedLabel" @resize="onResize" />
 
-    <div class="editor-panel detail-panel" v-if="selectedItemIndex !== null" style="flex: 1; min-height: 150px;">
+    <div class="editor-panel detail-panel" v-if="selectedLabel">
       <div class="panel-header">
         <h2>Edit Label</h2>
         <div class="panel-actions">
-          <button class="icon-btn" @click="duplicateSelected" title="Duplicate Label">
+          <button class="icon-btn" @click="duplicateSelected" title="Duplicate Label" aria-label="Duplicate Label">
             <Icon icon="mdi:content-copy" />
           </button>
         </div>
       </div>
       
-      <div class="panel-content" style="padding: 0; display: flex; flex-direction: column;">
-        <div style="padding: 1.5rem; flex: 1;">
-          <LabelEditor :label="labels[selectedItemIndex]" :key="labels[selectedItemIndex].id" />
+      <div class="panel-content">
+        <div class="panel-body">
+          <LabelEditor :label="selectedLabel" :key="selectedLabel.id" />
           
-          <div style="margin-top: 1.5rem;">
-            <button class="primary" style="width: 100%; background: var(--danger); border-color: var(--danger); display: flex; align-items: center; justify-content: center; gap: 0.5rem;" @click="removeSelected">
+          <div class="delete-row">
+            <button class="primary delete-label-btn" @click="removeSelected">
               <Icon icon="mdi:trash-can-outline" /> Delete Label
             </button>
           </div>
@@ -138,10 +138,12 @@
 </template>
 
 <script setup>
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useStore } from '../composables/useStore.js'
 import ColorPicker from './ColorPicker.vue'
 import CustomSwitch from './CustomSwitch.vue'
+import DragHandle from './DragHandle.vue'
 import LabelEditor from './LabelEditor.vue'
 import NumberStepper from './NumberStepper.vue'
 import CustomSelect from './CustomSelect.vue'
@@ -158,28 +160,41 @@ const {
   labelMaterial,
   matrixWidth,
   matrixHeight,
-  selectedItemIndex,
+  selectedId,
+  labelsById,
   duplicateSelected,
   removeSelected,
-  labels,
   globalPanelHeight
 } = useStore()
 
-import DragHandle from './DragHandle.vue'
+const selectedLabel = computed(() => (selectedId.value && labelsById.value.get(selectedId.value)) || null)
+
+// Project Settings keeps at least this much; Edit Label below keeps the rest,
+// at least DETAIL_MIN_SPACE with the gaps and the drag handle
+const MIN_PANEL_HEIGHT = 150
+const DETAIL_MIN_SPACE = 180
+const sidebarRef = ref(null)
+const sidebarHeight = ref(window.innerHeight)
+const clampPanelHeight = (h) => Math.max(MIN_PANEL_HEIGHT, Math.min(h, sidebarHeight.value - DETAIL_MIN_SPACE))
+
+// Follows the window: a saved height that no longer fits is shown smaller
+const shownGlobalPanelHeight = computed(() => clampPanelHeight(globalPanelHeight.value))
+
+let sidebarObserver = null
+onMounted(() => {
+  const measure = () => { if (sidebarRef.value) sidebarHeight.value = sidebarRef.value.clientHeight }
+  measure()
+  sidebarObserver = new ResizeObserver(measure)
+  sidebarObserver.observe(sidebarRef.value)
+})
+onUnmounted(() => sidebarObserver?.disconnect())
 
 const onResize = (delta) => {
-  const newHeight = globalPanelHeight.value + delta;
-  
-  // Clamp the height between sensible min and max (e.g. 150px and windowHeight - 300px)
-  const minHeight = 150;
-  const maxHeight = window.innerHeight - 300;
-  
-  globalPanelHeight.value = Math.max(minHeight, Math.min(newHeight, maxHeight));
+  globalPanelHeight.value = clampPanelHeight(shownGlobalPanelHeight.value + delta)
 }
 </script>
 
-<!-- Unscoped on purpose: these rules also style child components -->
-<style>
+<style scoped>
 .sidebar-section {
   width: 400px;
   flex-shrink: 0;
@@ -192,11 +207,16 @@ const onResize = (delta) => {
 .global-panel {
   flex: none;
   height: auto;
+  min-height: 150px;
 }
 
 .detail-panel {
   flex: 1;
   min-height: 0;
+}
+
+.editor-panel.detail-panel {
+  min-height: 150px;
 }
 
 .editor-panel {
@@ -228,8 +248,42 @@ const onResize = (delta) => {
 }
 
 .panel-content {
-  padding: 1.5rem;
+  padding: 0;
   overflow-y: auto;
   flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-body {
+  padding: 1.5rem;
+  flex: 1;
+}
+
+.switch-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.switch-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.delete-row {
+  margin-top: 1.5rem;
+}
+
+/* Red also on hover, where button.primary turns green */
+button.primary.delete-label-btn {
+  width: 100%;
+  background: var(--danger);
+  border-color: var(--danger);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
 }
 </style>
