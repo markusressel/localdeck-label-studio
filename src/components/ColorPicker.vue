@@ -1,81 +1,84 @@
 <template>
   <div class="color-picker-container" ref="pickerRef">
-    <div class="color-picker-wrapper" :style="{ '--selected-color': modelValue === 'transparent' ? 'transparent' : modelValue }"
-      :class="{ 'is-transparent': modelValue === 'transparent' }" @click="toggleDropdown"></div>
+    <button
+      type="button"
+      class="color-picker-wrapper"
+      ref="triggerRef"
+      :class="{ 'is-transparent': modelValue === TRANSPARENT }"
+      :style="{ '--selected-color': modelValue }"
+      :aria-label="$attrs.title || 'Choose color'"
+      aria-haspopup="dialog"
+      :aria-expanded="String(isOpen)"
+      @click="toggleDropdown"
+    ></button>
 
     <Teleport to="body">
     <Transition name="fade-scale">
-      <div class="picker-dropdown" :class="{ 'is-above': dropdownAbove }" v-if="isOpen" :style="dropdownStyle" ref="dropdownRef">
+      <div
+        v-if="isOpen"
+        class="picker-dropdown"
+        :class="{ 'is-above': placedAbove }"
+        :style="dropdownStyle"
+        ref="dropdownRef"
+        role="dialog"
+        aria-label="Color picker"
+        tabindex="-1"
+      >
       <div class="picker-body" ref="bodyRef">
-        <!-- Color Circle -->
-        <div class="color-circle-container" style="display: flex; justify-content: center; align-items: center; margin-bottom: 0.5rem;">
-          <div class="color-circle" ref="circleRef" @mousedown="onCircleMouseDown">
-            <div class="color-circle-saturation"></div>
-            <div class="color-circle-value" :style="{ opacity: 1 - (hsv.v / 100) }"></div>
-            <div class="circle-pointer" :style="circlePointerStyle"></div>
-          </div>
+        <div class="color-circle-container">
+          <ColorWheel :hue="hsv.h" :saturation="hsv.s" :value="hsv.v" :color="cssRgb(rgb)" @change="setHueSaturation" />
         </div>
 
-        <!-- Value/Brightness Slider -->
         <div class="slider-container">
-          <div class="value-slider" ref="valueRef" @mousedown="onValueMouseDown">
-            <div class="value-bg" :style="{ background: `linear-gradient(to right, #000000, hsl(${hsv.h}, ${hsv.s}%, 50%))` }"></div>
-            <div class="slider-pointer" :style="{ left: hsv.v + '%' }"></div>
-          </div>
+          <ColorSlider :modelValue="hsv.v / 100" :background="brightnessGradient" aria-label="Brightness" @update:modelValue="setBrightness" />
         </div>
 
-        <!-- Alpha Slider -->
         <div class="slider-container mt-2">
-          <div class="alpha-slider" ref="alphaRef" @mousedown="onAlphaMouseDown">
-            <div class="alpha-bg"></div>
-            <div class="alpha-color" :style="{ background: `linear-gradient(to right, transparent, rgb(${rgbInput.r}, ${rgbInput.g}, ${rgbInput.b}))` }"></div>
-            <div class="slider-pointer" :style="{ left: (alpha * 100) + '%' }"></div>
-          </div>
+          <ColorSlider :modelValue="alpha" :background="alphaGradient" checkered aria-label="Opacity" @update:modelValue="setAlpha" />
         </div>
 
-        <!-- Inputs: HEX and RGB -->
         <div class="inputs-grid">
           <div class="input-group">
-            <label>HEX</label>
-            <input type="text" v-model="hexInput" @change="onHexChange" @blur="onHexChange" />
+            <label :for="hexId">HEX</label>
+            <input :id="hexId" type="text" v-model="hexInput" @change="commitHex" @blur="commitHex" @keydown.enter="commitHex" />
           </div>
           <div class="rgb-inputs">
-            <div class="input-col">
-              <label>R</label>
-              <NumberStepper v-model="rgbInput.r" :min="0" :max="255" :defaultVal="0" @update:modelValue="onRgbChange" style="width: 100%;" />
-            </div>
-            <div class="input-col">
-              <label>G</label>
-              <NumberStepper v-model="rgbInput.g" :min="0" :max="255" :defaultVal="0" @update:modelValue="onRgbChange" style="width: 100%;" />
-            </div>
-            <div class="input-col">
-              <label>B</label>
-              <NumberStepper v-model="rgbInput.b" :min="0" :max="255" :defaultVal="0" @update:modelValue="onRgbChange" style="width: 100%;" />
-            </div>
-            <div class="input-col">
-              <label>A</label>
-              <NumberStepper v-model="alphaInt" :min="0" :max="255" :defaultVal="255" @update:modelValue="onAlphaIntChange" style="width: 100%;" />
+            <div class="input-col" v-for="channel in CHANNELS" :key="channel.key">
+              <label>{{ channel.label }}</label>
+              <NumberStepper
+                class="channel-stepper"
+                :modelValue="channel.key === 'a' ? alphaByte : rgb[channel.key]"
+                :min="0"
+                :max="255"
+                :defaultVal="channel.key === 'a' ? 255 : 0"
+                @update:modelValue="setChannel(channel.key, $event)"
+              />
             </div>
           </div>
         </div>
 
-        <!-- Swatches -->
         <div class="swatches-section">
           <div class="dropdown-header">Presets</div>
           <div class="swatches-grid">
-        <div class="swatch is-transparent-swatch" 
-          :class="{ 'is-active': modelValue === 'transparent' }"
-          @click="selectColor('transparent')"
-          title="Transparent"
-        ></div>
-            <div 
-              v-for="color in swatches" 
+            <button
+              type="button"
+              class="swatch is-transparent-swatch"
+              :class="{ 'is-active': modelValue === TRANSPARENT }"
+              title="Transparent"
+              aria-label="Transparent"
+              @click="selectColor(TRANSPARENT)"
+            ></button>
+            <button
+              v-for="color in SWATCHES"
               :key="color"
+              type="button"
               class="swatch"
               :style="{ backgroundColor: color }"
-              :class="{ 'is-active': modelValue && modelValue.toLowerCase() === color.toLowerCase() }"
+              :class="{ 'is-active': isSameColor(modelValue, color) }"
+              :title="color"
+              :aria-label="color"
               @click="selectColor(color)"
-            ></div>
+            ></button>
           </div>
         </div>
       </div>
@@ -86,10 +89,16 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted, onUnmounted, reactive, computed, nextTick } from 'vue'
+import { ref, watch, reactive, computed, useId } from 'vue'
 import NumberStepper from './NumberStepper.vue'
+import ColorWheel from './colorPicker/ColorWheel.vue'
+import ColorSlider from './colorPicker/ColorSlider.vue'
+import { TRANSPARENT, parseHex, toHex, normalizeColor, isSameColor, rgbToHsv, hsvToRgb, cssRgb } from './colorPicker/colorMath.js'
+import { usePopover } from './popover/usePopover.js'
 
 const props = defineProps({
+  // #RGB, #RGBA, #RRGGBB, #RRGGBBAA or 'transparent'. The picker writes #rrggbbaa,
+  // a preset as it is listed below, or 'transparent'.
   modelValue: {
     type: String,
     default: '#10b981'
@@ -98,300 +107,149 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue'])
 
-const pickerRef = ref(null)
-const circleRef = ref(null)
-const valueRef = ref(null)
-const dropdownRef = ref(null)
-const bodyRef = ref(null)
-const alphaRef = ref(null)
-const alpha = ref(1)
-const isOpen = ref(false)
-const dropdownStyle = reactive({ top: '0px', left: '0px', maxHeight: 'none', '--arrow-x': '50%' })
-const dropdownAbove = ref(false)
-const circlePointerStyle = computed(() => {
-  const angle = (hsv.h - 90) * (Math.PI / 180)
-  const radiusPercent = hsv.s / 100 * 50
-  return {
-    left: (50 + radiusPercent * Math.cos(angle)) + '%',
-    top: (50 + radiusPercent * Math.sin(angle)) + '%',
-    backgroundColor: `hsl(${hsv.h}, ${hsv.s}%, 50%)`
-  }
-})
-
-const swatches = [
+const SWATCHES = [
   '#ffffff', '#f8fafc', '#cbd5e1', '#64748b', '#334155', '#0f172a', '#000000',
   '#ef4444', '#dc2626', '#f59e0b', '#d97706', '#10b981', '#059669', '#3b82f6', '#2563eb'
 ]
 
-// State
-const hexInput = ref(props.modelValue)
-const rgbInput = reactive({ r: 0, g: 0, b: 0 })
+const CHANNELS = [
+  { key: 'r', label: 'R' },
+  { key: 'g', label: 'G' },
+  { key: 'b', label: 'B' },
+  { key: 'a', label: 'A' }
+]
+
+const hexId = useId()
+const pickerRef = ref(null)
+const triggerRef = ref(null)
+const dropdownRef = ref(null)
+const bodyRef = ref(null)
+
+// The color being edited. hsv is kept apart from rgb so the hue survives a gray or black color.
+const rgb = reactive({ r: 0, g: 0, b: 0 })
 const hsv = reactive({ h: 0, s: 0, v: 0 })
+const alpha = ref(1)
+const hexInput = ref('')
 
-// Converters
-const hexToRgb = (hex) => {
-  let r = 0, g = 0, b = 0, a = 1
-  if (!hex) return { r, g, b, a }
-  if (hex.length === 4) {
-    r = parseInt(hex[1] + hex[1], 16) * 17
-    g = parseInt(hex[2] + hex[2], 16) * 17
-    b = parseInt(hex[3] + hex[3], 16) * 17
-  } else if (hex.length === 5) {
-    r = parseInt(hex[1] + hex[1], 16) * 17
-    g = parseInt(hex[2] + hex[2], 16) * 17
-    b = parseInt(hex[3] + hex[3], 16) * 17
-    a = (parseInt(hex[4] + hex[4], 16) * 17) / 255
-  } else if (hex.length === 7) {
-    r = parseInt(hex.substring(1, 3), 16)
-    g = parseInt(hex.substring(3, 5), 16)
-    b = parseInt(hex.substring(5, 7), 16)
-  } else if (hex.length === 9) {
-    r = parseInt(hex.substring(1, 3), 16)
-    g = parseInt(hex.substring(3, 5), 16)
-    b = parseInt(hex.substring(5, 7), 16)
-    a = parseInt(hex.substring(7, 9), 16) / 255
-  }
-  return { r, g, b, a }
+const alphaByte = computed(() => Math.round(alpha.value * 255))
+// From black to the color at full brightness
+const brightnessGradient = computed(() => `linear-gradient(to right, #000000, ${cssRgb(hsvToRgb({ h: hsv.h, s: hsv.s, v: 100 }))})`)
+const alphaGradient = computed(() => `linear-gradient(to right, transparent, ${cssRgb(rgb)})`)
+
+// How a color reads in the HEX field
+const displayText = (color) => normalizeColor(color) ?? (color || '')
+
+// Takes over a color from outside; 'transparent' and what isn't a color keep the channels
+const syncFrom = (color) => {
+  hexInput.value = displayText(color)
+  const rgba = parseHex(color)
+  if (!rgba) return
+  rgb.r = rgba.r; rgb.g = rgba.g; rgb.b = rgba.b
+  alpha.value = rgba.a
+  Object.assign(hsv, rgbToHsv(rgba))
 }
 
-const rgbToHex = (r, g, b, a = 1) => {
-  const toHex = (n) => Math.round(n).toString(16).padStart(2, '0')
-  return "#" + toHex(r) + toHex(g) + toHex(b) + toHex(a * 255)
+syncFrom(props.modelValue)
+
+// The value last sent to the parent: when it comes back as modelValue, the state already has it
+// (and still knows the hue of a gray). Any other new value, e.g. undo or another label, is taken over.
+let lastEmitted = null
+watch(() => props.modelValue, (color) => {
+  if (color === lastEmitted) return
+  lastEmitted = null
+  syncFrom(color)
+})
+
+// What the parent has, or will have once it took the value just sent
+const currentValue = () => lastEmitted ?? props.modelValue
+
+const emitColor = (color) => {
+  lastEmitted = color
+  hexInput.value = displayText(color)
+  emit('update:modelValue', color)
 }
 
-const rgbToHsv = (r, g, b) => {
-  r /= 255; g /= 255; b /= 255
-  let max = Math.max(r, g, b), min = Math.min(r, g, b)
-  let h, s, v = max
-  let d = max - min
-  s = max === 0 ? 0 : d / max
-  if (max === min) {
-    h = 0
-  } else {
-    switch (max) {
-      case r: h = (g - b) / d + (g < b ? 6 : 0); break
-      case g: h = (b - r) / d + 2; break
-      case b: h = (r - g) / d + 4; break
-    }
-    h /= 6
-  }
-  return { h: h * 360, s: s * 100, v: v * 100 }
+const emitCurrent = () => emitColor(toHex({ ...rgb, a: alpha.value }))
+
+const applyHsv = () => {
+  Object.assign(rgb, hsvToRgb(hsv))
+  emitCurrent()
 }
 
-const hsvToRgb = (h, s, v) => {
-  let r, g, b
-  h /= 360; s /= 100; v /= 100
-  let i = Math.floor(h * 6)
-  let f = h * 6 - i
-  let p = v * (1 - s)
-  let q = v * (1 - f * s)
-  let t = v * (1 - (1 - f) * s)
-  switch (i % 6) {
-    case 0: r = v, g = t, b = p; break
-    case 1: r = q, g = v, b = p; break
-    case 2: r = p, g = v, b = t; break
-    case 3: r = p, g = q, b = v; break
-    case 4: r = t, g = p, b = v; break
-    case 5: r = v, g = p, b = q; break
-  }
-  return { r: Math.round(r * 255), g: Math.round(g * 255), b: Math.round(b * 255) }
+const setHueSaturation = ({ h, s }) => {
+  hsv.h = h
+  hsv.s = s
+  applyHsv()
 }
 
-const updateFromHex = (hex) => {
-  if (hex === 'transparent') {
-    hexInput.value = 'transparent'
+const setBrightness = (value) => {
+  hsv.v = value * 100
+  applyHsv()
+}
+
+const setAlpha = (value) => {
+  alpha.value = value
+  emitCurrent()
+}
+
+const setChannel = (key, value) => {
+  if (key === 'a') {
+    setAlpha(value / 255)
     return
   }
-  const { r, g, b, a } = hexToRgb(hex)
-  rgbInput.r = r; rgbInput.g = g; rgbInput.b = b
-  alpha.value = a
-  const { h, s, v } = rgbToHsv(r, g, b)
-  hsv.h = h; hsv.s = s; hsv.v = v
-  hexInput.value = rgbToHex(r, g, b, a)
-}
-
-updateFromHex(props.modelValue)
-
-watch(() => props.modelValue, (newVal) => {
-  if (newVal !== hexInput.value) {
-    hexInput.value = newVal
-    updateFromHex(newVal)
-  }
-})
-
-const triggerUpdate = () => {
-  const { r, g, b } = hsvToRgb(hsv.h, hsv.s, hsv.v)
-  rgbInput.r = r; rgbInput.g = g; rgbInput.b = b
-  const hex = rgbToHex(r, g, b, alpha.value)
-  hexInput.value = hex
-  emit('update:modelValue', hex)
-}
-
-const onHexChange = () => {
-  let val = hexInput.value
-  if (!val.startsWith('#')) val = '#' + val
-  if (/^#([0-9A-Fa-f]{3,4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/.test(val)) {
-    emit('update:modelValue', val)
-    updateFromHex(val)
-  }
-}
-
-const alphaInt = computed({
-  get: () => Math.round(alpha.value * 255),
-  set: (val) => {
-    alpha.value = Math.max(0, Math.min(255, val)) / 255
-  }
-})
-
-const onAlphaIntChange = () => {
-  triggerUpdate()
-}
-
-const onRgbChange = () => {
-  const hex = rgbToHex(rgbInput.r, rgbInput.g, rgbInput.b, alpha.value)
-  hexInput.value = hex
-  emit('update:modelValue', hex)
-  updateFromHex(hex)
+  rgb[key] = value
+  Object.assign(hsv, rgbToHsv(rgb))
+  emitCurrent()
 }
 
 const selectColor = (color) => {
-  emit('update:modelValue', color)
-  hexInput.value = color
-  updateFromHex(color)
+  syncFrom(color)
+  emitColor(color)
 }
 
-const VIEWPORT_MARGIN = 8
-const ANCHOR_GAP = 8
-
-// Open below the swatch, or above it when there is more room there, and keep
-// the dropdown inside the window; it scrolls when it fits neither way
-const updatePosition = () => {
-  if (!pickerRef.value || !dropdownRef.value || !bodyRef.value) return
-  const anchor = pickerRef.value.getBoundingClientRect()
-  const dropdown = dropdownRef.value
-  // The body scrolls, so its scrollHeight is the full content height; add the dropdown's border
-  const height = bodyRef.value.scrollHeight + (dropdown.offsetHeight - dropdown.clientHeight)
-  const width = dropdown.offsetWidth
-
-  const spaceBelow = window.innerHeight - anchor.bottom - ANCHOR_GAP - VIEWPORT_MARGIN
-  const spaceAbove = anchor.top - ANCHOR_GAP - VIEWPORT_MARGIN
-  dropdownAbove.value = height > spaceBelow && spaceAbove > spaceBelow
-  const space = dropdownAbove.value ? spaceAbove : spaceBelow
-  const shownHeight = Math.min(height, space)
-
-  dropdownStyle.maxHeight = space + 'px'
-  dropdownStyle.top = (dropdownAbove.value ? anchor.top - ANCHOR_GAP - shownHeight : anchor.bottom + ANCHOR_GAP) + 'px'
-
-  const center = anchor.left + anchor.width / 2
-  const left = Math.max(VIEWPORT_MARGIN, Math.min(center - width / 2, window.innerWidth - VIEWPORT_MARGIN - width))
-  dropdownStyle.left = left + 'px'
-  // Keep the arrow pointing at the swatch when the dropdown is shifted sideways
-  dropdownStyle['--arrow-x'] = (center - left) + 'px'
+// On Enter, change or blur: a valid color is used, anything else goes back to the current color
+const commitHex = () => {
+  const text = hexInput.value.trim()
+  if (text.toLowerCase() === TRANSPARENT) {
+    if (currentValue() !== TRANSPARENT) selectColor(TRANSPARENT)
+    else hexInput.value = TRANSPARENT
+    return
+  }
+  const rgba = parseHex(text)
+  if (!rgba) {
+    hexInput.value = displayText(currentValue())
+    return
+  }
+  const hex = toHex(rgba)
+  if (isSameColor(hex, currentValue())) {
+    hexInput.value = displayText(currentValue())
+    return
+  }
+  selectColor(hex)
 }
+
+const {
+  isOpen,
+  placedAbove,
+  style: dropdownStyle,
+  open,
+  close
+} = usePopover({
+  anchorRef: pickerRef,
+  popoverRef: dropdownRef,
+  contentRef: bodyRef,
+  focusTarget: () => triggerRef.value
+})
 
 const toggleDropdown = async () => {
-  isOpen.value = !isOpen.value
   if (isOpen.value) {
-    // Measure the dropdown once it is rendered
-    await nextTick()
-    updatePosition()
-    window.addEventListener('scroll', updatePosition, true)
-    window.addEventListener('resize', updatePosition)
-  } else {
-    window.removeEventListener('scroll', updatePosition, true)
-    window.removeEventListener('resize', updatePosition)
+    close()
+    return
   }
+  await open()
+  // Tab moves on through the picker, although it is at the end of the page
+  dropdownRef.value?.focus({ preventScroll: true })
 }
-
-// Mouse dragging logic for Circle
-let isDraggingCircle = false
-const onCircleMouseDown = (e) => {
-  isDraggingCircle = true
-  updateCircle(e)
-  document.addEventListener('mousemove', onCircleMouseMove)
-  document.addEventListener('mouseup', onCircleMouseUp)
-}
-const onCircleMouseMove = (e) => {
-  if (isDraggingCircle) updateCircle(e)
-}
-const onCircleMouseUp = () => {
-  isDraggingCircle = false
-  document.removeEventListener('mousemove', onCircleMouseMove)
-  document.removeEventListener('mouseup', onCircleMouseUp)
-}
-const updateCircle = (e) => {
-  if (!circleRef.value) return
-  const rect = circleRef.value.getBoundingClientRect()
-  const x = e.clientX - rect.left - rect.width / 2
-  const y = e.clientY - rect.top - rect.height / 2
-  const radius = Math.min(1, Math.sqrt(x*x + y*y) / (rect.width / 2))
-  let angle = Math.atan2(y, x) * (180 / Math.PI)
-  let hue = (angle + 90) % 360
-  if (hue < 0) hue += 360
-  hsv.h = hue
-  hsv.s = radius * 100
-  triggerUpdate()
-}
-
-// Mouse dragging logic for Alpha
-let isDraggingAlpha = false
-const onAlphaMouseDown = (e) => {
-  isDraggingAlpha = true
-  updateAlpha(e)
-  document.addEventListener('mousemove', onAlphaMouseMove)
-  document.addEventListener('mouseup', onAlphaMouseUp)
-}
-const onAlphaMouseMove = (e) => {
-  if (isDraggingAlpha) updateAlpha(e)
-}
-const onAlphaMouseUp = () => {
-  isDraggingAlpha = false
-  document.removeEventListener('mousemove', onAlphaMouseMove)
-  document.removeEventListener('mouseup', onAlphaMouseUp)
-}
-const updateAlpha = (e) => {
-  if (!alphaRef.value) return
-  const rect = alphaRef.value.getBoundingClientRect()
-  let x = Math.max(0, Math.min(e.clientX - rect.left, rect.width))
-  alpha.value = x / rect.width
-  triggerUpdate()
-}
-
-// Mouse dragging logic for Value
-let isDraggingValue = false
-const onValueMouseDown = (e) => {
-  isDraggingValue = true
-  updateValue(e)
-  document.addEventListener('mousemove', onValueMouseMove)
-  document.addEventListener('mouseup', onValueMouseUp)
-}
-const onValueMouseMove = (e) => {
-  if (isDraggingValue) updateValue(e)
-}
-const onValueMouseUp = () => {
-  isDraggingValue = false
-  document.removeEventListener('mousemove', onValueMouseMove)
-  document.removeEventListener('mouseup', onValueMouseUp)
-}
-const updateValue = (e) => {
-  if (!valueRef.value) return
-  const rect = valueRef.value.getBoundingClientRect()
-  let x = Math.max(0, Math.min(e.clientX - rect.left, rect.width))
-  hsv.v = (x / rect.width) * 100
-  triggerUpdate()
-}
-
-const handleClickOutside = (e) => {
-  if (isOpen.value && pickerRef.value && !pickerRef.value.contains(e.target)) {
-    if (dropdownRef.value && dropdownRef.value.contains(e.target)) return
-    isOpen.value = false
-    window.removeEventListener('scroll', updatePosition, true)
-    window.removeEventListener('resize', updatePosition)
-  }
-}
-
-onMounted(() => document.addEventListener('mousedown', handleClickOutside))
-onUnmounted(() => document.removeEventListener('mousedown', handleClickOutside))
 </script>
 
 <style scoped>
@@ -400,9 +258,9 @@ onUnmounted(() => document.removeEventListener('mousedown', handleClickOutside))
 }
 
 .color-picker-wrapper.is-transparent, .swatch.is-transparent-swatch {
-  background-image: linear-gradient(45deg, #ccc 25%, transparent 25%), 
-                    linear-gradient(-45deg, #ccc 25%, transparent 25%), 
-                    linear-gradient(45deg, transparent 75%, #ccc 75%), 
+  background-image: linear-gradient(45deg, #ccc 25%, transparent 25%),
+                    linear-gradient(-45deg, #ccc 25%, transparent 25%),
+                    linear-gradient(45deg, transparent 75%, #ccc 75%),
                     linear-gradient(-45deg, transparent 75%, #ccc 75%);
   background-size: 8px 8px;
   background-position: 0 0, 0 4px, 4px -4px, -4px 0px;
@@ -410,6 +268,8 @@ onUnmounted(() => document.removeEventListener('mousedown', handleClickOutside))
 }
 
 .color-picker-wrapper {
+  display: block;
+  padding: 0;
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -445,6 +305,10 @@ onUnmounted(() => document.removeEventListener('mousedown', handleClickOutside))
   flex-direction: column;
 }
 
+.picker-dropdown:focus {
+  outline: none;
+}
+
 /* Scrolls inside the dropdown, so the arrow outside it is not clipped */
 .picker-body {
   padding: 1rem;
@@ -477,89 +341,17 @@ onUnmounted(() => document.removeEventListener('mousedown', handleClickOutside))
   border-bottom: 1px solid var(--card-border);
 }
 
-.color-circle {
-  width: 180px;
-  height: 180px;
-  border-radius: 50%;
-  position: relative;
-  cursor: crosshair;
-  background: conic-gradient(from 0deg, red, yellow, lime, cyan, blue, magenta, red);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-}
-.color-circle-saturation {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle closest-side, #fff, transparent);
-  pointer-events: none;
-}
-.color-circle-value {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: #000;
-  pointer-events: none;
-}
-.circle-pointer {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid white;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.6);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  z-index: 2;
+.color-circle-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 0.5rem;
 }
 
 .slider-container {
   padding: 0 4px;
 }
 .mt-2 { margin-top: 0.5rem; }
-
-.value-slider, .alpha-slider {
-  width: 100%;
-  height: 14px;
-  border-radius: 7px;
-  position: relative;
-  cursor: pointer;
-  box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
-  overflow: hidden;
-}
-.value-bg {
-  position: absolute;
-  inset: 0;
-  border-radius: 7px;
-}
-.alpha-bg {
-  position: absolute;
-  inset: 0;
-  border-radius: 7px;
-  background-image: linear-gradient(45deg, #ccc 25%, transparent 25%), 
-                    linear-gradient(-45deg, #ccc 25%, transparent 25%), 
-                    linear-gradient(45deg, transparent 75%, #ccc 75%), 
-                    linear-gradient(-45deg, transparent 75%, #ccc 75%);
-  background-size: 8px 8px;
-  background-position: 0 0, 0 4px, 4px -4px, -4px 0px;
-  background-color: white;
-}
-.alpha-color {
-  position: absolute;
-  inset: 0;
-  border-radius: 7px;
-}
-
-.slider-pointer {
-  position: absolute;
-  top: -2px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 2px solid white;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.5);
-  transform: translateX(-50%);
-  pointer-events: none;
-}
 
 .inputs-grid {
   display: flex;
@@ -587,6 +379,10 @@ onUnmounted(() => document.removeEventListener('mousedown', handleClickOutside))
   font-weight: 600;
   color: var(--text-muted);
   text-transform: uppercase;
+}
+
+.channel-stepper {
+  width: 100%;
 }
 
 .input-group {
@@ -628,15 +424,6 @@ onUnmounted(() => document.removeEventListener('mousedown', handleClickOutside))
   outline: none;
 }
 
-.input-group input[type="number"]::-webkit-inner-spin-button,
-.input-group input[type="number"]::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-.input-group input[type="number"] {
-  -moz-appearance: textfield;
-}
-
 .dropdown-header {
   font-size: 0.75rem;
   font-weight: 600;
@@ -652,6 +439,8 @@ onUnmounted(() => document.removeEventListener('mousedown', handleClickOutside))
 }
 
 .swatch {
+  display: block;
+  padding: 0;
   width: 100%;
   aspect-ratio: 1;
   border-radius: 4px;
@@ -671,6 +460,11 @@ onUnmounted(() => document.removeEventListener('mousedown', handleClickOutside))
   transform: scale(1.1);
 }
 
+.swatch:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
 /* Animations */
 .fade-scale-enter-active,
 .fade-scale-leave-active {
@@ -685,16 +479,5 @@ onUnmounted(() => document.removeEventListener('mousedown', handleClickOutside))
 .fade-scale-leave-to {
   opacity: 0;
   transform: scale(0.95);
-}
-</style>
-
-<!-- Unscoped on purpose: these rules also style child components -->
-<style>
-.color-picker {
-  height: 38px;
-  padding: 0;
-  border-radius: 6px;
-  width: 100%;
-  cursor: pointer;
 }
 </style>
