@@ -71,12 +71,37 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labe
     return items
   })
 
+  const checklistItemsById = computed(() => new Map(printChecklistItems.value.map(item => [item.id, item])))
+
+  // A tick belongs to an entry of the list: a key of a deck (deck-<id>-slot-<n>)
+  // or a label in the library (unused-<id>). Ticks of entries that are gone are
+  // dropped, or a label put on that key later would be ticked at once:
+  // - a key of a removed deck, or a key that holds no label any more (its
+  //   label was removed or moved away). A key hidden by making its deck
+  //   smaller keeps its label, and its tick, for when the deck grows again.
+  // - a library entry whose label was removed or is now on a visible key.
+  const isStaleTick = (id) => {
+    const key = /^deck-(.+)-slot-(\d+)$/.exec(id)
+    if (key) {
+      const deck = decks.value.find(d => d.id === key[1])
+      const labelId = deck?.slots?.[key[2]]
+      return !labelId || !labelsById.value.has(labelId)
+    }
+    const unused = /^unused-(.+)$/.exec(id)
+    if (unused) return !labelsById.value.has(unused[1]) || !checklistItemsById.value.has(id)
+    return false
+  }
+  const staleTicks = computed(() => selectedPrintIds.value.filter(isStaleTick))
+  watch(staleTicks, (stale) => {
+    if (stale.length === 0) return
+    const drop = new Set(stale)
+    selectedPrintIds.value = selectedPrintIds.value.filter(id => !drop.has(id))
+  })
+
   const explicitlyPrintedLabels = computed(() => {
     const selected = new Set(selectedPrintIds.value)
     return printChecklistItems.value.filter(item => selected.has(item.id))
   })
-
-  const checklistItemsById = computed(() => new Map(printChecklistItems.value.map(item => [item.id, item])))
 
   // The label of a print entry (a printGrid place), or null
   const getLabelByOccurrenceId = (id) => checklistItemsById.value.get(id)?.label ?? null
