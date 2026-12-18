@@ -31,6 +31,7 @@ describe('autosave when the storage is full', () => {
 
     store.addLabel({ text: 'Big picture' })
     await nextTick()
+    store.flushSave()
     expect(store.labels.value.map(l => l.text)).toEqual(['Big picture'])
     expect(store.saveFailed.value).toBe(true)
   })
@@ -41,11 +42,13 @@ describe('autosave when the storage is full', () => {
     const store = createStore({ storage })
     store.addLabel({ text: 'First' })
     await nextTick()
+    store.flushSave()
     expect(store.saveFailed.value).toBe(true)
 
     storage.full = false
     store.addLabel({ text: 'Second' })
     await nextTick()
+    store.flushSave()
     expect(store.saveFailed.value).toBe(false)
     expect(JSON.parse(storage.getItem('localdeck-labels')).labels.map(l => l.text)).toEqual(['First', 'Second'])
   })

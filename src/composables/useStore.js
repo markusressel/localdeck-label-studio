@@ -13,8 +13,10 @@ import { createPersistence } from './store/persistence.js'
  *
  * @param {object} [options]
  * @param {Storage} [options.storage] - where autosave reads and writes (default: localStorage)
+ * @param {number} [options.saveDelay] - ms from a change to its autosave (default: AUTOSAVE_DELAY)
+ * @param {Window|null} [options.lifecycleTarget] - saves a scheduled autosave when it hides or unloads (default: window)
  */
-export function createStore({ storage = globalThis.localStorage } = {}) {
+export function createStore({ storage = globalThis.localStorage, saveDelay, lifecycleTarget } = {}) {
   const settings = createSettings()
   const labelsAndDecks = createLabelsAndDecks()
   const printLayout = createPrintLayout({
@@ -56,6 +58,8 @@ export function createStore({ storage = globalThis.localStorage } = {}) {
 
   const persistence = createPersistence({
     storage,
+    saveDelay,
+    lifecycleTarget,
     persistedSettings,
     decks: labelsAndDecks.decks,
     activeDeckId: labelsAndDecks.activeDeckId,

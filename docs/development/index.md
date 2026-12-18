@@ -30,7 +30,9 @@ components and of `App.vue`.
 (`slots: { "0": "<label id>" }`), so one label can be on several keys and decks. A style setting of a label that is
 `null` uses the default style; `utils/labelStyle.js` resolves this for the preview and the editor.
 
-**Saving.** A watcher saves the whole state into `localStorage` (key `localdeck-labels`) after every change. The map
+**Saving.** A watcher saves the whole state into `localStorage` (key `localdeck-labels`) after a change. It waits
+`AUTOSAVE_DELAY` (500 ms) and saves all changes until then at once, because the state holds the pictures as `data:`
+URLs; `pagehide`, `beforeunload` and a hidden tab save a waiting change at once. The map
 `persistedSettings` in `useStore.js` lists the settings that are saved, exported and imported; a new setting only needs
 an entry there. The saved data has a version: when its format changes, `STATE_VERSION` in `utils/projectFormat.js`
 goes up and a function in `migrations` updates older data, both from `localStorage` and from imported files.

@@ -32,6 +32,7 @@ describe('loadState and the starter labels', () => {
     }
     first.renameDeck('default', 'Kept Deck')
     await nextTick()
+    first.flushSave()
 
     const reopened = createStore({ storage })
     expect(reopened.loadState()).toBe(true)

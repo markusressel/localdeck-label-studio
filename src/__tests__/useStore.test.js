@@ -30,6 +30,7 @@ describe('useStore', () => {
     const saving = createStore({ storage })
     saving.addLabel({ text: 'Saved' })
     await nextTick()
+    saving.flushSave()
     const saved = JSON.parse(storage.getItem('localdeck-labels'))
     expect(saved.labels.map(l => l.text)).toEqual(['Saved'])
   })

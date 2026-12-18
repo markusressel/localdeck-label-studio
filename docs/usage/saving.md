@@ -2,9 +2,10 @@
 
 ## Saved as you work
 
-The app saves the whole project after every change, in the storage of your browser for this web site. When you open
-the app again in the same browser, on the same computer, your project is back where you left it. There is no save
-button, and nothing is sent to a server.
+The app saves the whole project half a second after every change, in the storage of your browser for this web site.
+While you type or drag a slider, it saves every half second, and it saves at once when you close or leave the tab. When
+you open the app again in the same browser, on the same computer, your project is back where you left it. There is no
+save button, and nothing is sent to a server.
 
 The project includes the labels with their pictures, the decks, all settings, the labels ticked for printing and their
 places on the sheet.

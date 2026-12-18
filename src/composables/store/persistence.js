@@ -3,6 +3,7 @@ import { STATE_VERSION, isProjectObject, normalizeProject } from '../../utils/pr
 import { generateId } from '../../utils/ids.js'
 
 export const STORAGE_KEY = 'localdeck-labels'
+export const AUTOSAVE_DELAY = 500
 
 /**
  * Saving and loading the project: autosave to `storage`, and the project file
@@ -13,8 +14,13 @@ export const STORAGE_KEY = 'localdeck-labels'
  * @param {Storage} deps.storage - where autosave reads and writes
  * @param {object} deps.persistedSettings - the saved settings by their key in the saved JSON: { key: ref }
  * @param {object} deps.decks, deps.activeDeckId, deps.labels - refs of the project
+ * @param {number} [deps.saveDelay] - ms from a change to its autosave; 0 saves at once
+ * @param {Window} [deps.lifecycleTarget] - saves a scheduled autosave when this window hides or unloads
  */
-export function createPersistence({ storage, persistedSettings, decks, activeDeckId, labels }) {
+export function createPersistence({
+  storage, persistedSettings, decks, activeDeckId, labels,
+  saveDelay = AUTOSAVE_DELAY, lifecycleTarget = globalThis.window
+}) {
   // Replaces the whole project, labels included; throws and changes nothing if
   // `data` is not a project. Migrates and repairs `data` in place
   // (normalizeProject), so the rest of the app can rely on its shape.
@@ -68,7 +74,10 @@ export function createPersistence({ storage, persistedSettings, decks, activeDec
   // browser's storage quota; the app shows a warning until a save succeeds
   const saveFailed = ref(false)
 
+  // Saves now, also a scheduled save
   const saveState = () => {
+    clearTimeout(pendingSave)
+    pendingSave = null
     try {
       storage.setItem(STORAGE_KEY, JSON.stringify(getStateObject()))
       saveFailed.value = false
@@ -78,11 +87,38 @@ export function createPersistence({ storage, persistedSettings, decks, activeDec
     }
   }
 
-  watch([decks, activeDeckId, labels, ...Object.values(persistedSettings)], saveState, { deep: true })
+  // Autosave: a change schedules one save after `saveDelay` ms, and further
+  // changes until then go into the same save. So typing or dragging a slider
+  // doesn't write the whole project, pictures included, on every step, but
+  // still saves at least every `saveDelay` ms while it goes on.
+  let pendingSave = null
+
+  const scheduleSave = () => {
+    if (saveDelay <= 0) return saveState()
+    if (pendingSave === null) pendingSave = setTimeout(saveState, saveDelay)
+  }
+
+  // Saves a scheduled save now; does nothing if none is scheduled
+  const flushSave = () => {
+    if (pendingSave !== null) saveState()
+  }
+
+  watch([decks, activeDeckId, labels, ...Object.values(persistedSettings)], scheduleSave, { deep: true })
+
+  // Closing or reloading the page, or leaving the tab (the last moment that
+  // mobile browsers report reliably), saves what is still scheduled
+  if (lifecycleTarget) {
+    lifecycleTarget.addEventListener('pagehide', flushSave)
+    lifecycleTarget.addEventListener('beforeunload', flushSave)
+    lifecycleTarget.document?.addEventListener('visibilitychange', () => {
+      if (lifecycleTarget.document.visibilityState === 'hidden') flushSave()
+    })
+  }
 
   return {
     loadState,
     saveState,
+    flushSave,
     saveFailed,
     loadStateFromObject,
     getStateObject,
