@@ -47,7 +47,7 @@ export function createLabelsAndDecks() {
 
   const addLabel = (overrides = {}, slot = null) => {
     const newProps = Object.keys(overrides).length > 0 ? overrides : { text: 'New Label', icon: 'mdi:home' }
-    const newId = generateId()
+    const newId = generateId(labelsById.value)
     labels.value.push({
       id: newId,
       text: newProps.text,
@@ -107,7 +107,7 @@ export function createLabelsAndDecks() {
   const duplicateSelected = () => {
     if (selectedItemIndex.value === null) return
     const toDuplicate = labels.value[selectedItemIndex.value]
-    const newId = generateId()
+    const newId = generateId(labelsById.value)
     const newIndex = selectedItemIndex.value + 1
     labels.value.splice(newIndex, 0, {
       ...toDuplicate,
@@ -140,7 +140,7 @@ export function createLabelsAndDecks() {
   }
 
   const addDeck = (name) => {
-    const id = generateId()
+    const id = generateId(new Set(decks.value.map(d => d.id)))
     decks.value.push(createDeck(id, name))
     activeDeckId.value = id
     return id

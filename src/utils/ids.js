@@ -1,2 +1,20 @@
-/** A new id for a label or a deck. */
-export const generateId = () => Math.random().toString(36).substr(2, 9)
+const ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz'
+const ID_LENGTH = 9
+
+const randomBytes = (n) => {
+  if (globalThis.crypto?.getRandomValues) return globalThis.crypto.getRandomValues(new Uint8Array(n))
+  return Array.from({ length: n }, () => Math.floor(Math.random() * 256))
+}
+
+/**
+ * A new id for a label or a deck: 9 characters from 0-9 and a-z, as the app
+ * has always made them (ids of older projects keep working, they are only
+ * compared). `taken` (a Set or Map of ids in use) is never returned.
+ */
+export const generateId = (taken) => {
+  let id
+  do {
+    id = Array.from(randomBytes(ID_LENGTH), b => ALPHABET[b % ALPHABET.length]).join('')
+  } while (taken?.has(id))
+  return id
+}
