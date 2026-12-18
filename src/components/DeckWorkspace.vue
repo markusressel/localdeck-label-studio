@@ -76,28 +76,28 @@
       <div class="localdeck-device" ref="deviceRef">
         <div class="device-grid" :style="{ gridTemplateColumns: `repeat(${matrixWidth}, max-content)` }">
           <div 
-            v-for="i in totalMatrixSlots"
-            :key="'deck-slot-' + (i - 1)"
+            v-for="key in deckKeys"
+            :key="'deck-slot-' + key.index"
             class="device-slot"
             :class="{ 
-              'is-selected': getLabelAtSlot(i - 1) && selectedId === getLabelAtSlot(i - 1).id,
-              'is-drag-over': dragOverTarget === 'deck-' + (i - 1),
-              'empty-slot': !getLabelAtSlot(i - 1)
+              'is-selected': key.label && selectedId === key.label.id,
+              'is-drag-over': dragOverTarget === 'deck-' + key.index,
+              'empty-slot': !key.label
             }"
-            @click="getLabelAtSlot(i - 1) ? selectedId = getLabelAtSlot(i - 1).id : null"
-            :draggable="!!getLabelAtSlot(i - 1)"
-            @dragstart="getLabelAtSlot(i - 1) && onDragStart($event, getLabelAtSlot(i - 1), String(i - 1))"
-            @dragenter.prevent="dragOverTarget = 'deck-' + (i - 1)"
-            @dragleave.prevent="dragOverTarget = null"
+            @click="key.label ? selectedId = key.label.id : null"
+            :draggable="!!key.label"
+            @dragstart="key.label && onDragStart($event, key.label, String(key.index))"
+            @dragenter.prevent="dragOverTarget = 'deck-' + key.index"
+            @dragleave.prevent="onDragLeave('deck-' + key.index)"
             @dragend="onDragEnd"
-            @dragover.prevent="dragOverTarget = 'deck-' + (i - 1)"
-            @drop="onDropDeckSlot($event, i - 1)"
-            :style="!getLabelAtSlot(i - 1) ? { width: `calc((${labelWidth + 4}mm) * 1.5)`, height: `calc((${labelHeight + 4}mm) * 1.5)` } : {}"
+            @dragover.prevent="dragOverTarget = 'deck-' + key.index"
+            @drop="onDropDeckSlot($event, key.index)"
+            :style="!key.label ? { width: `calc((${labelWidth + 4}mm) * 1.5)`, height: `calc((${labelHeight + 4}mm) * 1.5)` } : {}"
           >
-            <div class="slot-hardware-index">{{ getButtonIndex(i - 1) }}</div>
+            <div class="slot-hardware-index">{{ key.number }}</div>
             <LabelPreview 
-              v-if="getLabelAtSlot(i - 1)"
-              :label="getLabelAtSlot(i - 1)" 
+              v-if="key.label"
+              :label="key.label" 
               :width="labelWidth" 
               :height="labelHeight"
               :scale="1.5"
@@ -105,7 +105,7 @@
               :printMode="false"
               :darkRoom="darkRoom"
             />
-            <div class="item-overlay" v-if="getLabelAtSlot(i - 1) && selectedId === getLabelAtSlot(i - 1).id">
+            <div class="item-overlay" v-if="key.label && selectedId === key.label.id">
               <Icon icon="mdi:pencil" />
             </div>
           </div>
@@ -127,7 +127,7 @@
         <CustomInput v-model="librarySearch" @keydown.esc="librarySearch = ''" placeholder="Search labels..." icon="mdi:magnify" />
       </div>
       
-      <button @click="fillMatrix" class="fill-btn" title="Fill empty deck slots with defaults">
+      <button @click="fillMatrix" class="fill-btn" title="Put labels that are not on this deck yet onto its empty keys">
         <Icon icon="mdi:playlist-plus" /> Fill Empty Deck Slots
       </button>
       
@@ -147,14 +147,14 @@
         class="grid-item-wrapper"
         :class="{ 
           'is-selected': selectedId === label.id,
-          'is-in-preview': activeDeck.slots && Object.keys(activeDeck.slots).find(k => activeDeck.slots[k] === label.id) !== undefined && Object.keys(activeDeck.slots).find(k => activeDeck.slots[k] === label.id) < totalMatrixSlots,
+          'is-in-preview': labelIdsOnKeys.has(label.id),
           'is-drag-over': dragOverTarget === 'lib-' + label.id
         }"
         @click="selectedId = label.id"
         draggable="true"
         @dragstart="onDragStart($event, label)"
         @dragenter.prevent="dragOverTarget = 'lib-' + label.id"
-        @dragleave.prevent="dragOverTarget = null"
+        @dragleave.prevent="onDragLeave('lib-' + label.id)"
         @dragend="onDragEnd"
         @dragover.prevent="dragOverTarget = 'lib-' + label.id"
         @drop="onDropLibrary($event, label)"
@@ -268,7 +268,20 @@ const filteredLabels = computed(() => {
   })
 })
 
-const getButtonIndex = (slotIndex) => getKeyNumber(slotIndex, matrixWidth.value, matrixHeight.value)
+// The keys of the active deck, row by row: their slot index, label (or null) and printed key number
+const deckKeys = computed(() => Array.from({ length: totalMatrixSlots.value }, (_, index) => ({
+  index,
+  label: getLabelAtSlot(index),
+  number: getKeyNumber(index, matrixWidth.value, matrixHeight.value)
+})))
+
+// The labels on the visible keys of the active deck, marked in the library
+const labelIdsOnKeys = computed(() => new Set(deckKeys.value.filter(k => k.label).map(k => k.label.id)))
+
+// Entering the next key fires before leaving the last one: only clear our own highlight
+const onDragLeave = (target) => {
+  if (dragOverTarget.value === target) dragOverTarget.value = null
+}
 
 const promptRenameDeck = () => {
   if (!activeDeck.value) return
