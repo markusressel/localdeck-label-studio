@@ -46,8 +46,16 @@ line.
 
 **Printer Hardware Top Margin (mm)**
 :   Moves all labels down, from 0 to 50 mm. Most printers can't print at the very edge of the paper. If your printer
-    leaves off the top of the first row, increase this by a few millimeters. The rows at the bottom move down too, and
-    the last row can fall off the sheet.
+    leaves off the top of the first row, increase this by a few millimeters. All rows move down. A row that no longer
+    fits above the 5 mm margin at the bottom leaves the sheet; its labels move to free places, if there are any.
+
+## Labels that don't fit
+
+The sheet has room for a fixed number of labels, see [Sizes](../reference/sizes.md#labels-per-sheet). If you tick more,
+or the sheet gets smaller because you choose another **Paper Format** or a bigger top margin, the labels without a place
+are not printed. A red box above the **Print** button says how many: "2 ticked labels don't fit on the sheet and won't
+be printed." Untick labels, or choose a bigger **Paper Format**. To print the rest on a second sheet, untick the printed
+labels after printing: the others move onto the sheet.
 
 ## Print
 

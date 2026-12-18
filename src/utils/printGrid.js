@@ -12,6 +12,13 @@ export const PAPER_FORMATS = {
 export const paperFormat = (format) => PAPER_FORMATS[format] ?? PAPER_FORMATS.Letter
 
 /**
+ * How many labels of `size` mm fit side by side into `space` mm. The tolerance
+ * keeps a label that fits exactly (Letter: 279.4 - 10 = 20 × 13.47 mm) from
+ * being lost to floating point rounding.
+ */
+export const fitCount = (space, size) => (size > 0 ? Math.max(0, Math.floor(space / size + 1e-9)) : 0)
+
+/**
  * Move dragged labels on the print sheet.
  *
  * grid: the print places, row by row (an entry id or null).

@@ -140,6 +140,10 @@
       </div>
 
       <div class="print-actions-bottom">
+        <AlertBox v-if="unplacedPrintCount > 0" type="error" class="print-overflow-warning">
+          {{ unplacedText }} fit on the sheet and won't be printed.
+          Untick labels, or choose a bigger <strong>Paper Format</strong>.
+        </AlertBox>
         <AlertBox type="warning" class="paper-format-reminder">
           Please ensure your browser's print dialog is manually set to <strong>{{ printFormatName }}</strong> to match your preview.
         </AlertBox>
@@ -183,6 +187,7 @@ const {
   totalPrintSlots,
   cols,
   printChecklistItems,
+  unplacedPrintCount,
   onDragEnd,
   getLabelByOccurrenceId,
   printLabels
@@ -207,6 +212,10 @@ const paperFormatOptions = [
   { value: 'A4-L', label: 'A4 (Landscape)' },
   { value: 'Letter', label: 'US Letter' }
 ]
+const unplacedText = computed(() => unplacedPrintCount.value === 1
+  ? "1 ticked label doesn't"
+  : `${unplacedPrintCount.value} ticked labels don't`)
+
 // The reminder names the format as the list shows it, not its stored value
 const printFormatName = computed(() => paperFormatOptions.find(o => o.value === printFormat.value)?.label ?? printFormat.value)
 
