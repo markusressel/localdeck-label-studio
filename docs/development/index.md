@@ -38,9 +38,13 @@ an entry there. The saved data has a version: when its format changes, `STATE_VE
 goes up and a function in `migrations` updates older data, both from `localStorage` and from imported files.
 [Project file](../reference/project-file.md) describes the format.
 
-**Printing.** The print view is a page of the real paper size in millimeters. A print style sheet
-(`src/assets/print.css` and the `@media print` rules of `App.vue`) hides everything but the sheet, and
-`PrintWorkspace.vue` sets the `@page` size and a margin of zero.
+**Printing.** The print view is a page of the real paper size in millimeters. All print rules are in
+`src/assets/print.css`: it sets a page margin of zero, hides everything but the sheet, and undoes the zoom transform,
+so the sizes in mm reach the paper. `PrintWorkspace.vue` sets the `@page` size of the chosen **Paper Format** with a
+`<style>` in the head (the formats are in `PAPER_FORMATS` of `utils/printGrid.js`). The sheet is a CSS grid with as
+many columns as `cols` of the store, so the browser can't wrap a row differently. `rows` leaves out the rows that the
+printer top margin pushes past the bottom margin, and the sheet never grows past the page, so nothing spills onto a
+second page.
 
 **Icons.** Icons are shown with the `@iconify/vue` component, which loads them from the Iconify API; the icon search
 calls that API directly. Emoji are detected with `\p{Extended_Pictographic}` (see AGENTS.md for why).

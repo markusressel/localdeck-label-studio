@@ -62,14 +62,24 @@ labels after printing: the others move onto the sheet.
 
 ## Print
 
-Click **Print** at the bottom right. The print dialog of your browser opens. Check two settings in it:
+Click **Print** at the bottom right. The print dialog of your browser opens. Check these settings in it:
 
-- **Paper size:** the same as **Paper Format** in the app. The yellow box above the button reminds you of it.
+- **Paper size:** the same as **Paper Format** in the app. The app asks the browser for this size. Some browsers choose
+  it by themselves, others keep the size that is set in the dialog. The yellow box above the button reminds you of it.
 - **Scale:** 100 %, also called "Actual size". "Fit to page" shrinks the labels, and they no longer fit the keys.
-
 - **Margins:** choose None, if the dialog offers margins. The app sets the margins of the page to zero, and the labels
   start 5 mm from the top left edge of the paper (plus the **Printer Hardware Top Margin**).
 - **Headers and footers:** if the dialog offers them, turn them off.
+
+!!! warning "When the paper doesn't match the Paper Format"
+    Say you chose **A4 (Portrait)** in the app, but the print dialog or the printer uses US Letter paper. Depending on
+    the printer, one of two things happens:
+
+    - The printer shrinks the page to fit the paper. The labels come out a few percent too small for the keys.
+    - The printer prints at full size and leaves off what doesn't fit on the paper. US Letter is 17.6 mm shorter than
+      A4, so with 14 mm labels the bottom row is missing.
+
+    Choose the same size in the app, in the dialog and in the printer, and print a test on paper first.
 
 The print holds only the labels and their cut lines, not the rest of the app. **Material** in Project Settings doesn't
 change the print.

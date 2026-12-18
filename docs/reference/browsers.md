@@ -10,9 +10,9 @@ Iconify as the app shows them. Without the font, the app uses a font of your com
 ## Printing
 
 The app sets the page margins of the print to zero, so that the labels land on the paper where the sheet in the app
-shows them. The
-paper size of the print dialog has to match the **Paper Format** of the app: check it in the dialog, as
-[Printing](../usage/printing.md#print) explains.
+shows them. It also asks for the paper size of the **Paper Format**, but not every browser follows that: some keep the
+size set in the print dialog. The paper size of the dialog has to match the **Paper Format** of the app: check it in
+the dialog, as [Printing](../usage/printing.md#print) explains.
 
 The app asks the browser to print label backgrounds. If a colored background is still missing on the print, look for an option such as "Background graphics" or "Print
 backgrounds" in the print dialog, and turn it on.
