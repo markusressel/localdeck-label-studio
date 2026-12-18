@@ -32,10 +32,10 @@ export function createLabelsAndDecks() {
 
   const getLabelById = (id) => labels.value.find(l => l.id === id)
 
+  // The label on a key of the active deck, or null. Called while rendering, so
+  // it only reads: decks get their slots when they are created or loaded.
   const getLabelAtSlot = (slotIndex) => {
-    const deck = activeDeck.value
-    if (!deck.slots) deck.slots = {}
-    const labelId = deck.slots[slotIndex]
+    const labelId = activeDeck.value.slots?.[slotIndex]
     if (!labelId) return null
     return labels.value.find(l => l.id === labelId) || null
   }

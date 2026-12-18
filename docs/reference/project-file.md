@@ -40,6 +40,15 @@ A short example, with one deck and one label:
 label. A file the app exports has all settings; a setting that is missing in an imported file keeps the value it had in
 the app.
 
+The app repairs a file with mistakes while it loads it, instead of refusing it:
+
+- A setting with a value of the wrong kind, such as text where a number belongs, is left out, as if it were missing.
+- A deck gets 1 to 24 columns and rows, and 6 × 4 if its size is no number.
+- A key that names no label of the file is empty.
+- A label without an `id`, or with the `id` of a label before it, gets a new one.
+- A deck without an `id`, or with the `id` of a deck before it, gets a new one. An `activeDeckId` that names no deck
+  shows the first deck.
+
 ## Top level
 
 | Key | Meaning |

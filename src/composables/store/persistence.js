@@ -1,6 +1,6 @@
 import { ref, watch } from 'vue'
-import { STATE_VERSION, migrateState, isProjectObject } from '../../utils/projectFormat.js'
-import { createDefaultDecks } from '../../utils/deck.js'
+import { STATE_VERSION, isProjectObject, normalizeProject } from '../../utils/projectFormat.js'
+import { generateId } from '../../utils/ids.js'
 
 export const STORAGE_KEY = 'localdeck-labels'
 
@@ -16,16 +16,18 @@ export const STORAGE_KEY = 'localdeck-labels'
  */
 export function createPersistence({ storage, persistedSettings, decks, activeDeckId, labels }) {
   // Replaces the whole project, labels included; throws and changes nothing if
-  // `data` is not a project. Returns whether the project has labels.
+  // `data` is not a project. Migrates and repairs `data` in place
+  // (normalizeProject), so the rest of the app can rely on its shape.
+  // Returns whether the project has labels.
   const loadStateFromObject = (data) => {
     if (!isProjectObject(data)) throw new Error('Not a LocalDeck Label Studio project')
-    migrateState(data)
+    normalizeProject(data, generateId)
     for (const [key, setting] of Object.entries(persistedSettings)) {
       if (data[key] !== undefined && data[key] !== null) setting.value = data[key]
     }
-    decks.value = data.decks?.length ? data.decks : createDefaultDecks()
-    activeDeckId.value = data.activeDeckId || decks.value[0].id
-    labels.value = Array.isArray(data.labels) ? data.labels : []
+    decks.value = data.decks
+    activeDeckId.value = data.activeDeckId
+    labels.value = data.labels
     return labels.value.length > 0
   }
 

@@ -17,7 +17,7 @@ src/
   composables/useProjectFile.js  the Import and Export buttons: file input and download
   composables/usePrintCanvas.js  pan, zoom, box selection and drag and drop on the print sheet
   components/                 the parts of the screen and the shared input components
-  utils/projectFormat.js      the project format: version and migrations
+  utils/projectFormat.js      the project format: version, migrations, repair of loaded data
   utils/labelStyle.js         the style of a label: its overrides on top of the default styles
 ```
 
