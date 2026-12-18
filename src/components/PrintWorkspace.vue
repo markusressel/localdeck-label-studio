@@ -48,9 +48,6 @@
       ref="previewContentRef"
       @wheel.prevent="handleZoom"
       @mousedown="startPanOrSelect"
-      @mousemove="doPanOrSelect"
-      @mouseup="endPanOrSelect"
-      @mouseleave="endPanOrSelect"
     >
       <div class="canvas-infinite-space">
         <div
@@ -99,9 +96,10 @@
                 @dragleave.prevent="printDragTarget = null"
                 @drop="onPrintDrop($event, index)"
               >
-                <div class="print-border-overlay" :style="getSlotBorderStyle(index, labelId)"></div>
+                <div class="print-border-overlay" :style="getSlotBorderStyle(index)"></div>
+                <!-- A place can name an entry that is gone until syncPrintGrid clears it -->
                 <LabelPreview
-                  v-if="labelId"
+                  v-if="hasLabelAt(index)"
                   :label="getLabelByOccurrenceId(labelId)"
                   :width="labelWidth"
                   :height="labelHeight"
@@ -111,7 +109,7 @@
                   :darkRoom="darkRoom"
                   draggable="true"
                   @dragstart="onPrintDragStart($event, labelId, index)"
-                  @dragend="onDragEnd"
+                  @dragend="onPrintDragEnd"
                 />
               </div>
             </div>
@@ -188,7 +186,6 @@ const {
   cols,
   printChecklistItems,
   unplacedPrintCount,
-  onDragEnd,
   getLabelByOccurrenceId,
   printLabels
 } = useStore()
@@ -201,9 +198,8 @@ const {
   printSelectionBox,
   onPrintDragStart,
   onPrintDrop,
+  onPrintDragEnd,
   startPanOrSelect,
-  doPanOrSelect,
-  endPanOrSelect,
   handleZoom
 } = usePrintCanvas()
 
@@ -229,23 +225,31 @@ watchEffect(() => {
 onMounted(() => document.head.appendChild(pageSizeStyle))
 onUnmounted(() => pageSizeStyle.remove())
 
-const getSlotBorderStyle = (index, labelId) => {
-  if (!labelId) return {}
-  
+// Whether place `index` shows a label
+const hasLabelAt = (index) => {
+  const id = printGrid.value[index]
+  return Boolean(id && getLabelByOccurrenceId(id))
+}
+
+// The cut lines of a place: right and bottom always, left and top only where
+// no label is next to it, so two neighbors share one line
+const getSlotBorderStyle = (index) => {
+  if (!hasLabelAt(index)) return {}
+
   const borderValue = '0.5pt dashed black'
   const style = {
     borderRight: borderValue,
     borderBottom: borderValue
   }
-  
-  if (index % cols.value === 0 || !printGrid.value[index - 1]) {
+
+  if (index % cols.value === 0 || !hasLabelAt(index - 1)) {
     style.borderLeft = borderValue
   }
-  
-  if (index < cols.value || !printGrid.value[index - cols.value]) {
+
+  if (index < cols.value || !hasLabelAt(index - cols.value)) {
     style.borderTop = borderValue
   }
-  
+
   return style
 }
 

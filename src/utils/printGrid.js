@@ -63,3 +63,25 @@ export const moveLabels = (grid, moved, targetIndex, cols, rows) => {
   moved.forEach((item, i) => newGrid[destinations[i]] = item.id)
   return newGrid
 }
+
+/**
+ * The labels of a drop on the print sheet, read from the drag data of
+ * onPrintDragStart (JSON text), or null if it is not a move of labels that
+ * are on `grid` right now: a drag from elsewhere, another window of the app or
+ * a stale drag must not put unknown ids on the sheet.
+ */
+export const parseMovePayload = (text, grid) => {
+  let moved
+  try {
+    moved = JSON.parse(text)
+  } catch {
+    return null
+  }
+  if (!Array.isArray(moved) || moved.length === 0) return null
+  const valid = moved.every(item =>
+    item && typeof item.id === 'string' &&
+    Number.isInteger(item.sourceIdx) && Number.isInteger(item.dc) && Number.isInteger(item.dr) &&
+    grid[item.sourceIdx] === item.id
+  )
+  return valid ? moved : null
+}
