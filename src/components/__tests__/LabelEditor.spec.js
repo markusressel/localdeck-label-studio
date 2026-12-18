@@ -23,6 +23,25 @@ describe('LabelEditor.vue', () => {
     expect(label.text).toBe('New Text')
   })
 
+  it('resets a moved icon with the Reset Pos button', async () => {
+    store.updateLabel(label.id, { iconOffsetX: 3, iconOffsetY: -2 })
+    const wrapper = mountEditor()
+    await wrapper.find('button[title="Reset icon position"]').trigger('click')
+    expect([label.iconOffsetX, label.iconOffsetY]).toEqual([0, 0])
+  })
+
+  it('opens the icon override with a button', async () => {
+    const wrapper = mountEditor()
+    await wrapper.find('button.icon-overrides-enable').trigger('click')
+    expect(label.iconSize).toBe(store.globalIconSize.value)
+  })
+
+  it('shows an emoji short code as the emoji in the large preview', () => {
+    store.updateLabel(label.id, { icon: ':fire:' })
+    const wrapper = mountEditor()
+    expect(wrapper.find('.emoji-large').text()).toBe('🔥')
+  })
+
   it('applies the black label preset through the store', async () => {
     store.globalTextSize.value = 12
     store.updateLabel(label.id, { backgroundColor: '#ffffff' }) // presets show with the override on

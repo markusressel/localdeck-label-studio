@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import LabelEditor from '../LabelEditor.vue'
 import { useStore } from '../../composables/useStore.js'
@@ -31,11 +31,17 @@ describe('LabelEditor.vue uploading the same picture again', () => {
   let label
 
   beforeEach(() => {
+    // jsdom loads no images: a small picture, which is kept as it is
+    vi.stubGlobal('Image', class {
+      set src(value) { this.width = 100; this.height = 80; setTimeout(() => this.onload()) }
+    })
     store = useStore()
     store.labels.value = []
     const id = store.addLabel({ text: 'Photo', icon: 'mdi:home' })
     label = store.labels.value.find(l => l.id === id)
   })
+
+  afterEach(() => vi.unstubAllGlobals())
 
   it('takes the same file again after Remove', async () => {
     const wrapper = mount(LabelEditor, { props: { label } })
