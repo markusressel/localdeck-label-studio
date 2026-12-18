@@ -1,5 +1,13 @@
 <template>
-  <div class="custom-checkbox-wrapper" tabindex="0" @keydown.space.prevent="toggleCheckbox" @click.prevent="toggleCheckbox" :class="{ 'is-checked': isChecked || indeterminate }">
+  <div
+    class="custom-checkbox-wrapper"
+    role="checkbox"
+    tabindex="0"
+    :aria-checked="indeterminate ? 'mixed' : String(isChecked)"
+    :class="{ 'is-checked': isChecked || indeterminate }"
+    @keydown.space.prevent="toggle"
+    @click.prevent="toggle"
+  >
     <div class="checkbox-box">
       <div v-show="isChecked && !indeterminate" class="icon-wrapper"><Icon icon="mdi:check" /></div>
       <div v-show="indeterminate" class="icon-wrapper"><Icon icon="mdi:minus" /></div>
@@ -12,7 +20,7 @@
 
 <script setup>
 import { Icon } from '@iconify/vue'
-import { computed } from 'vue'
+import { useCheckedModel } from './formControls/useCheckedModel.js'
 
 const props = defineProps({
   modelValue: {
@@ -23,6 +31,7 @@ const props = defineProps({
     type: [String, Number, Boolean, Object],
     default: null
   },
+  // Some but not all children checked: shows [-] and reads as "mixed"
   indeterminate: {
     type: Boolean,
     default: false
@@ -31,30 +40,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue'])
 
-const isChecked = computed(() => {
-  if (Array.isArray(props.modelValue)) {
-    return props.modelValue.includes(props.value)
-  }
-  return !!props.modelValue
-})
-
-const toggleCheckbox = () => {
-  const checked = !isChecked.value
-  if (Array.isArray(props.modelValue)) {
-    const newVal = [...props.modelValue]
-    if (checked) {
-      if (!newVal.includes(props.value)) {
-        newVal.push(props.value)
-      }
-    } else {
-      const idx = newVal.indexOf(props.value)
-      if (idx > -1) newVal.splice(idx, 1)
-    }
-    emit('update:modelValue', newVal)
-  } else {
-    emit('update:modelValue', checked)
-  }
-}
+const { isChecked, toggle } = useCheckedModel(props, emit)
 </script>
 
 <style scoped>
@@ -72,18 +58,12 @@ const toggleCheckbox = () => {
 .checkbox-label {
   flex: 1;
   min-width: 0; /* allows text overflow to work */
+  line-height: 1.2;
 }
 
 .custom-checkbox-wrapper:hover .checkbox-box {
   border-color: var(--primary);
   background: var(--hover-bg);
-}
-
-.hidden-checkbox {
-  position: absolute;
-  opacity: 0;
-  width: 0;
-  height: 0;
 }
 
 .checkbox-box {
@@ -104,24 +84,10 @@ const toggleCheckbox = () => {
   border-color: var(--primary);
 }
 
-.custom-checkbox-wrapper.is-checked .check-icon {
-  color: #fff;
-  font-size: 14px;
-  animation: checkPop 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.checkbox-label {
-  line-height: 1.2;
-}
-
 .custom-checkbox-wrapper:focus-visible .checkbox-box {
   box-shadow: 0 0 0 3px var(--primary-transparent);
   border-color: var(--primary);
 }
 
-@keyframes checkPop {
-  0% { transform: scale(0); }
-  100% { transform: scale(1); }
-}
 .icon-wrapper { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
 </style>

@@ -1,10 +1,13 @@
 <template>
-  <div 
-    class="custom-switch-wrapper" 
-    tabindex="0" 
-    @keydown.space.prevent="toggleSwitch" 
-    @click.prevent="toggleSwitch" 
+  <div
+    class="custom-switch-wrapper"
+    role="switch"
+    tabindex="0"
+    :aria-checked="String(isChecked)"
     :class="{ 'is-checked': isChecked }"
+    @keydown.space.prevent="toggle"
+    @keydown.enter.prevent="toggle"
+    @click.prevent="toggle"
   >
     <div class="switch-track">
       <div class="switch-thumb"></div>
@@ -16,7 +19,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { useCheckedModel } from './formControls/useCheckedModel.js'
 
 const props = defineProps({
   modelValue: {
@@ -31,30 +34,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue'])
 
-const isChecked = computed(() => {
-  if (Array.isArray(props.modelValue)) {
-    return props.modelValue.includes(props.value)
-  }
-  return !!props.modelValue
-})
-
-const toggleSwitch = () => {
-  const checked = !isChecked.value
-  if (Array.isArray(props.modelValue)) {
-    const newVal = [...props.modelValue]
-    if (checked) {
-      if (!newVal.includes(props.value)) {
-        newVal.push(props.value)
-      }
-    } else {
-      const idx = newVal.indexOf(props.value)
-      if (idx > -1) newVal.splice(idx, 1)
-    }
-    emit('update:modelValue', newVal)
-  } else {
-    emit('update:modelValue', checked)
-  }
-}
+const { isChecked, toggle } = useCheckedModel(props, emit)
 </script>
 
 <style scoped>
