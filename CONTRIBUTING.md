@@ -39,7 +39,7 @@ If you use [just](https://github.com/casey/just), the same tasks are available a
 
 The documentation tasks and `just lint-workflows` need [uv](https://docs.astral.sh/uv/) (it runs
 [Zensical](https://zensical.org) and the workflow linters).
-How to write the documentation is in the sections "Documentation" and "Writing docs" of [AGENTS.md](AGENTS.md).
+How to write the documentation is in [Writing the documentation](docs/development/writing-docs.md).
 
 Tech stack: Vue 3, Vite, plain JavaScript and CSS, Iconify, Vitest, ESLint and Prettier.
 
@@ -54,14 +54,8 @@ The style of the code is enforced by ESLint and stylelint where a rule can decid
 it); the rest is in "Vue style and architecture" of [AGENTS.md](AGENTS.md). The limits on the length of a file or block are
 just above today's longest: when you make that one shorter, lower the limit.
 
-Project layout:
-
-- `src/composables/useStore.js`: global state, persistence and saved-data migrations
-- `src/composables/usePrintCanvas.js`: print sheet interaction (pan, zoom, selection, drag and drop)
-- `src/components/`: UI components, including the shared input components
-  (`CustomSelect`, `CustomCheckbox`, `ColorPicker`, `NumberStepper`, …)
-- `src/utils/`: pure helpers, for example `labelStyle.js`, which resolves per-label overrides against the
-  global settings
+The layout of the project is in [AGENTS.md](AGENTS.md), and how the parts work together in
+[Development](docs/development/index.md).
 
 The build uses relative asset paths (`base: './'`), so `dist/` can be hosted as-is on GitHub Pages or any
 static file host.

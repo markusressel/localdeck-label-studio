@@ -44,6 +44,7 @@ nav = [
   ] },
   { "Development" = [
     "development/index.md",
+    { "Writing the documentation" = "development/writing-docs.md" },
   ] },
   { "Open the app" = "https://markusressel.github.io/localdeck-label-studio/" },
 ]

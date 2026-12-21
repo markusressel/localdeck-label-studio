@@ -21,10 +21,10 @@ src/
   utils/labelStyle.js         the style of a label: its overrides on top of the default styles
 ```
 
-**State.** `src/composables/useStore.js` holds the state of the app in one store, which every component gets with
-`useStore()`. Components keep only state that no other part needs, such as an open menu. The store doesn't read or download
-files and doesn't touch the page: the file dialog, the download, the drag image and messages are the work of the
-components and of `App.vue`.
+**State.** `src/composables/useStore.js` holds the state of the app in one store, which the parts of the screen get
+with `useStore()`; shared components get props. Components keep only state that no other part needs, such as an open
+menu. The store doesn't read or download files and doesn't touch the page: the file dialog, the download, the drag
+image and messages are the work of the components and of `App.vue`.
 
 **Labels and decks.** A label knows nothing about keys. Each deck maps the position of a key to the `id` of a label
 (`slots: { "0": "<label id>" }`), so one label can be on several keys and decks. A style setting of a label that is
@@ -66,5 +66,4 @@ just docs          # build into site/; a broken link or anchor fails
 just docs-serve    # preview on http://localhost:8001, rebuilt on every change
 ```
 
-The rules for writing these pages are in the sections "Documentation" and "Writing docs" of
-[AGENTS.md](https://github.com/markusressel/localdeck-label-studio/blob/main/AGENTS.md).
+The rules for these pages are in [Writing the documentation](writing-docs.md).
