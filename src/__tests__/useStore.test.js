@@ -196,39 +196,10 @@ describe('useStore', () => {
     expect(store.labels.value[0].textColor).toBe('#000000')
   })
 
-  it('handles drag and drop logic for labels', () => {
-    const id1 = store.addLabel({ text: 'Drag Me' })
-    const id2 = store.addLabel({ text: 'Deck Label' }, 0)
-
-    // Test drop on deck slot
-    store.onDragStart(
-      { dataTransfer: { setData: () => {}, effectAllowed: '' } },
-      { id: id1 },
-      'library',
-    )
-    store.onDropDeckSlot(
-      { dataTransfer: { getData: (k) => (k === 'text/plain' ? id1 : 'library') } },
-      1,
-    )
-
-    // A library label dropped onto a deck slot should duplicate/stamp it
-    expect(store.labels.value).toHaveLength(2)
-    expect(store.activeDeck.value.slots[1]).toBe(id1)
-
-    // Test moving a deck label to another deck slot
-    store.onDragStart({ dataTransfer: { setData: () => {}, effectAllowed: '' } }, { id: id2 }, '0')
-    store.onDropDeckSlot({ dataTransfer: { getData: (k) => (k === 'text/plain' ? id2 : '0') } }, 3)
-
-    // It should move, not stamp
-    expect(store.labels.value).toHaveLength(2)
-    expect(store.activeDeck.value.slots[0]).toBeUndefined()
-    expect(store.activeDeck.value.slots[3]).toBe(id2)
-  })
-
   it('swaps two deck labels when dropping onto an occupied slot', () => {
     const a = store.addLabel({ text: 'A' }, 0)
     const b = store.addLabel({ text: 'B' }, 1)
-    store.onDropDeckSlot({ dataTransfer: { getData: (k) => (k === 'text/plain' ? a : '0') } }, 1)
+    store.placeLabelInSlot(a, 1, 0)
     expect(store.activeDeck.value.slots[0]).toBe(b)
     expect(store.activeDeck.value.slots[1]).toBe(a)
   })
@@ -358,12 +329,5 @@ describe('useStore', () => {
     await nextTick()
     expect(store.preview2dTranslucency.value).toBe(0.2)
     expect(store.preview2dFalloff.value).toBe(8)
-  })
-
-  it('ignores a drop on a key that comes neither from the library nor from a key', () => {
-    const a = store.addLabel({ text: 'A' }, 0)
-    const b = store.addLabel({ text: 'B' }, 1)
-    store.onDropDeckSlot({ dataTransfer: { getData: (k) => (k === 'text/plain' ? a : '') } }, 1)
-    expect(store.activeDeck.value.slots).toEqual({ 0: a, 1: b })
   })
 })

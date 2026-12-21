@@ -1,0 +1,260 @@
+<script setup>
+import { computed, ref } from 'vue'
+import { Icon } from '@iconify/vue'
+import { capSizeStyle } from '../../utils/capSize.js'
+import CustomInput from '../CustomInput.vue'
+import CustomSlider from '../CustomSlider.vue'
+import LabelTile from './LabelTile.vue'
+
+const zoom = defineModel('zoom', { type: Number, required: true })
+const isDragging = defineModel('isDragging', { type: Boolean, required: true })
+const dropTarget = defineModel('dropTarget', {
+  type: /** @type {import('vue').PropType<string | null>} */ (String),
+  default: null,
+})
+
+const { labels, preview } = defineProps({
+  labels: {
+    type: /** @type {import('vue').PropType<Record<string, any>[]>} */ (Array),
+    required: true,
+  },
+  selectedId: { type: String, default: null },
+  // A Set of the ids of the labels on the keys of the deck, which are marked
+  idsOnKeys: { type: Set, required: true },
+  // See LabelTile.vue
+  preview: {
+    type: /** @type {import('vue').PropType<{ width: number, height: number, globals: Record<string, any> }>} */ (
+      Object
+    ),
+    required: true,
+  },
+})
+
+// select(label), add(), fillDeck(), reorder(labelId, targetLabelId). moveContent: see LabelPreview.vue
+const emit = defineEmits(['select', 'add', 'fillDeck', 'reorder', 'moveContent'])
+
+const MIN_ZOOM = 1
+const MAX_ZOOM = 6
+const ZOOM_STEP = 0.5
+const zoomBy = (step) => {
+  zoom.value = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom.value + step))
+}
+
+const addButtonStyle = computed(() => capSizeStyle(preview.width, preview.height, zoom.value))
+
+const search = ref('')
+const foundLabels = computed(() => {
+  const query = search.value.toLowerCase().trim()
+  if (!query) return labels
+  const matches = (value) => value && value.toLowerCase().includes(query)
+  return labels.filter((l) => matches(l.text) || matches(l.icon))
+})
+</script>
+
+<template>
+  <div class="library-panel">
+    <div class="section-header">
+      <h2>Label Library</h2>
+      <span class="badge">{{ labels.length }} items</span>
+
+      <div class="library-search">
+        <CustomInput
+          v-model="search"
+          aria-label="Search labels"
+          placeholder="Search labels..."
+          icon="mdi:magnify"
+          @keydown.esc="search = ''"
+        />
+      </div>
+
+      <button
+        type="button"
+        class="fill-btn"
+        title="Put labels that are not on this deck yet onto its empty keys"
+        @click="emit('fillDeck')"
+      >
+        <Icon icon="mdi:playlist-plus" /> Fill Empty Deck Slots
+      </button>
+
+      <div class="spacer"></div>
+      <div class="zoom-controls">
+        <button
+          type="button"
+          class="plain-btn"
+          title="Zoom out"
+          aria-label="Zoom out"
+          @click="zoomBy(-ZOOM_STEP)"
+        >
+          <Icon icon="mdi:magnify-minus" />
+        </button>
+        <div class="zoom-slider" title="Zoom Level">
+          <CustomSlider v-model="zoom" :min="MIN_ZOOM" :max="MAX_ZOOM" :step="ZOOM_STEP" />
+        </div>
+        <button
+          type="button"
+          class="plain-btn"
+          title="Zoom in"
+          aria-label="Zoom in"
+          @click="zoomBy(ZOOM_STEP)"
+        >
+          <Icon icon="mdi:magnify-plus" />
+        </button>
+        <span class="zoom-text">{{ zoom }}x</span>
+      </div>
+    </div>
+
+    <div class="interactive-grid">
+      <LabelTile
+        v-for="label in foundLabels"
+        :key="label.id"
+        v-model:is-dragging="isDragging"
+        v-model:drop-target="dropTarget"
+        class="grid-item-wrapper"
+        :class="{ 'is-in-preview': idsOnKeys.has(label.id) }"
+        :label="label"
+        :preview="preview"
+        :scale="zoom"
+        :is-selected="selectedId === label.id"
+        :drop-id="'lib-' + label.id"
+        @click="emit('select', label)"
+        @drop-label="emit('reorder', $event.labelId, label.id)"
+        @move-content="(labelId, changes) => emit('moveContent', labelId, changes)"
+      />
+
+      <button
+        type="button"
+        class="add-grid-item"
+        :style="addButtonStyle"
+        title="Add new label to library"
+        aria-label="Add new label to library"
+        @click="emit('add')"
+      >
+        <Icon icon="mdi:plus" />
+      </button>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.section-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--card-border);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: color-mix(in srgb, var(--slate-900) 90%, transparent);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.section-header h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.badge {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 0.2rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.library-search {
+  margin-left: 1rem;
+  width: 200px;
+}
+
+.fill-btn {
+  background: transparent;
+  color: var(--primary);
+  border: 1px dashed var(--primary);
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: 0.5rem;
+}
+.fill-btn:hover {
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.zoom-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.25rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--card-border);
+}
+
+.zoom-controls .plain-btn {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+}
+
+.zoom-slider {
+  width: 100px;
+}
+
+.zoom-text {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  min-width: 3ch;
+  text-align: right;
+}
+
+.interactive-grid {
+  padding: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  align-content: flex-start;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.grid-item-wrapper.is-in-preview {
+  outline: 2px solid color-mix(in srgb, var(--primary) 60%, transparent);
+  outline-offset: 4px;
+}
+
+.grid-item-wrapper:hover {
+  transform: scale(1.02);
+}
+
+.grid-item-wrapper.is-selected {
+  outline: 3px solid var(--primary);
+  outline-offset: 4px;
+}
+
+.add-grid-item {
+  padding: 0;
+  box-shadow: none;
+  border: 2px dashed var(--card-border);
+  border-radius: 6px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: all 0.2s;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.add-grid-item:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
+}
+.add-grid-item svg {
+  font-size: 1.5rem;
+}
+</style>

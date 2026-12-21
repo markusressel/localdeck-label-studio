@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { useStore } from '../composables/useStore.js'
 import { useProjectFile, PROJECT_FILE_NAME } from '../composables/useProjectFile.js'
-import { setDragGhost } from '../components/dragGhost.js'
+import { setDragGhost } from '../components/deckWorkspace/dragGhost.js'
 
 describe('the Export button', () => {
   afterEach(() => {

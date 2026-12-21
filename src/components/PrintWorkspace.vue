@@ -18,6 +18,7 @@ const {
   labelWidth,
   labelHeight,
   labelMaterial,
+  globalStyle,
   darkRoom,
   paperDimensions,
   totalPrintSlots,
@@ -28,6 +29,7 @@ const {
   tickDeck,
   syncPrintGrid,
   movePrintLabels,
+  updateLabel,
   printLabels,
 } = useStore()
 
@@ -77,11 +79,13 @@ watch(previewMode, (isOpen) => {
         :height="labelHeight"
         :scale="printZoom"
         :material="labelMaterial"
+        :globals="globalStyle"
         print-mode
         :dark-room="darkRoom"
         draggable="true"
         @dragstart="onPrintDragStart($event, labelId, index)"
         @dragend="onPrintDragEnd"
+        @move-content="updateLabel"
       />
     </PrintSheet>
 

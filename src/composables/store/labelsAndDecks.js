@@ -6,7 +6,7 @@ import { clampDeckSize } from '../../utils/projectFormat.js'
 
 /**
  * The labels, the decks with the labels on their keys, the selected label and
- * the drag and drop between the label library and the keys.
+ * the moves of labels between the label library and the keys.
  */
 export function createLabelsAndDecks() {
   const labels = ref([])
@@ -211,39 +211,8 @@ export function createLabelsAndDecks() {
     labels.value.splice(targetIndex, 0, draggedLabel)
   }
 
-  // Drag and drop between the label library and the keys. The drag image is
-  // UI work: DeckWorkspace sets it (components/dragGhost.js).
+  // Whether a label is dragged between the label library and the keys
   const isDragging = ref(false)
-  const dragOverTarget = ref(null)
-
-  const onDragStart = (e, label, source = 'library') => {
-    isDragging.value = true
-    e.dataTransfer.setData('text/plain', label.id)
-    e.dataTransfer.setData('source', source)
-    e.dataTransfer.effectAllowed = 'move'
-  }
-
-  const onDragEnd = () => {
-    isDragging.value = false
-    dragOverTarget.value = null
-  }
-
-  const onDropDeckSlot = (e, targetSlotIndex) => {
-    dragOverTarget.value = null
-    const draggedId = e.dataTransfer.getData('text/plain')
-    if (!draggedId) return
-    const source = e.dataTransfer.getData('source')
-    const fromSlot = source === 'library' ? null : Number.parseInt(source, 10)
-    // A drag without a known source (not from the library or a key) is ignored
-    if (Number.isNaN(fromSlot)) return
-    placeLabelInSlot(draggedId, targetSlotIndex, fromSlot)
-  }
-
-  const onDropLibrary = (e, targetLabel) => {
-    dragOverTarget.value = null
-    const draggedId = e.dataTransfer.getData('text/plain')
-    if (draggedId) moveLibraryLabel(draggedId, targetLabel.id)
-  }
 
   return {
     onSlotsMoved,
@@ -272,10 +241,5 @@ export function createLabelsAndDecks() {
     clearSlot,
     moveLibraryLabel,
     isDragging,
-    dragOverTarget,
-    onDragStart,
-    onDragEnd,
-    onDropDeckSlot,
-    onDropLibrary,
   }
 }
