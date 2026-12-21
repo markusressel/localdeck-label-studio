@@ -4,21 +4,20 @@ import { useCheckedModel } from './formControls/useCheckedModel.js'
 
 const model = defineModel({
   type: /** @type {import('vue').PropType<boolean | any[]>} */ ([Boolean, Array]),
-  default: false
+  default: false,
 })
 
 const { value, indeterminate } = defineProps({
   value: {
     type: [String, Number, Boolean, Object],
-    default: null
+    default: null,
   },
   // Some but not all children checked: shows [-] and reads as "mixed"
   indeterminate: {
     type: Boolean,
-    default: false
-  }
+    default: false,
+  },
 })
-
 
 const { isChecked, toggle } = useCheckedModel(model, () => value)
 </script>
@@ -89,5 +88,11 @@ const { isChecked, toggle } = useCheckedModel(model, () => value)
   border-color: var(--primary);
 }
 
-.icon-wrapper { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
 </style>

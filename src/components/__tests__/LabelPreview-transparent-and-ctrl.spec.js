@@ -3,12 +3,21 @@ import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import LabelPreview from '../LabelPreview.vue'
 
-const globals = { lightColor: '#ff0000', lightBrightness: 80, textSize: 10, textColor: '#000000', iconSize: 24, iconColor: '#000000', backgroundColor: '#000000' }
+const globals = {
+  lightColor: '#ff0000',
+  lightBrightness: 80,
+  textSize: 10,
+  textColor: '#000000',
+  iconSize: 24,
+  iconColor: '#000000',
+  backgroundColor: '#000000',
+}
 
-const mountPreview = (label, printMode = false) => mount(LabelPreview, {
-  props: { label: { id: 'l1', ...label }, width: 14, height: 14, globals, printMode },
-  attachTo: document.body
-})
+const mountPreview = (label, printMode = false) =>
+  mount(LabelPreview, {
+    props: { label: { id: 'l1', ...label }, width: 14, height: 14, globals, printMode },
+    attachTo: document.body,
+  })
 
 describe('LabelPreview.vue transparent colors', () => {
   let wrapper
@@ -17,7 +26,10 @@ describe('LabelPreview.vue transparent colors', () => {
   // mix-blend-mode has no "destination-out": browsers dropped it and drew the text black
   for (const printMode of [false, true]) {
     it(`draws a transparent text and icon unprinted (white)${printMode ? ' in print mode' : ''}`, () => {
-      wrapper = mountPreview({ text: 'Lamp', icon: 'mdi:home', textColor: '#00000000', iconColor: 'transparent' }, printMode)
+      wrapper = mountPreview(
+        { text: 'Lamp', icon: 'mdi:home', textColor: '#00000000', iconColor: 'transparent' },
+        printMode,
+      )
       const text = wrapper.find('.label-text').element.style
       const icon = wrapper.find('.label-icon-container').element.style
       expect(text.color).toBe('rgb(255, 255, 255)')
@@ -36,7 +48,7 @@ describe('LabelPreview.vue transparent colors', () => {
 describe('LabelPreview.vue Ctrl key', () => {
   const wrappers = []
   afterEach(() => {
-    wrappers.splice(0).forEach(w => w.unmount())
+    wrappers.splice(0).forEach((w) => w.unmount())
     vi.restoreAllMocks()
   })
 

@@ -10,7 +10,13 @@ describe('DeckWorkspace.vue Delete key', () => {
   let labelId
 
   beforeEach(async () => {
-    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    )
     store = useStore()
     store.previewMode.value = false
     store.labels.value = []
@@ -30,7 +36,8 @@ describe('DeckWorkspace.vue Delete key', () => {
     vi.unstubAllGlobals()
   })
 
-  const press = (key, target = document.body) => target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+  const press = (key, target = document.body) =>
+    target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
   const clickKey = (index) => wrapper.findAll('.device-slot')[index].trigger('click')
 
   it('empties the key the user clicked, not another key with the same label', async () => {

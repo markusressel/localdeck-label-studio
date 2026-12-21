@@ -26,28 +26,86 @@ const contentRef = useTemplateRef('contentRef')
 const searchQuery = ref(model.value ?? '')
 const isSearching = ref(false)
 const popularIcons = [
-  'mdi:home', 'mdi:lock', 'mdi:settings', 'mdi:account', 'mdi:camera',
-  'mdi:heart', 'mdi:star', 'mdi:check', 'mdi:close', 'mdi:menu',
-  'mdi:magnify', 'mdi:power', 'mdi:play', 'mdi:pause', 'mdi:stop', 'mdi:lightbulb'
+  'mdi:home',
+  'mdi:lock',
+  'mdi:settings',
+  'mdi:account',
+  'mdi:camera',
+  'mdi:heart',
+  'mdi:star',
+  'mdi:check',
+  'mdi:close',
+  'mdi:menu',
+  'mdi:magnify',
+  'mdi:power',
+  'mdi:play',
+  'mdi:pause',
+  'mdi:stop',
+  'mdi:lightbulb',
 ]
 const iconifyResults = shallowRef([...popularIcons])
 
 const popularIconsFuse = new Fuse(popularIcons, {
   threshold: 0.4,
-  distance: 100
+  distance: 100,
 })
 
 const popularEmojis = [
-  '😀','😂','😊','😍','😎','😭','😡','🤔','👍','👎','👏','🙌','🤝','🔥','✨','🌟',
-  '❤️','💔','💯','✅','❌','🛑','⚠️','🚀','🛸','🚗','🏠','💻','📱','⌨️','🖱️','🎧',
-  '🎮','🎵','🍔','🍕','☕','🍺','🎉','🎁','📅','⏰','💡','🔋','⚙️','🔧','🔒','🔓'
+  '😀',
+  '😂',
+  '😊',
+  '😍',
+  '😎',
+  '😭',
+  '😡',
+  '🤔',
+  '👍',
+  '👎',
+  '👏',
+  '🙌',
+  '🤝',
+  '🔥',
+  '✨',
+  '🌟',
+  '❤️',
+  '💔',
+  '💯',
+  '✅',
+  '❌',
+  '🛑',
+  '⚠️',
+  '🚀',
+  '🛸',
+  '🚗',
+  '🏠',
+  '💻',
+  '📱',
+  '⌨️',
+  '🖱️',
+  '🎧',
+  '🎮',
+  '🎵',
+  '🍔',
+  '🍕',
+  '☕',
+  '🍺',
+  '🎉',
+  '🎁',
+  '📅',
+  '⏰',
+  '💡',
+  '🔋',
+  '⚙️',
+  '🔧',
+  '🔒',
+  '🔓',
 ]
 const displayedEmojis = shallowRef([...popularEmojis])
 
 const emojiFuse = new Fuse(searchEmojis(''), {
   keys: ['name'],
   threshold: 0.4,
-  distance: 100
+  distance: 100,
 })
 
 const isIconName = (str) => /^[a-z0-9]+(-[a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$/.test(str)
@@ -61,7 +119,7 @@ const {
   isOpen,
   style: dropdownStyle,
   open,
-  close
+  close,
 } = usePopover({
   anchorRef: pickerRef,
   popoverRef: dropdownRef,
@@ -79,7 +137,7 @@ const {
     cancelSearch()
     resetResults()
     setQuerySilently(model.value)
-  }
+  },
 })
 
 const onFocus = () => {
@@ -115,12 +173,15 @@ const searchIconify = async (query) => {
   const seq = ++searchSeq
 
   // Fuzzy search ALL emojis locally
-  displayedEmojis.value = emojiFuse.search(query).map(result => result.item.emoji).slice(0, MAX_EMOJI_MATCHES)
+  displayedEmojis.value = emojiFuse
+    .search(query)
+    .map((result) => result.item.emoji)
+    .slice(0, MAX_EMOJI_MATCHES)
 
   if (query.length < MIN_ICONIFY_QUERY) return
 
   // Instantly show local fuzzy matches for popular icons while waiting for API
-  const localIconMatches = popularIconsFuse.search(query).map(r => r.item)
+  const localIconMatches = popularIconsFuse.search(query).map((r) => r.item)
   if (localIconMatches.length > 0) {
     iconifyResults.value = localIconMatches
   }
@@ -129,7 +190,10 @@ const searchIconify = async (query) => {
   const controller = new AbortController()
   searchController = controller
   try {
-    const res = await fetch(`https://api.iconify.design/search?query=${encodeURIComponent(query)}&limit=${ICONIFY_LIMIT}`, { signal: controller.signal })
+    const res = await fetch(
+      `https://api.iconify.design/search?query=${encodeURIComponent(query)}&limit=${ICONIFY_LIMIT}`,
+      { signal: controller.signal },
+    )
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const data = await res.json()
     if (seq !== searchSeq) return
@@ -211,7 +275,7 @@ const onInputKeydown = (e) => {
     open()
     return
   }
-  /** @type {HTMLElement} */ (dropdownRef.value?.querySelector('.icon-cell'))?.focus()
+  ;/** @type {HTMLElement} */ (dropdownRef.value?.querySelector('.icon-cell'))?.focus()
 }
 
 onBeforeUnmount(cancelSearch)
@@ -232,59 +296,67 @@ onBeforeUnmount(cancelSearch)
     />
 
     <Teleport to="body">
-    <div
-      v-if="isOpen"
-      ref="dropdownRef"
-      class="picker-dropdown"
-      :style="dropdownStyle"
-      role="dialog"
-      aria-label="Icon library"
-    >
-      <div class="dropdown-header">
-        <div class="dropdown-title">
-          <span class="header-label">Icon Library</span>
-          <Icon v-if="isSearching" icon="mdi:loading" class="spin-animation searching-icon" />
+      <div
+        v-if="isOpen"
+        ref="dropdownRef"
+        class="picker-dropdown"
+        :style="dropdownStyle"
+        role="dialog"
+        aria-label="Icon library"
+      >
+        <div class="dropdown-header">
+          <div class="dropdown-title">
+            <span class="header-label">Icon Library</span>
+            <Icon v-if="isSearching" icon="mdi:loading" class="spin-animation searching-icon" />
+          </div>
+          <button
+            type="button"
+            class="close-btn"
+            aria-label="Close"
+            title="Close"
+            @click.prevent="close()"
+          >
+            <Icon icon="mdi:close" />
+          </button>
         </div>
-        <button type="button" class="close-btn" aria-label="Close" title="Close" @click.prevent="close()">
-          <Icon icon="mdi:close" />
-        </button>
-      </div>
-      <div ref="contentRef" class="dropdown-content">
-        <div v-if="displayedEmojis.length > 0">
-          <div class="section-headline">{{ searchQuery && searchQuery.length > 1 ? 'Matching Emojis' : 'Emojis' }}</div>
-          <div class="icon-grid emoji-grid">
+        <div ref="contentRef" class="dropdown-content">
+          <div v-if="displayedEmojis.length > 0">
+            <div class="section-headline">
+              {{ searchQuery && searchQuery.length > 1 ? 'Matching Emojis' : 'Emojis' }}
+            </div>
+            <div class="icon-grid emoji-grid">
+              <button
+                v-for="emoji in displayedEmojis"
+                :key="emoji"
+                type="button"
+                class="icon-cell emoji-cell"
+                :aria-label="emoji"
+                @click.prevent="selectIcon(emoji)"
+              >
+                {{ emoji }}
+              </button>
+            </div>
+          </div>
+
+          <div class="section-headline mt-3">Iconify Icons</div>
+          <div v-if="iconifyResults.length === 0 && !isSearching" class="empty-state">
+            Type to search icons (e.g. 'home', 'arrow', 'user')...
+          </div>
+          <div v-else class="icon-grid">
             <button
-              v-for="emoji in displayedEmojis"
-              :key="emoji"
+              v-for="icon in iconifyResults"
+              :key="icon"
               type="button"
-              class="icon-cell emoji-cell"
-              :aria-label="emoji"
-              @click.prevent="selectIcon(emoji)"
+              class="icon-cell"
+              :title="icon"
+              :aria-label="icon"
+              @click.prevent="selectIcon(icon)"
             >
-              {{ emoji }}
+              <Icon :icon="icon" />
             </button>
           </div>
         </div>
-
-        <div class="section-headline mt-3">Iconify Icons</div>
-        <div v-if="iconifyResults.length === 0 && !isSearching" class="empty-state">
-          Type to search icons (e.g. 'home', 'arrow', 'user')...
-        </div>
-        <div v-else class="icon-grid">
-          <button
-            v-for="icon in iconifyResults"
-            :key="icon"
-            type="button"
-            class="icon-cell"
-            :title="icon"
-            :aria-label="icon"
-            @click.prevent="selectIcon(icon)"
-          >
-            <Icon :icon="icon" />
-          </button>
-        </div>
       </div>
-    </div>
     </Teleport>
   </div>
 </template>
@@ -303,7 +375,7 @@ onBeforeUnmount(cancelSearch)
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   border-radius: 8px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
   z-index: 1000;
   display: flex;
   flex-direction: column;
@@ -315,7 +387,7 @@ onBeforeUnmount(cancelSearch)
   align-items: center;
   padding: 0.5rem 0.75rem;
   border-bottom: 1px solid var(--card-border);
-  background: rgba(0,0,0,0.2);
+  background: rgba(0, 0, 0, 0.2);
   flex-shrink: 0;
 }
 
@@ -415,6 +487,12 @@ onBeforeUnmount(cancelSearch)
   font-size: 0.85rem;
   padding: 1rem 0;
 }
-.spin-animation { animation: spin 1s linear infinite; }
-@keyframes spin { 100% { transform: rotate(360deg); } }
+.spin-animation {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  100% {
+    transform: rotate(360deg);
+  }
+}
 </style>

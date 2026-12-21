@@ -12,9 +12,8 @@ const { min, max, defaultVal, step, ariaLabel } = defineProps({
   defaultVal: { type: Number, default: undefined },
   step: { type: Number, default: 1 },
   // The name of the field for screen readers
-  ariaLabel: { type: String, default: undefined }
+  ariaLabel: { type: String, default: undefined },
 })
-
 
 const currentVal = () => {
   if (model.value !== null && model.value !== undefined) return model.value
@@ -59,12 +58,19 @@ const onBlur = (e) => {
   if (val !== model.value) model.value = val
   e.target.value = val
 }
-
 </script>
 
 <template>
   <div class="number-stepper" @wheel.prevent="handleWheel">
-    <button type="button" class="stepper-btn" tabindex="-1" aria-label="Increase" @click.prevent="increment"><Icon icon="mdi:chevron-up" /></button>
+    <button
+      type="button"
+      class="stepper-btn"
+      tabindex="-1"
+      aria-label="Increase"
+      @click.prevent="increment"
+    >
+      <Icon icon="mdi:chevron-up" />
+    </button>
     <input
       class="stepper-value"
       type="number"
@@ -76,7 +82,15 @@ const onBlur = (e) => {
       @input="onInput"
       @blur="onBlur"
     />
-    <button type="button" class="stepper-btn" tabindex="-1" aria-label="Decrease" @click.prevent="decrement"><Icon icon="mdi:chevron-down" /></button>
+    <button
+      type="button"
+      class="stepper-btn"
+      tabindex="-1"
+      aria-label="Decrease"
+      @click.prevent="decrement"
+    >
+      <Icon icon="mdi:chevron-down" />
+    </button>
   </div>
 </template>
 
@@ -85,7 +99,7 @@ const onBlur = (e) => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: rgba(0,0,0,0.15);
+  background: rgba(0, 0, 0, 0.15);
   border: 1px solid var(--card-border);
   border-radius: 8px;
   width: 42px;
@@ -107,12 +121,12 @@ const onBlur = (e) => {
 }
 
 .stepper-btn:hover {
-  background: rgba(255,255,255,0.1);
+  background: rgba(255, 255, 255, 0.1);
   color: var(--text-main);
 }
 
 .stepper-btn:active {
-  background: rgba(255,255,255,0.2);
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .stepper-value {
@@ -127,8 +141,10 @@ const onBlur = (e) => {
   font-family: inherit;
   -moz-appearance: textfield;
 }
-.stepper-value:focus { outline: none; }
-.stepper-value::-webkit-inner-spin-button, 
+.stepper-value:focus {
+  outline: none;
+}
+.stepper-value::-webkit-inner-spin-button,
 .stepper-value::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;

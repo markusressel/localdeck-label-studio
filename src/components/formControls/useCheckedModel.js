@@ -8,7 +8,9 @@ import { computed, toValue } from 'vue'
  * @param {import('vue').MaybeRefOrGetter<any>} value
  */
 export function useCheckedModel(model, value) {
-  const isChecked = computed(() => (Array.isArray(model.value) ? model.value.includes(toValue(value)) : !!model.value))
+  const isChecked = computed(() =>
+    Array.isArray(model.value) ? model.value.includes(toValue(value)) : !!model.value,
+  )
 
   const toggle = () => {
     const checked = !isChecked.value
@@ -16,7 +18,7 @@ export function useCheckedModel(model, value) {
       model.value = checked
       return
     }
-    const others = model.value.filter(v => v !== toValue(value))
+    const others = model.value.filter((v) => v !== toValue(value))
     model.value = checked ? [...others, toValue(value)] : others
   }
 

@@ -7,7 +7,7 @@ const createMemoryStorage = () => {
   return {
     getItem: (key) => (data.has(key) ? data.get(key) : null),
     setItem: (key, value) => data.set(key, String(value)),
-    removeItem: (key) => data.delete(key)
+    removeItem: (key) => data.delete(key),
   }
 }
 
@@ -32,26 +32,26 @@ describe('labels hidden on a smaller deck', () => {
   })
 
   it('lists only visible keys under the deck in the print checklist', () => {
-    const deckItems = store.printChecklistItems.value.filter(i => i.id.startsWith('deck-'))
-    expect(deckItems.map(i => i.labelId)).toEqual([visibleId])
+    const deckItems = store.printChecklistItems.value.filter((i) => i.id.startsWith('deck-'))
+    expect(deckItems.map((i) => i.labelId)).toEqual([visibleId])
   })
 
   it('lists a label that is only on hidden keys as unused', () => {
-    const unused = store.printChecklistItems.value.filter(i => i.category === 'Library (Unused)')
-    expect(unused.map(i => i.labelId)).toEqual([hiddenId])
+    const unused = store.printChecklistItems.value.filter((i) => i.category === 'Library (Unused)')
+    expect(unused.map((i) => i.labelId)).toEqual([hiddenId])
   })
 
   it('lists the hidden key again when the deck grows', () => {
     store.matrixHeight.value = 4
-    const deckItems = store.printChecklistItems.value.filter(i => i.id.startsWith('deck-'))
-    expect(deckItems.map(i => i.labelId)).toEqual([visibleId, hiddenId])
+    const deckItems = store.printChecklistItems.value.filter((i) => i.id.startsWith('deck-'))
+    expect(deckItems.map((i) => i.labelId)).toEqual([visibleId, hiddenId])
   })
 
   it('drops a ticked hidden key from the printed labels', () => {
     store.matrixHeight.value = 4
-    store.selectedPrintIds.value = store.printChecklistItems.value.map(i => i.id)
+    store.selectedPrintIds.value = store.printChecklistItems.value.map((i) => i.id)
     store.matrixHeight.value = 3
-    expect(store.explicitlyPrintedLabels.value.map(i => i.labelId)).toEqual([visibleId])
+    expect(store.explicitlyPrintedLabels.value.map((i) => i.labelId)).toEqual([visibleId])
   })
 
   it('fills empty keys with labels that are only on hidden keys', () => {

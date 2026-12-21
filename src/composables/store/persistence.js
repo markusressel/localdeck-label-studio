@@ -1,5 +1,10 @@
 import { ref, watch } from 'vue'
-import { STATE_VERSION, isProjectObject, normalizeProject, parseProject } from '../../utils/projectFormat.js'
+import {
+  STATE_VERSION,
+  isProjectObject,
+  normalizeProject,
+  parseProject,
+} from '../../utils/projectFormat.js'
 import { generateId } from '../../utils/ids.js'
 
 const STORAGE_KEY = 'localdeck-labels'
@@ -20,8 +25,13 @@ export const AUTOSAVE_DELAY = 500
  * @param {Window | null} [deps.lifecycleTarget] - saves a scheduled autosave when this window hides or unloads
  */
 export function createPersistence({
-  storage, persistedSettings, decks, activeDeckId, labels,
-  saveDelay = AUTOSAVE_DELAY, lifecycleTarget = globalThis.window
+  storage,
+  persistedSettings,
+  decks,
+  activeDeckId,
+  labels,
+  saveDelay = AUTOSAVE_DELAY,
+  lifecycleTarget = globalThis.window,
 }) {
   // Replaces the whole project, labels included; throws and changes nothing if
   // `data` is not a project. Migrates and repairs `data` in place
@@ -58,8 +68,10 @@ export function createPersistence({
     version: STATE_VERSION,
     decks: decks.value,
     activeDeckId: activeDeckId.value,
-    ...Object.fromEntries(Object.entries(persistedSettings).map(([key, setting]) => [key, setting.value])),
-    labels: labels.value
+    ...Object.fromEntries(
+      Object.entries(persistedSettings).map(([key, setting]) => [key, setting.value]),
+    ),
+    labels: labels.value,
   })
 
   /** The project file of Export, as JSON text. */
@@ -105,7 +117,9 @@ export function createPersistence({
     if (pendingSave !== null) saveState()
   }
 
-  watch([decks, activeDeckId, labels, ...Object.values(persistedSettings)], scheduleSave, { deep: true })
+  watch([decks, activeDeckId, labels, ...Object.values(persistedSettings)], scheduleSave, {
+    deep: true,
+  })
 
   // Closing or reloading the page, or leaving the tab (the last moment that
   // mobile browsers report reliably), saves what is still scheduled
@@ -125,6 +139,6 @@ export function createPersistence({
     loadStateFromObject,
     getStateObject,
     exportProject,
-    importProject
+    importProject,
   }
 }

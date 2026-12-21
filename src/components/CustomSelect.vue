@@ -6,15 +6,17 @@ import { usePopover } from './popover/usePopover.js'
 // any type, as the values of the options
 const model = defineModel({
   type: /** @type {import('vue').PropType<string | number | null>} */ (null),
-  default: null
+  default: null,
 })
 
 const { options } = defineProps({
   // [{ value, label }]; a value of null stands for an unset modelValue too
   options: {
-    type: /** @type {import('vue').PropType<{ value: string | number | null, label: string }[]>} */ (Array),
-    required: true
-  }
+    type: /** @type {import('vue').PropType<{ value: string | number | null, label: string }[]>} */ (
+      Array
+    ),
+    required: true,
+  },
 })
 
 const LIST_GAP = 4
@@ -28,8 +30,8 @@ const dropdownRef = useTemplateRef('dropdownRef')
 // The option the arrow keys are on
 const activeIndex = ref(-1)
 
-const selectedValue = computed(() => model.value === undefined ? null : model.value)
-const selectedIndex = computed(() => options.findIndex(o => o.value === selectedValue.value))
+const selectedValue = computed(() => (model.value === undefined ? null : model.value))
+const selectedIndex = computed(() => options.findIndex((o) => o.value === selectedValue.value))
 
 const currentLabel = computed(() => {
   const opt = options[selectedIndex.value]
@@ -42,14 +44,14 @@ const {
   isOpen,
   style: dropdownStyle,
   open: openPopover,
-  close
+  close,
 } = usePopover({
   anchorRef: wrapperRef,
   popoverRef: dropdownRef,
   gap: LIST_GAP,
   align: 'start',
   matchWidth: true,
-  focusTarget: () => triggerRef.value
+  focusTarget: () => triggerRef.value,
 })
 
 const scrollActiveIntoView = () => {
@@ -60,7 +62,8 @@ const scrollActiveIntoView = () => {
 const open = async () => {
   activeIndex.value = Math.max(0, selectedIndex.value)
   // The list lives in <body>: it takes the font weight of the select, as it did inside it
-  if (wrapperRef.value) dropdownStyle.value.fontWeight = getComputedStyle(wrapperRef.value).fontWeight
+  if (wrapperRef.value)
+    dropdownStyle.value.fontWeight = getComputedStyle(wrapperRef.value).fontWeight
   await openPopover()
   await nextTick()
   scrollActiveIntoView()
@@ -103,10 +106,18 @@ const onKeydown = (e) => {
     return
   }
   switch (e.key) {
-    case 'ArrowDown': moveTo(activeIndex.value + 1); break
-    case 'ArrowUp': moveTo(activeIndex.value - 1); break
-    case 'Home': moveTo(0); break
-    case 'End': moveTo(options.length - 1); break
+    case 'ArrowDown':
+      moveTo(activeIndex.value + 1)
+      break
+    case 'ArrowUp':
+      moveTo(activeIndex.value - 1)
+      break
+    case 'Home':
+      moveTo(0)
+      break
+    case 'End':
+      moveTo(options.length - 1)
+      break
     case 'Enter':
     case ' ': {
       const opt = options[activeIndex.value]
@@ -114,9 +125,18 @@ const onKeydown = (e) => {
       else close()
       break
     }
-    case 'Tab': close(); return
+    case 'Tab':
+      close()
+      return
     default:
-      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && jumpToLetter(e.key.toLowerCase())) break
+      if (
+        e.key.length === 1 &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        jumpToLetter(e.key.toLowerCase())
+      )
+        break
       return
   }
   e.preventDefault()
@@ -157,7 +177,10 @@ const onKeydown = (e) => {
           role="option"
           class="custom-select-option"
           :aria-selected="opt.value === selectedValue"
-          :class="{ 'is-active': opt.value === selectedValue, 'is-highlighted': index === activeIndex }"
+          :class="{
+            'is-active': opt.value === selectedValue,
+            'is-highlighted': index === activeIndex,
+          }"
           @mousedown.prevent
           @mouseenter="activeIndex = index"
           @click.stop="select(opt.value)"

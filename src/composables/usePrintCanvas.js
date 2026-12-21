@@ -27,7 +27,7 @@ export function usePrintCanvas({ previewContentRef, paperSheetRef }) {
     paperDimensions,
     cols,
     rows,
-    syncPrintGrid
+    syncPrintGrid,
   } = useStore()
 
   const printDragTarget = ref(null)
@@ -47,7 +47,9 @@ export function usePrintCanvas({ previewContentRef, paperSheetRef }) {
   const onKeyDown = (e) => {
     if (e.code !== 'Space' || !previewMode.value) return
     const target = e.target
-    const onCanvas = target === document.body || target === document.documentElement ||
+    const onCanvas =
+      target === document.body ||
+      target === document.documentElement ||
       previewContentRef.value?.contains(target)
     if (!onCanvas) return
     e.preventDefault()
@@ -107,7 +109,9 @@ export function usePrintCanvas({ previewContentRef, paperSheetRef }) {
   // Entering print preview: default to printing the active deck, then fit and center the sheet
   watch(previewMode, async (newVal) => {
     if (newVal && selectedPrintIds.value.length === 0) {
-      selectedPrintIds.value = printChecklistItems.value.filter(item => item.groupId === `deck-${activeDeckId.value}`).map(item => item.id)
+      selectedPrintIds.value = printChecklistItems.value
+        .filter((item) => item.groupId === `deck-${activeDeckId.value}`)
+        .map((item) => item.id)
     }
     if (newVal) {
       syncPrintGrid()
@@ -128,12 +132,12 @@ export function usePrintCanvas({ previewContentRef, paperSheetRef }) {
     const anchorRow = Math.floor(slotIndex / cols.value)
 
     const payload = []
-    selectedPrintSlots.value.forEach(idx => {
+    selectedPrintSlots.value.forEach((idx) => {
       payload.push({
         id: printGrid.value[idx],
         sourceIdx: idx,
         dc: (idx % cols.value) - anchorCol,
-        dr: Math.floor(idx / cols.value) - anchorRow
+        dr: Math.floor(idx / cols.value) - anchorRow,
       })
     })
     e.dataTransfer.setData('application/json', JSON.stringify(payload))
@@ -180,7 +184,7 @@ export function usePrintCanvas({ previewContentRef, paperSheetRef }) {
         x: (s.left - sheetRect.left) / zoom,
         y: (s.top - sheetRect.top) / zoom,
         w: s.width / zoom,
-        h: s.height / zoom
+        h: s.height / zoom,
       })
     })
   }
@@ -196,7 +200,10 @@ export function usePrintCanvas({ previewContentRef, paperSheetRef }) {
       isPanning.value = true
       panStart.value = { x: e.clientX, y: e.clientY }
       if (previewContentRef.value) {
-        scrollStart.value = { x: previewContentRef.value.scrollLeft, y: previewContentRef.value.scrollTop }
+        scrollStart.value = {
+          x: previewContentRef.value.scrollLeft,
+          y: previewContentRef.value.scrollTop,
+        }
       }
       startTracking()
       return
@@ -241,7 +248,8 @@ export function usePrintCanvas({ previewContentRef, paperSheetRef }) {
 
       const newSelection = new Set(selectionBefore)
       for (const s of slotRects) {
-        if (minX < s.x + s.w && maxX > s.x && minY < s.y + s.h && maxY > s.y) newSelection.add(s.index)
+        if (minX < s.x + s.w && maxX > s.x && minY < s.y + s.h && maxY > s.y)
+          newSelection.add(s.index)
       }
       selectedPrintSlots.value = newSelection
     }
@@ -273,8 +281,8 @@ export function usePrintCanvas({ previewContentRef, paperSheetRef }) {
     nextTick(() => {
       // Keep the paper point under the cursor fixed while zooming
       const newPaperRect = paperSheetRef.value.getBoundingClientRect()
-      previewContentRef.value.scrollLeft += newPaperRect.left + (paperX * newZoom) - e.clientX
-      previewContentRef.value.scrollTop += newPaperRect.top + (paperY * newZoom) - e.clientY
+      previewContentRef.value.scrollLeft += newPaperRect.left + paperX * newZoom - e.clientX
+      previewContentRef.value.scrollTop += newPaperRect.top + paperY * newZoom - e.clientY
     })
   }
 
@@ -286,6 +294,6 @@ export function usePrintCanvas({ previewContentRef, paperSheetRef }) {
     onPrintDrop,
     onPrintDragEnd,
     startPanOrSelect,
-    handleZoom
+    handleZoom,
   }
 }

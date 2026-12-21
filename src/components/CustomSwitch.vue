@@ -3,16 +3,15 @@ import { useCheckedModel } from './formControls/useCheckedModel.js'
 
 const model = defineModel({
   type: /** @type {import('vue').PropType<boolean | any[]>} */ ([Boolean, Array]),
-  default: false
+  default: false,
 })
 
 const { value } = defineProps({
   value: {
     type: [String, Number, Boolean, Object],
-    default: null
-  }
+    default: null,
+  },
 })
-
 
 const { isChecked, toggle } = useCheckedModel(model, () => value)
 </script>
@@ -55,7 +54,9 @@ const { isChecked, toggle } = useCheckedModel(model, () => value)
   border-radius: 10px;
   background: var(--input-border);
   position: relative;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
   flex-shrink: 0;
   border: 1px solid transparent;
 }
@@ -76,8 +77,8 @@ const { isChecked, toggle } = useCheckedModel(model, () => value)
   position: absolute;
   top: 2px;
   left: 3px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-  transition: transform 0.2s cubic-bezier(0.4, 0.0, 0.2, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .custom-switch-wrapper.is-checked .switch-thumb {

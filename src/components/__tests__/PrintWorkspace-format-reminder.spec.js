@@ -7,7 +7,7 @@ describe('PrintWorkspace.vue print reminder', () => {
   it.each([
     ['A4', 'A4 (Portrait)'],
     ['A4-L', 'A4 (Landscape)'],
-    ['Letter', 'US Letter']
+    ['Letter', 'US Letter'],
   ])('names the paper format %s as the format list does', (format, name) => {
     const store = useStore()
     store.printFormat.value = format

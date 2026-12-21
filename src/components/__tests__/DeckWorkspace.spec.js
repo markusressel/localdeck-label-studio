@@ -9,7 +9,13 @@ describe('DeckWorkspace.vue', () => {
   let wrapper
 
   beforeEach(() => {
-    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    )
     store = useStore()
     store.previewMode.value = false
     store.labels.value = []
@@ -24,7 +30,8 @@ describe('DeckWorkspace.vue', () => {
   })
 
   const keys = () => wrapper.findAll('.device-slot')
-  const libraryTile = (text) => wrapper.findAll('.grid-item-wrapper').find(w => w.text().includes(text))
+  const libraryTile = (text) =>
+    wrapper.findAll('.grid-item-wrapper').find((w) => w.text().includes(text))
 
   it('shows one key per slot with its label and key number', async () => {
     const lamp = store.addLabel({ text: 'Lamp' })
@@ -66,7 +73,13 @@ describe('DeckWorkspace.vue deck dialogs', () => {
   let wrapper
 
   beforeEach(async () => {
-    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    )
     store = useStore()
     store.decks.value = [{ id: 'default', name: 'Main Deck', width: 6, height: 4, slots: {} }]
     store.activeDeckId.value = 'default'
@@ -81,7 +94,8 @@ describe('DeckWorkspace.vue deck dialogs', () => {
 
   const dialog = () => document.querySelector('[role="dialog"]')
   const dialogInput = () => dialog().querySelector('input')
-  const dialogButton = (text) => [...dialog().querySelectorAll('button')].find(b => b.textContent.trim() === text)
+  const dialogButton = (text) =>
+    [...dialog().querySelectorAll('button')].find((b) => b.textContent.trim() === text)
   const type = async (value) => {
     dialogInput().value = value
     dialogInput().dispatchEvent(new Event('input'))
@@ -122,6 +136,6 @@ describe('DeckWorkspace.vue deck dialogs', () => {
     expect(dialog().textContent).toContain('Second')
     dialogButton('Delete').click()
     await nextTick()
-    expect(store.decks.value.map(d => d.name)).toEqual(['Main Deck'])
+    expect(store.decks.value.map((d) => d.name)).toEqual(['Main Deck'])
   })
 })

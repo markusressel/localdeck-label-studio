@@ -8,8 +8,11 @@ const createCountingStorage = () => {
   const storage = {
     writes: 0,
     getItem: (key) => (data.has(key) ? data.get(key) : null),
-    setItem: (key, value) => { storage.writes++; data.set(key, String(value)) },
-    removeItem: (key) => data.delete(key)
+    setItem: (key, value) => {
+      storage.writes++
+      data.set(key, String(value))
+    },
+    removeItem: (key) => data.delete(key),
   }
   return storage
 }
@@ -22,7 +25,8 @@ const createFakeWindow = () => {
   return win
 }
 
-const savedTexts = (storage) => JSON.parse(storage.getItem('localdeck-labels')).labels.map(l => l.text)
+const savedTexts = (storage) =>
+  JSON.parse(storage.getItem('localdeck-labels')).labels.map((l) => l.text)
 
 // Saving writes the whole project, pictures included, so a change must not save
 // at once, e.g. on every key press; a scheduled save must not get lost either

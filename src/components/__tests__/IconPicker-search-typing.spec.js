@@ -10,7 +10,7 @@ const typeInto = async (input, text) => {
   }
 }
 
-const emittedValues = (wrapper) => (wrapper.emitted('update:modelValue') || []).map(e => e[0])
+const emittedValues = (wrapper) => (wrapper.emitted('update:modelValue') || []).map((e) => e[0])
 
 describe('IconPicker.vue search typing', () => {
   let wrapper
@@ -49,7 +49,7 @@ describe('IconPicker.vue search typing', () => {
   it.each([
     ['uses a full icon name typed in prefix:name form', 'mdi:lock'],
     ['uses a pasted emoji', '🚀'],
-    ['removes the icon when the field is emptied', '']
+    ['removes the icon when the field is emptied', ''],
   ])('%s', async (_, typed) => {
     await wrapper.find('input').setValue(typed)
     await nextTick()

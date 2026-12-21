@@ -7,7 +7,7 @@ const createMemoryStorage = () => {
   return {
     getItem: (key) => (data.has(key) ? data.get(key) : null),
     setItem: (key, value) => data.set(key, String(value)),
-    removeItem: (key) => data.delete(key)
+    removeItem: (key) => data.delete(key),
   }
 }
 
@@ -21,7 +21,11 @@ describe('loading a project with broken parts', () => {
   })
 
   it('gives a deck without slots an empty slots object', () => {
-    store.loadStateFromObject({ version: 3, decks: [{ id: 'd', name: 'D', width: 6, height: 4 }], labels: [] })
+    store.loadStateFromObject({
+      version: 3,
+      decks: [{ id: 'd', name: 'D', width: 6, height: 4 }],
+      labels: [],
+    })
     expect(store.decks.value[0].slots).toEqual({})
   })
 
@@ -39,30 +43,39 @@ describe('loading a project with broken parts', () => {
       decks: [
         { id: 'a', name: 'A', width: 0, height: 100, slots: {} },
         { id: 'b', name: 'B', width: 'wide', height: null, slots: {} },
-        { id: 'c', name: 'C', width: 3.6, height: -2, slots: {} }
+        { id: 'c', name: 'C', width: 3.6, height: -2, slots: {} },
       ],
-      labels: []
+      labels: [],
     })
-    expect(store.decks.value.map(d => [d.width, d.height])).toEqual([[1, 24], [6, 4], [4, 1]])
+    expect(store.decks.value.map((d) => [d.width, d.height])).toEqual([
+      [1, 24],
+      [6, 4],
+      [4, 1],
+    ])
   })
 
   it('uses the default deck if decks is no list', () => {
     store.loadStateFromObject({ version: 3, decks: 'oops', labels: [{ id: 'a', text: 'A' }] })
-    expect(store.decks.value).toEqual([{ id: 'default', name: 'Main Deck', width: 6, height: 4, slots: {} }])
+    expect(store.decks.value).toEqual([
+      { id: 'default', name: 'Main Deck', width: 6, height: 4, slots: {} },
+    ])
     expect(store.activeDeck.value.id).toBe('default')
   })
 
   it('drops label entries that are no object, also in files of older versions', () => {
     store.loadStateFromObject({ labels: [null, { id: 'a', text: 'A', deckSlot: 0 }, 7] })
-    expect(store.labels.value.map(l => l.id)).toEqual(['a'])
+    expect(store.labels.value.map((l) => l.id)).toEqual(['a'])
     expect(store.decks.value[0].slots).toEqual({ 0: 'a' })
   })
 
   it('gives labels without an id, or with a taken one, an id of their own', () => {
-    store.loadStateFromObject({ version: 3, labels: [{ text: 'A' }, { id: 'x', text: 'B' }, { id: 'x', text: 'C' }, { id: 5, text: 'D' }] })
-    const ids = store.labels.value.map(l => l.id)
+    store.loadStateFromObject({
+      version: 3,
+      labels: [{ text: 'A' }, { id: 'x', text: 'B' }, { id: 'x', text: 'C' }, { id: 5, text: 'D' }],
+    })
+    const ids = store.labels.value.map((l) => l.id)
     expect(new Set(ids).size).toBe(4)
-    ids.forEach(id => expect(typeof id).toBe('string'))
+    ids.forEach((id) => expect(typeof id).toBe('string'))
     expect(ids[1]).toBe('x')
     expect(ids[3]).toBe('5')
   })
@@ -70,22 +83,38 @@ describe('loading a project with broken parts', () => {
   it('drops keys that point to no label, and keeps the others', () => {
     store.loadStateFromObject({
       version: 3,
-      decks: [{ id: 'd', name: 'D', width: 6, height: 4, slots: { 0: 'a', 1: 'missing', 2: 5, bad: 'a' } }],
-      labels: [{ id: 'a' }, { id: 5 }]
+      decks: [
+        {
+          id: 'd',
+          name: 'D',
+          width: 6,
+          height: 4,
+          slots: { 0: 'a', 1: 'missing', 2: 5, bad: 'a' },
+        },
+      ],
+      labels: [{ id: 'a' }, { id: 5 }],
     })
     expect(store.decks.value[0].slots).toEqual({ 0: 'a', 2: '5' })
   })
 
   it('shows the first deck if the active deck does not exist', () => {
-    store.loadStateFromObject({ version: 3, decks: [{ id: 'd', name: 'D', width: 6, height: 4, slots: {} }], activeDeckId: 'gone', labels: [] })
+    store.loadStateFromObject({
+      version: 3,
+      decks: [{ id: 'd', name: 'D', width: 6, height: 4, slots: {} }],
+      activeDeckId: 'gone',
+      labels: [],
+    })
     expect(store.activeDeckId.value).toBe('d')
   })
 
   it('gives decks with the same id ids of their own', () => {
     store.loadStateFromObject({
       version: 3,
-      decks: [{ id: 'd', name: 'A', width: 6, height: 4, slots: {} }, { id: 'd', name: 'B', width: 6, height: 4, slots: {} }],
-      labels: []
+      decks: [
+        { id: 'd', name: 'A', width: 6, height: 4, slots: {} },
+        { id: 'd', name: 'B', width: 6, height: 4, slots: {} },
+      ],
+      labels: [],
     })
     const [a, b] = store.decks.value
     expect(a.id).toBe('d')
@@ -94,7 +123,14 @@ describe('loading a project with broken parts', () => {
 
   it('keeps the current value of a setting of the wrong type', async () => {
     store.printGrid.value = ['x']
-    store.loadStateFromObject({ version: 3, labels: [], printGrid: 'nope', selectedPrintIds: 3, darkRoom: 'yes', globalTextSize: '12' })
+    store.loadStateFromObject({
+      version: 3,
+      labels: [],
+      printGrid: 'nope',
+      selectedPrintIds: 3,
+      darkRoom: 'yes',
+      globalTextSize: '12',
+    })
     expect(store.darkRoom.value).toBe(false)
     expect(store.globalTextSize.value).toBe(10)
     expect(store.selectedPrintIds.value).toEqual([])
@@ -111,7 +147,12 @@ describe('loading a project with broken parts', () => {
   })
 
   it('replaces entries of the print sheet that are no id with free places', () => {
-    store.loadStateFromObject({ version: 3, labels: [], printGrid: ['a', 3, null, { x: 1 }], selectedPrintIds: ['a', 2] })
+    store.loadStateFromObject({
+      version: 3,
+      labels: [],
+      printGrid: ['a', 3, null, { x: 1 }],
+      selectedPrintIds: ['a', 2],
+    })
     expect(store.selectedPrintIds.value).toEqual(['a'])
     expect(store.printGrid.value).toEqual(['a', null, null, null])
   })
@@ -122,7 +163,10 @@ describe('loading a project with broken parts', () => {
       decks: [{ id: 'k1', name: 'Hall', width: 5, height: 3, slots: { 0: 'l1', 20: 'l2' } }],
       activeDeckId: 'k1',
       width: 15,
-      labels: [{ id: 'l1', text: 'A', textSize: null }, { id: 'l2', text: 'B', image: 'data:image/png;base64,AAAA' }]
+      labels: [
+        { id: 'l1', text: 'A', textSize: null },
+        { id: 'l2', text: 'B', image: 'data:image/png;base64,AAAA' },
+      ],
     }
     store.loadStateFromObject(JSON.parse(JSON.stringify(file)))
     expect(store.decks.value).toEqual(file.decks)

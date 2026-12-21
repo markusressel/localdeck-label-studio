@@ -11,7 +11,7 @@ describe('LabelPreview.vue', () => {
     textSize: null,
     textColor: null,
     iconSize: null,
-    iconColor: null
+    iconColor: null,
   }
 
   it('renders correctly with default props', () => {
@@ -22,12 +22,19 @@ describe('LabelPreview.vue', () => {
         height: 14,
         scale: 1,
         material: 'transparent',
-        globals: { lightColor: '#ff0000', lightBrightness: 80, textSize: 10, textColor: '#000000', iconSize: 24, iconColor: '#000000' },
+        globals: {
+          lightColor: '#ff0000',
+          lightBrightness: 80,
+          textSize: 10,
+          textColor: '#000000',
+          iconSize: 24,
+          iconColor: '#000000',
+        },
         printMode: false,
-        darkRoom: false
-      }
+        darkRoom: false,
+      },
     })
-    
+
     // Should render the text
     expect(wrapper.text()).toContain('Test Label')
     // Should render an iconify span
@@ -44,12 +51,19 @@ describe('LabelPreview.vue', () => {
         height: 14,
         scale: 1,
         material: 'transparent',
-        globals: { lightColor: '#ff0000', lightBrightness: 80, textSize: 10, textColor: '#000000', iconSize: 24, iconColor: '#000000' },
+        globals: {
+          lightColor: '#ff0000',
+          lightBrightness: 80,
+          textSize: 10,
+          textColor: '#000000',
+          iconSize: 24,
+          iconColor: '#000000',
+        },
         printMode: false,
-        darkRoom: true
-      }
+        darkRoom: true,
+      },
     })
-    
+
     const keycapOuter = wrapper.find('.keycap-outer')
     expect(keycapOuter.classes()).toContain('is-dark-room')
     expect(keycapOuter.classes()).not.toContain('is-print-mode')
@@ -63,12 +77,19 @@ describe('LabelPreview.vue', () => {
         height: 14,
         scale: 1,
         material: 'transparent',
-        globals: { lightColor: '#ff0000', lightBrightness: 80, textSize: 10, textColor: '#000000', iconSize: 24, iconColor: '#000000' },
+        globals: {
+          lightColor: '#ff0000',
+          lightBrightness: 80,
+          textSize: 10,
+          textColor: '#000000',
+          iconSize: 24,
+          iconColor: '#000000',
+        },
         printMode: true,
-        darkRoom: true // Even if true, printMode should override
-      }
+        darkRoom: true, // Even if true, printMode should override
+      },
     })
-    
+
     const keycapOuter = wrapper.find('.keycap-outer')
     expect(keycapOuter.classes()).not.toContain('is-dark-room')
     expect(keycapOuter.classes()).toContain('is-print-mode')
@@ -80,7 +101,7 @@ describe('LabelPreview.vue', () => {
       textSize: 16,
       textColor: '#ffffff',
       iconSize: 32,
-      iconColor: '#bbbbbb'
+      iconColor: '#bbbbbb',
     }
 
     const wrapper = mount(LabelPreview, {
@@ -90,10 +111,17 @@ describe('LabelPreview.vue', () => {
         height: 14,
         scale: 1,
         material: 'transparent',
-        globals: { lightColor: '#ff0000', lightBrightness: 80, textSize: 10, textColor: '#000000', iconSize: 24, iconColor: '#000000' },
+        globals: {
+          lightColor: '#ff0000',
+          lightBrightness: 80,
+          textSize: 10,
+          textColor: '#000000',
+          iconSize: 24,
+          iconColor: '#000000',
+        },
         printMode: false,
-        darkRoom: false
-      }
+        darkRoom: false,
+      },
     })
 
     const textElement = wrapper.find('.label-text')

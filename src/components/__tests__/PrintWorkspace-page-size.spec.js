@@ -14,7 +14,7 @@ describe('PrintWorkspace.vue page size', () => {
   it.each([
     ['A4', 'A4 portrait'],
     ['A4-L', 'A4 landscape'],
-    ['Letter', 'Letter portrait']
+    ['Letter', 'Letter portrait'],
   ])('sets @page size for %s', async (format, size) => {
     const store = useStore()
     store.printFormat.value = format

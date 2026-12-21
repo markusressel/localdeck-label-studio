@@ -17,10 +17,11 @@ const { label, width, height, scale, material, globals, printMode, darkRoom } = 
   // Overrides for the global label settings; defaults to the store's globalStyle
   globals: { type: Object, default: null },
   printMode: { type: Boolean, default: false },
-  darkRoom: { type: Boolean, default: false }
+  darkRoom: { type: Boolean, default: false },
 })
 
-const { preview2dLedIntensity, preview2dTranslucency, preview2dFalloff, updateLabel, globalStyle } = useStore()
+const { preview2dLedIntensity, preview2dTranslucency, preview2dFalloff, updateLabel, globalStyle } =
+  useStore()
 
 const style = computed(() => resolveLabelStyle(label, { ...globalStyle.value, ...globals }))
 
@@ -37,11 +38,15 @@ const effectiveBackgroundColor = computed(() => style.value.backgroundColor)
 // which the printer leaves out and which the multiply blend of the preview turns
 // into a window onto the insert and the light below.
 const CUT_OUT_COLOR = '#ffffff'
-const shownTextColor = computed(() => isColorTransparent(effectiveTextColor.value) ? CUT_OUT_COLOR : effectiveTextColor.value)
-const shownIconColor = computed(() => isColorTransparent(effectiveIconColor.value) ? CUT_OUT_COLOR : effectiveIconColor.value)
+const shownTextColor = computed(() =>
+  isColorTransparent(effectiveTextColor.value) ? CUT_OUT_COLOR : effectiveTextColor.value,
+)
+const shownIconColor = computed(() =>
+  isColorTransparent(effectiveIconColor.value) ? CUT_OUT_COLOR : effectiveIconColor.value,
+)
 
 // Only emoji short codes are replaced; other text between colons stays as typed
-const formattedLabelText = computed(() => label.text ? emojify(label.text) : '')
+const formattedLabelText = computed(() => (label.text ? emojify(label.text) : ''))
 
 const isCtrlPressed = useCtrlKey()
 const currentlyDragging = ref(null)
@@ -60,7 +65,7 @@ const onMouseDown = (e, target) => {
   const startY = e.clientY
   const startOffsetX = label[target + 'OffsetX'] || 0
   const startOffsetY = label[target + 'OffsetY'] || 0
-  
+
   currentlyDragging.value = target
   snappedX.value = startOffsetX === 0
   snappedY.value = startOffsetY === 0
@@ -74,8 +79,14 @@ const onMouseDown = (e, target) => {
     let newY = startOffsetY + deltaY
 
     // Snapping to center (0, 0)
-    if (Math.abs(newX) < 2) { newX = 0; snappedX.value = true } else snappedX.value = false
-    if (Math.abs(newY) < 2) { newY = 0; snappedY.value = true } else snappedY.value = false
+    if (Math.abs(newX) < 2) {
+      newX = 0
+      snappedX.value = true
+    } else snappedX.value = false
+    if (Math.abs(newY) < 2) {
+      newY = 0
+      snappedY.value = true
+    } else snappedY.value = false
 
     updateLabel(label.id, { [target + 'OffsetX']: newX, [target + 'OffsetY']: newY })
   }
@@ -96,19 +107,22 @@ const wrapperStyle = computed(() => {
   if (printMode) {
     return {
       width: width + 'mm',
-      height: height + 'mm'
+      height: height + 'mm',
     }
   }
   return {
     width: `calc((${width + 4}mm) * ${scale})`,
     height: `calc((${height + 4}mm) * ${scale})`,
     // Set on the wrapper so the LED spill outside the cap can use them too
-    '--led-color': effectiveLightEffect.value === 'rainbow' ? 'hsl(var(--led-hue) 100% 55%)' : effectiveLightColor.value,
+    '--led-color':
+      effectiveLightEffect.value === 'rainbow'
+        ? 'hsl(var(--led-hue) 100% 55%)'
+        : effectiveLightColor.value,
     '--led-brightness': effectiveLightBrightness.value,
     '--p2d-intensity': preview2dLedIntensity.value,
     '--p2d-translucency': preview2dTranslucency.value,
     '--p2d-falloff': preview2dFalloff.value,
-    '--scale': scale
+    '--scale': scale,
   }
 })
 
@@ -116,8 +130,8 @@ const innerStyle = computed(() => {
   return {
     '--label-width': width + 'mm',
     '--label-height': height + 'mm',
-    'transform': `scale(${scale})`,
-    'transform-origin': 'top left'
+    transform: `scale(${scale})`,
+    'transform-origin': 'top left',
   }
 })
 </script>
@@ -130,12 +144,12 @@ const innerStyle = computed(() => {
   >
     <!-- LED light escaping below the cap onto the case -->
     <div v-if="!printMode" class="led-spill"></div>
-    <div 
-      class="keycap-outer" 
-      :style="innerStyle" 
+    <div
+      class="keycap-outer"
+      :style="innerStyle"
       :class="[
         'material-' + material,
-        { 'is-print-mode': printMode, 'is-dark-room': darkRoom && !printMode }
+        { 'is-print-mode': printMode, 'is-dark-room': darkRoom && !printMode },
       ]"
     >
       <!-- Physical Keycap Layers (Hidden in print mode) -->
@@ -152,39 +166,58 @@ const innerStyle = computed(() => {
       <div class="label-insert">
         <!-- Moving the text and the icon with Ctrl + drag has no counterpart on the keyboard yet -->
         <!-- eslint-disable vuejs-accessibility/no-static-element-interactions -->
-        <div class="label-content" :style="{ backgroundColor: effectiveBackgroundColor, filter: `contrast(${label.contrast ?? 100}%) saturate(${label.saturation ?? 100}%)` }">
+        <div
+          class="label-content"
+          :style="{
+            backgroundColor: effectiveBackgroundColor,
+            filter: `contrast(${label.contrast ?? 100}%) saturate(${label.saturation ?? 100}%)`,
+          }"
+        >
           <div v-if="label.image" class="label-image-container">
-            <img :src="label.image" alt="Custom icon" class="custom-image" :style="{ transform: `scaleX(${label.iconFlipH ? -1 : 1}) scaleY(${label.iconFlipV ? -1 : 1})` }" />
+            <img
+              :src="label.image"
+              alt="Custom icon"
+              class="custom-image"
+              :style="{
+                transform: `scaleX(${label.iconFlipH ? -1 : 1}) scaleY(${label.iconFlipV ? -1 : 1})`,
+              }"
+            />
           </div>
-          <div 
-            v-else-if="label.icon" 
-            :key="label.icon" 
+          <div
+            v-else-if="label.icon"
+            :key="label.icon"
             class="label-icon-container draggable-content"
-            :class="{ 'is-draggable': isCtrlPressed, 'is-dragging': currentlyDragging === 'icon', 'snapped-x': currentlyDragging === 'icon' && snappedX, 'snapped-y': currentlyDragging === 'icon' && snappedY }"
-            :style="{ 
-              fontSize: effectiveIconSize + 'px', 
+            :class="{
+              'is-draggable': isCtrlPressed,
+              'is-dragging': currentlyDragging === 'icon',
+              'snapped-x': currentlyDragging === 'icon' && snappedX,
+              'snapped-y': currentlyDragging === 'icon' && snappedY,
+            }"
+            :style="{
+              fontSize: effectiveIconSize + 'px',
               color: shownIconColor,
-              transform: `translate(${label.iconOffsetX || 0}px, ${label.iconOffsetY || 0}px) scaleX(${label.iconFlipH ? -1 : 1}) scaleY(${label.iconFlipV ? -1 : 1})`
+              transform: `translate(${label.iconOffsetX || 0}px, ${label.iconOffsetY || 0}px) scaleX(${label.iconFlipH ? -1 : 1}) scaleY(${label.iconFlipV ? -1 : 1})`,
             }"
             @mousedown="onMouseDown($event, 'icon')"
           >
             <span v-if="isEmoji(label.icon)" :class="{ 'force-flat-icon': shouldForceFlatColor }">
               {{ emojify(label.icon) }}
             </span>
-            <Icon 
-              v-else
-              :class="{ 'force-flat-icon': shouldForceFlatColor }"
-              :icon="label.icon"
-            />
+            <Icon v-else :class="{ 'force-flat-icon': shouldForceFlatColor }" :icon="label.icon" />
           </div>
-          <div 
-            v-if="label.text" 
+          <div
+            v-if="label.text"
             class="label-text draggable-content"
-            :class="{ 'is-draggable': isCtrlPressed, 'is-dragging': currentlyDragging === 'text', 'snapped-x': currentlyDragging === 'text' && snappedX, 'snapped-y': currentlyDragging === 'text' && snappedY }"
-            :style="{ 
-              fontSize: effectiveTextSize + 'px', 
+            :class="{
+              'is-draggable': isCtrlPressed,
+              'is-dragging': currentlyDragging === 'text',
+              'snapped-x': currentlyDragging === 'text' && snappedX,
+              'snapped-y': currentlyDragging === 'text' && snappedY,
+            }"
+            :style="{
+              fontSize: effectiveTextSize + 'px',
               color: shownTextColor,
-              transform: `translate(${label.textOffsetX || 0}px, ${label.textOffsetY || 0}px)`
+              transform: `translate(${label.textOffsetX || 0}px, ${label.textOffsetY || 0}px)`,
             }"
             @mousedown="onMouseDown($event, 'text')"
             v-text="formattedLabelText"
@@ -211,7 +244,9 @@ const innerStyle = computed(() => {
 
 .scale-wrapper {
   position: relative;
-  transition: width 0.2s ease, height 0.2s ease;
+  transition:
+    width 0.2s ease,
+    height 0.2s ease;
   /* Current LED output: 0-1 at intensity 1 */
   --led-level: calc(var(--led-brightness, 0) * var(--led-breath) * var(--p2d-intensity, 1));
 }
@@ -237,7 +272,8 @@ const innerStyle = computed(() => {
 
 .keycap-outer {
   position: absolute;
-  top: 0; left: 0;
+  top: 0;
+  left: 0;
   width: calc(var(--label-width) + 4mm);
   height: calc(var(--label-height) + 4mm);
   padding: 2mm;
@@ -247,15 +283,22 @@ const innerStyle = computed(() => {
   display: flex;
   justify-content: center;
   align-items: center;
-  overflow: hidden; 
-  box-shadow: 0 6px 12px rgba(0,0,0,0.4), 0 2px 4px rgba(0,0,0,0.2);
-  transition: transform 0.2s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+  overflow: hidden;
+  box-shadow:
+    0 6px 12px rgba(0, 0, 0, 0.4),
+    0 2px 4px rgba(0, 0, 0, 0.2);
+  transition:
+    transform 0.2s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 /* Dark room: the walls only show LED light */
 .keycap-outer.is-dark-room {
   background-color: #08080a;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.9), 0 2px 4px rgba(0,0,0,0.8);
+  box-shadow:
+    0 4px 15px rgba(0, 0, 0, 0.9),
+    0 2px 4px rgba(0, 0, 0, 0.8);
 }
 
 /* LED light carried through the clear walls: saturated at the bottom, paler at the top */
@@ -280,7 +323,12 @@ const innerStyle = computed(() => {
 .wall-hotspot {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 30% 14% at 50% 100%, #fff 0%, color-mix(in srgb, var(--led-color) 60%, #fff) 40%, transparent 100%);
+  background: radial-gradient(
+    ellipse 30% 14% at 50% 100%,
+    #fff 0%,
+    color-mix(in srgb, var(--led-color) 60%, #fff) 40%,
+    transparent 100%
+  );
   opacity: var(--led-level);
   mix-blend-mode: screen;
   pointer-events: none;
@@ -296,14 +344,20 @@ const innerStyle = computed(() => {
 }
 
 /* Paper covers the insert with its own matte, slightly warm white */
-.material-thin-paper .insert-base { background: #f4f2ed; }
-.material-thick-paper .insert-base { background: #f3f0e9; }
+.material-thin-paper .insert-base {
+  background: #f4f2ed;
+}
+.material-thick-paper .insert-base {
+  background: #f3f0e9;
+}
 
 /* Dark room: the insert is lit only from behind by the LED */
 .is-dark-room .insert-base {
   /* Less light gets through paper, and what does is scattered closer to white */
   background: color-mix(in srgb, var(--led-color) calc(var(--p2d-translucency) * 30%), #fff);
-  filter: brightness(min(1.2, calc(0.04 + var(--led-level) * (0.2 + 0.75 * var(--p2d-translucency)))));
+  filter: brightness(
+    min(1.2, calc(0.04 + var(--led-level) * (0.2 + 0.75 * var(--p2d-translucency))))
+  );
 }
 
 /*
@@ -359,7 +413,9 @@ const innerStyle = computed(() => {
   inset: 0;
   z-index: 1;
   border-radius: 2px;
-  box-shadow: 0 0 0.6mm 0.25mm rgba(0, 0, 0, 0.3) inset, 0 0 1.4mm 0.4mm rgba(0, 0, 0, 0.15) inset;
+  box-shadow:
+    0 0 0.6mm 0.25mm rgba(0, 0, 0, 0.3) inset,
+    0 0 1.4mm 0.4mm rgba(0, 0, 0, 0.15) inset;
   pointer-events: none;
 }
 
@@ -372,7 +428,12 @@ const innerStyle = computed(() => {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: radial-gradient(circle at 50% calc(50% - 0.8mm), rgba(0, 0, 0, 0.3) 1.2mm, rgba(0, 0, 0, 0.15) 2.2mm, transparent 3.2mm);
+  background: radial-gradient(
+    circle at 50% calc(50% - 0.8mm),
+    rgba(0, 0, 0, 0.3) 1.2mm,
+    rgba(0, 0, 0, 0.15) 2.2mm,
+    transparent 3.2mm
+  );
   pointer-events: none;
 }
 
@@ -394,14 +455,21 @@ const innerStyle = computed(() => {
 .keycap-led-glow {
   position: absolute;
   inset: 2mm;
-  background: radial-gradient(ellipse 40% 16% at 50% 100%, #fff 0%, var(--led-color) 45%, transparent 100%);
+  background: radial-gradient(
+    ellipse 40% 16% at 50% 100%,
+    #fff 0%,
+    var(--led-color) 45%,
+    transparent 100%
+  );
   opacity: calc(var(--led-level) * var(--p2d-translucency) * var(--p2d-translucency) * 0.8);
   mix-blend-mode: screen;
   pointer-events: none;
 }
 
 /* The insert, its tint and glare sit just below the label */
-.insert-base, .diffused-led-glow, .keycap-led-glow {
+.insert-base,
+.diffused-led-glow,
+.keycap-led-glow {
   z-index: 1;
 }
 
@@ -412,21 +480,21 @@ const innerStyle = computed(() => {
   z-index: 10;
   pointer-events: none;
   border-radius: 5px;
-  
+
   border-style: solid;
   border-width: 2mm;
   border-top-color: rgba(255, 255, 255, 0.35);
   border-bottom-color: rgba(0, 0, 0, 0.12);
   border-left-color: rgba(255, 255, 255, 0.12);
   border-right-color: rgba(0, 0, 0, 0.06);
-  
-  background: linear-gradient(135deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0) 40%);
+
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 40%);
   background-clip: padding-box;
 }
 .is-dark-room .plastic-cap {
   border-top-color: rgba(255, 255, 255, 0.12);
   border-left-color: rgba(255, 255, 255, 0.05);
-  background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 40%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 40%);
   background-clip: padding-box;
 }
 
@@ -438,7 +506,9 @@ const innerStyle = computed(() => {
   /* Outer radius minus the 1mm lip leaves the label window slightly rounded */
   border-radius: 1.6mm;
   border: 1mm solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.25) inset, 0 0.4mm 0.6mm rgba(0, 0, 0, 0.12) inset;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.25) inset,
+    0 0.4mm 0.6mm rgba(0, 0, 0, 0.12) inset;
 }
 .is-dark-room .plastic-cap::after {
   border-color: rgba(255, 255, 255, 0.04);
@@ -473,7 +543,8 @@ const innerStyle = computed(() => {
   print-color-adjust: exact !important;
 }
 
-.label-icon-container, .label-image-container {
+.label-icon-container,
+.label-image-container {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -559,12 +630,21 @@ const innerStyle = computed(() => {
 
 /* RGB Light Effects: they animate --led-breath and --led-hue, which every LED layer reads */
 @keyframes led-breathing {
-  0%, 100% { --led-breath: 0.2; }
-  50% { --led-breath: 1; }
+  0%,
+  100% {
+    --led-breath: 0.2;
+  }
+  50% {
+    --led-breath: 1;
+  }
 }
 @keyframes led-rainbow {
-  0% { --led-hue: 0deg; }
-  100% { --led-hue: 360deg; }
+  0% {
+    --led-hue: 0deg;
+  }
+  100% {
+    --led-hue: 360deg;
+  }
 }
 
 .scale-wrapper.effect-breathing {
@@ -574,4 +654,3 @@ const innerStyle = computed(() => {
   animation: led-rainbow 3s infinite linear;
 }
 </style>
-

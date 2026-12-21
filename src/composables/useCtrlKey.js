@@ -5,9 +5,13 @@ import { ref, onMounted, onUnmounted } from 'vue'
 const ctrlPressed = ref(false)
 let users = 0
 
-const onKey = (e) => { ctrlPressed.value = e.ctrlKey || e.metaKey }
+const onKey = (e) => {
+  ctrlPressed.value = e.ctrlKey || e.metaKey
+}
 // A key released in another window never reaches this one
-const onBlur = () => { ctrlPressed.value = false }
+const onBlur = () => {
+  ctrlPressed.value = false
+}
 
 export function useCtrlKey() {
   onMounted(() => {

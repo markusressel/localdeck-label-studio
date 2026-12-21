@@ -11,7 +11,7 @@
  * Corners as in the app: 8px for buttons and boxes, 12px for panels.
  */
 
-[data-md-color-scheme="slate"] {
+[data-md-color-scheme='slate'] {
   --md-hue: 222;
   --md-default-bg-color: #0f172a;
   --md-default-bg-color--light: #0f172ab3;
@@ -43,12 +43,12 @@
 }
 
 /* the theme makes the headings of the dark scheme pure white; the app's headings are slate-50 */
-[data-md-color-scheme="slate"] .md-typeset :is(h1, h2, h3, h4, h5, h6),
-[data-md-color-scheme="slate"] .md-header__title {
+[data-md-color-scheme='slate'] .md-typeset :is(h1, h2, h3, h4, h5, h6),
+[data-md-color-scheme='slate'] .md-header__title {
   color: #f8fafc;
 }
 
-[data-md-color-scheme="default"] {
+[data-md-color-scheme='default'] {
   --md-default-bg-color: #f8fafc;
   --md-default-bg-color--light: #f8fafcb3;
   --md-default-bg-color--lighter: #f8fafc4d;
@@ -81,7 +81,7 @@
   border-bottom: 1px solid var(--md-typeset-table-color);
 }
 
-[data-md-color-scheme="default"] .md-header {
+[data-md-color-scheme='default'] .md-header {
   background-color: var(--md-primary-fg-color);
 }
 

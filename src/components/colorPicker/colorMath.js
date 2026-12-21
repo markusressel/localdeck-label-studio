@@ -14,20 +14,24 @@ export const parseHex = (text) => {
   const match = text.trim().match(HEX_PATTERN)
   if (!match) return null
   let digits = match[1]
-  if (digits.length <= 4) digits = [...digits].map(d => d + d).join('')
+  if (digits.length <= 4) digits = [...digits].map((d) => d + d).join('')
   const channel = (i) => parseInt(digits.slice(i * 2, i * 2 + 2), 16)
   return {
     r: channel(0),
     g: channel(1),
     b: channel(2),
-    a: digits.length === 8 ? channel(3) / 255 : 1
+    a: digits.length === 8 ? channel(3) / 255 : 1,
   }
 }
 
-const toHexByte = (n) => Math.round(Math.min(255, Math.max(0, n))).toString(16).padStart(2, '0')
+const toHexByte = (n) =>
+  Math.round(Math.min(255, Math.max(0, n)))
+    .toString(16)
+    .padStart(2, '0')
 
 // Always #rrggbbaa, the format the picker has always written into projects
-export const toHex = ({ r, g, b, a = 1 }) => '#' + toHexByte(r) + toHexByte(g) + toHexByte(b) + toHexByte(a * 255)
+export const toHex = ({ r, g, b, a = 1 }) =>
+  '#' + toHexByte(r) + toHexByte(g) + toHexByte(b) + toHexByte(a * 255)
 
 // The same color written in one form: #rrggbbaa, or 'transparent'; null for what is no color
 export const normalizeColor = (color) => {
@@ -42,7 +46,9 @@ export const isSameColor = (a, b) => {
 }
 
 export const rgbToHsv = ({ r, g, b }) => {
-  r /= 255; g /= 255; b /= 255
+  r /= 255
+  g /= 255
+  b /= 255
   const max = Math.max(r, g, b)
   const min = Math.min(r, g, b)
   const d = max - min
@@ -58,7 +64,8 @@ export const rgbToHsv = ({ r, g, b }) => {
 
 export const hsvToRgb = ({ h, s, v }) => {
   h = (((h % 360) + 360) % 360) / 360
-  s /= 100; v /= 100
+  s /= 100
+  v /= 100
   const i = Math.floor(h * 6)
   const f = h * 6 - i
   const p = v * (1 - s)
@@ -70,7 +77,7 @@ export const hsvToRgb = ({ h, s, v }) => {
     [p, v, t],
     [p, q, v],
     [t, p, v],
-    [v, p, q]
+    [v, p, q],
   ][i % 6]
   return { r: Math.round(r * 255), g: Math.round(g * 255), b: Math.round(b * 255) }
 }

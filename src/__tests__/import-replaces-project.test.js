@@ -7,7 +7,7 @@ const createMemoryStorage = () => {
   return {
     getItem: (key) => (data.has(key) ? data.get(key) : null),
     setItem: (key, value) => data.set(key, String(value)),
-    removeItem: (key) => data.delete(key)
+    removeItem: (key) => data.delete(key),
   }
 }
 
@@ -17,7 +17,7 @@ const INVALID_FILES = [
   ['a number', '42'],
   ['null', 'null'],
   ['an object without decks or labels', '{"foo": 1}'],
-  ['no JSON at all', '{not json']
+  ['no JSON at all', '{not json'],
 ]
 
 describe('importing a project', () => {
@@ -32,7 +32,7 @@ describe('importing a project', () => {
   it('replaces the labels with an empty list', () => {
     const decks = [{ id: 'new', name: 'New Deck', width: 6, height: 4, slots: {} }]
     expect(store.importProject(JSON.stringify({ version: 3, decks, labels: [] }))).toBe(false)
-    expect(store.decks.value.map(d => d.name)).toEqual(['New Deck'])
+    expect(store.decks.value.map((d) => d.name)).toEqual(['New Deck'])
     expect(store.labels.value).toEqual([])
   })
 
@@ -45,8 +45,8 @@ describe('importing a project', () => {
   it('imports a file with only labels', () => {
     const labels = [{ id: 'a', text: 'New' }]
     expect(store.importProject(JSON.stringify({ version: 3, labels }))).toBe(true)
-    expect(store.labels.value.map(l => l.text)).toEqual(['New'])
-    expect(store.decks.value.map(d => d.name)).toEqual(['Main Deck'])
+    expect(store.labels.value.map((l) => l.text)).toEqual(['New'])
+    expect(store.decks.value.map((d) => d.name)).toEqual(['Main Deck'])
   })
 
   it('imports what it exported', () => {
@@ -84,9 +84,11 @@ describe('the Import button', () => {
   afterEach(() => vi.restoreAllMocks())
 
   it('loads the chosen file after asking, and clears the input, so the same file can be chosen again', async () => {
-    const event = await chooseFile(JSON.stringify({ version: 3, labels: [{ id: 'a', text: 'From file' }] }))
+    const event = await chooseFile(
+      JSON.stringify({ version: 3, labels: [{ id: 'a', text: 'From file' }] }),
+    )
     expect(confirmSpy).toHaveBeenCalledWith(IMPORT_CONFIRMATION)
-    expect(useStore().labels.value.map(l => l.text)).toEqual(['From file'])
+    expect(useStore().labels.value.map((l) => l.text)).toEqual(['From file'])
     expect(event.target.value).toBe('')
     expect(alertSpy).not.toHaveBeenCalled()
   })
@@ -94,7 +96,9 @@ describe('the Import button', () => {
   it('keeps the project when the question is cancelled', async () => {
     confirmSpy.mockImplementation(() => false)
     const before = useStore().exportProject()
-    const event = await chooseFile(JSON.stringify({ version: 3, labels: [{ id: 'b', text: 'Not wanted' }] }))
+    const event = await chooseFile(
+      JSON.stringify({ version: 3, labels: [{ id: 'b', text: 'Not wanted' }] }),
+    )
     expect(useStore().exportProject()).toBe(before)
     expect(event.target.value).toBe('')
   })

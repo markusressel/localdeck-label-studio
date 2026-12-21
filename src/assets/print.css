@@ -19,14 +19,19 @@
   }
 
   /* One page: nothing outside the sheet may add height */
-  html, body {
+  html,
+  body {
     margin: 0 !important;
     padding: 0 !important;
     height: 100% !important;
     overflow: hidden !important;
   }
 
-  :root, html, body, #app, .app-container {
+  :root,
+  html,
+  body,
+  #app,
+  .app-container {
     background: transparent !important;
   }
 
@@ -37,7 +42,9 @@
   }
 
   /* Only the sheet: hide the app around it and everything outside it */
-  .app-header, .app-main, .no-print {
+  .app-header,
+  .app-main,
+  .no-print {
     display: none !important;
   }
 
@@ -45,7 +52,8 @@
     visibility: hidden !important;
   }
 
-  #print-area, #print-area * {
+  #print-area,
+  #print-area * {
     visibility: visible !important;
   }
 

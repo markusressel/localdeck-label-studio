@@ -9,7 +9,7 @@ const { title, message, confirmLabel, danger, initialValue } = defineProps({
   message: { type: String, default: '' },
   confirmLabel: { type: String, default: 'OK' },
   danger: { type: Boolean, default: false },
-  initialValue: { type: String, default: null }
+  initialValue: { type: String, default: null },
 })
 
 const emit = defineEmits(['confirm', 'cancel'])
@@ -56,7 +56,13 @@ onMounted(async () => {
         <CustomInput v-if="withInput" ref="inputRef" v-model="text" :aria-label="title" />
         <div class="dialog-actions">
           <button type="button" class="secondary" @click="emit('cancel')">Cancel</button>
-          <button ref="confirmRef" type="button" :class="danger ? 'danger' : 'primary'" :disabled="!canConfirm" @click="confirm">
+          <button
+            ref="confirmRef"
+            type="button"
+            :class="danger ? 'danger' : 'primary'"
+            :disabled="!canConfirm"
+            @click="confirm"
+          >
             {{ confirmLabel }}
           </button>
         </div>

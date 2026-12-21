@@ -9,7 +9,7 @@ const createMemoryStorage = () => {
   return {
     getItem: (key) => (data.has(key) ? data.get(key) : null),
     setItem: (key, value) => data.set(key, String(value)),
-    removeItem: (key) => data.delete(key)
+    removeItem: (key) => data.delete(key),
   }
 }
 
@@ -17,7 +17,7 @@ const createMemoryStorage = () => {
 const tickLabels = (store, count) => {
   store.labels.value = []
   for (let i = 0; i < count; i++) store.addLabel({ text: `L${i}` })
-  store.selectedPrintIds.value = store.printChecklistItems.value.map(item => item.id)
+  store.selectedPrintIds.value = store.printChecklistItems.value.map((item) => item.id)
 }
 
 // A4 with 14 mm labels: 14 × 20 = 280 places
@@ -60,11 +60,11 @@ describe('a sheet that gets smaller', () => {
     const [a] = store.printGrid.value.filter(Boolean)
     store.printGrid.value = [a, a, ...store.printGrid.value.slice(2)]
     store.syncPrintGrid()
-    expect(store.printGrid.value.filter(id => id === a)).toHaveLength(1)
+    expect(store.printGrid.value.filter((id) => id === a)).toHaveLength(1)
   })
 })
 
-describe('PrintWorkspace.vue warning about labels that don\'t fit', () => {
+describe("PrintWorkspace.vue warning about labels that don't fit", () => {
   it('says how many ticked labels are not printed', async () => {
     const store = useStore()
     store.printFormat.value = 'A4'
@@ -76,7 +76,9 @@ describe('PrintWorkspace.vue warning about labels that don\'t fit', () => {
     const wrapper = mount(PrintWorkspace)
     await nextTick()
 
-    expect(wrapper.find('.print-overflow-warning').text()).toContain("1 ticked label doesn't fit on the sheet")
+    expect(wrapper.find('.print-overflow-warning').text()).toContain(
+      "1 ticked label doesn't fit on the sheet",
+    )
 
     store.selectedPrintIds.value = store.selectedPrintIds.value.slice(0, 4)
     await nextTick()

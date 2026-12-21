@@ -6,15 +6,15 @@ const { type } = defineProps({
   // warning, info, error or success; an error is read out at once (role=alert)
   type: {
     type: String,
-    default: 'warning'
-  }
+    default: 'warning',
+  },
 })
 
 const ICONS = {
   warning: 'mdi:alert-outline',
   info: 'mdi:information-outline',
   error: 'mdi:alert-circle-outline',
-  success: 'mdi:check-circle-outline'
+  success: 'mdi:check-circle-outline',
 }
 
 const iconName = computed(() => ICONS[type] || ICONS.warning)

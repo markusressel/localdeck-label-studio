@@ -9,7 +9,14 @@ import { paperFormat, fitCount } from '../../utils/printGrid.js'
  *
  * @param {object} deps - of the other store parts: labelWidth, labelHeight, decks, labels, labelsById, selectedId
  */
-export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labelsById, selectedId }) {
+export function createPrintLayout({
+  labelWidth,
+  labelHeight,
+  decks,
+  labels,
+  labelsById,
+  selectedId,
+}) {
   const previewMode = ref(false)
   const printFormat = ref('A4')
   const printZoom = ref(1)
@@ -36,8 +43,8 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labe
     const items = []
     const usedLabelIds = new Set()
 
-    decks.value.forEach(deck => {
-      visibleSlotIndexes(deck).forEach(slotIdx => {
+    decks.value.forEach((deck) => {
+      visibleSlotIndexes(deck).forEach((slotIdx) => {
         const labelId = deck.slots[slotIdx]
         const label = labelsById.value.get(labelId)
         if (label) {
@@ -49,13 +56,13 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labe
             groupId: `deck-${deck.id}`,
             category: deck.name || 'Deck',
             // only visible keys are listed, so each has a number
-            hint: `Slot ${getKeyNumber(slotIdx, deck.width, deck.height)}`
+            hint: `Slot ${getKeyNumber(slotIdx, deck.width, deck.height)}`,
           })
         }
       })
     })
 
-    labels.value.forEach(label => {
+    labels.value.forEach((label) => {
       if (!usedLabelIds.has(label.id)) {
         items.push({
           id: `unused-${label.id}`,
@@ -63,7 +70,7 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labe
           label: label,
           groupId: 'library',
           category: 'Library (Unused)',
-          hint: ''
+          hint: '',
         })
       }
     })
@@ -71,7 +78,9 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labe
     return items
   })
 
-  const checklistItemsById = computed(() => new Map(printChecklistItems.value.map(item => [item.id, item])))
+  const checklistItemsById = computed(
+    () => new Map(printChecklistItems.value.map((item) => [item.id, item])),
+  )
 
   // A tick belongs to an entry of the list: a key of a deck (deck-<id>-slot-<n>)
   // or a label in the library (unused-<id>). Ticks of entries that are gone are
@@ -83,7 +92,7 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labe
   const isStaleTick = (id) => {
     const key = /^deck-(.+)-slot-(\d+)$/.exec(id)
     if (key) {
-      const deck = decks.value.find(d => d.id === key[1])
+      const deck = decks.value.find((d) => d.id === key[1])
       const labelId = deck?.slots?.[key[2]]
       return !labelId || !labelsById.value.has(labelId)
     }
@@ -96,7 +105,9 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labe
   const moveKeyTicks = (deckId, moves) => {
     const rename = (id) => {
       const key = /^deck-(.+)-slot-(\d+)$/.exec(id ?? '')
-      return key && key[1] === deckId && moves[key[2]] !== undefined ? `deck-${deckId}-slot-${moves[key[2]]}` : id
+      return key && key[1] === deckId && moves[key[2]] !== undefined
+        ? `deck-${deckId}-slot-${moves[key[2]]}`
+        : id
     }
     selectedPrintIds.value = selectedPrintIds.value.map(rename)
     printGrid.value = printGrid.value.map(rename)
@@ -105,12 +116,12 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labe
   watch(staleTicks, (stale) => {
     if (stale.length === 0) return
     const drop = new Set(stale)
-    selectedPrintIds.value = selectedPrintIds.value.filter(id => !drop.has(id))
+    selectedPrintIds.value = selectedPrintIds.value.filter((id) => !drop.has(id))
   })
 
   const explicitlyPrintedLabels = computed(() => {
     const selected = new Set(selectedPrintIds.value)
-    return printChecklistItems.value.filter(item => selected.has(item.id))
+    return printChecklistItems.value.filter((item) => selected.has(item.id))
   })
 
   // The label of a print entry (a printGrid place), or null
@@ -123,11 +134,12 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labe
   const syncPrintGrid = () => {
     if (printGrid.value.length !== totalPrintSlots.value) {
       const newGrid = new Array(totalPrintSlots.value).fill(null)
-      for (let i = 0; i < Math.min(printGrid.value.length, totalPrintSlots.value); i++) newGrid[i] = printGrid.value[i]
+      for (let i = 0; i < Math.min(printGrid.value.length, totalPrintSlots.value); i++)
+        newGrid[i] = printGrid.value[i]
       printGrid.value = newGrid
     }
 
-    const validIds = new Set(explicitlyPrintedLabels.value.map(item => item.id))
+    const validIds = new Set(explicitlyPrintedLabels.value.map((item) => item.id))
     const existingIds = new Set()
     for (let i = 0; i < printGrid.value.length; i++) {
       const id = printGrid.value[i]
@@ -137,7 +149,7 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labe
     }
 
     let pointer = 0
-    explicitlyPrintedLabels.value.forEach(item => {
+    explicitlyPrintedLabels.value.forEach((item) => {
       if (!existingIds.has(item.id)) {
         while (pointer < printGrid.value.length && printGrid.value[pointer] !== null) pointer++
         if (pointer < printGrid.value.length) printGrid.value[pointer] = item.id
@@ -148,12 +160,12 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labe
   // Ticked entries without a place on the sheet: they are not printed
   const unplacedPrintCount = computed(() => {
     const placed = new Set(printGrid.value.slice(0, totalPrintSlots.value))
-    return explicitlyPrintedLabels.value.filter(item => !placed.has(item.id)).length
+    return explicitlyPrintedLabels.value.filter((item) => !placed.has(item.id)).length
   })
 
   // Only the printed entries and their order matter, not the content of their
   // labels: a deep watch would run on every edit of a label
-  watch(() => explicitlyPrintedLabels.value.map(item => item.id).join('\n'), syncPrintGrid)
+  watch(() => explicitlyPrintedLabels.value.map((item) => item.id).join('\n'), syncPrintGrid)
   watch([printFormat, labelWidth, labelHeight, printOffsetY], syncPrintGrid)
 
   const printLabels = async () => {
@@ -179,6 +191,6 @@ export function createPrintLayout({ labelWidth, labelHeight, decks, labels, labe
     unplacedPrintCount,
     getLabelByOccurrenceId,
     syncPrintGrid,
-    printLabels
+    printLabels,
   }
 }

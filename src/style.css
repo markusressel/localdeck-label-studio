@@ -3,7 +3,6 @@
 @import url('./colors.css');
 
 :root {
-  
   font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
@@ -29,14 +28,17 @@ body {
 }
 
 /* Typography */
-h1, h2, h3 {
+h1,
+h2,
+h3 {
   margin: 0;
   font-weight: 600;
   letter-spacing: -0.025em;
 }
 
 /* Buttons, and links that look like one (a.button) */
-button, a.button {
+button,
+a.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -51,10 +53,11 @@ button, a.button {
   color: var(--text-main);
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
-button:hover, a.button:hover {
+button:hover,
+a.button:hover {
   background-color: var(--slate-600);
 }
 
@@ -64,14 +67,17 @@ a.button {
   line-height: normal;
 }
 
-button:active, a.button:active {
+button:active,
+a.button:active {
   transform: translateY(1px);
 }
 
 button.primary {
   background-color: var(--primary);
   color: white;
-  box-shadow: 0 4px 6px -1px color-mix(in srgb, var(--primary) 20%, transparent), 0 2px 4px -1px color-mix(in srgb, var(--primary) 10%, transparent);
+  box-shadow:
+    0 4px 6px -1px color-mix(in srgb, var(--primary) 20%, transparent),
+    0 2px 4px -1px color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 button.primary:hover {
@@ -88,7 +94,10 @@ button.danger:hover {
 }
 
 /* Inputs */
-input[type="text"], input[type="number"], select, textarea {
+input[type='text'],
+input[type='number'],
+select,
+textarea {
   width: 100%;
   padding: 0.6rem 0.8rem;
   border-radius: 6px;
@@ -96,17 +105,21 @@ input[type="text"], input[type="number"], select, textarea {
   background: var(--input-bg);
   color: var(--text-main);
   font-size: 0.9rem;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
   outline: none;
   font-family: inherit;
 }
 
-input:focus, textarea:focus, select:focus {
+input:focus,
+textarea:focus,
+select:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px var(--primary-transparent);
 }
 
-input[type="color"] {
+input[type='color'] {
   width: 38px;
   height: 38px;
   padding: 2px;
@@ -114,22 +127,24 @@ input[type="color"] {
   border: 1px solid var(--input-border);
   background: var(--input-bg);
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
 }
 
-input[type="color"]:hover {
+input[type='color']:hover {
   transform: scale(1.05);
 }
 
-input[type="color"]::-webkit-color-swatch-wrapper {
+input[type='color']::-webkit-color-swatch-wrapper {
   padding: 0;
   border-radius: 50%;
 }
-input[type="color"]::-webkit-color-swatch {
+input[type='color']::-webkit-color-swatch {
   border: none;
   border-radius: 50%;
 }
-input[type="color"]::-moz-color-swatch {
+input[type='color']::-moz-color-swatch {
   border: none;
   border-radius: 50%;
 }
@@ -148,14 +163,14 @@ label {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--bg-color); 
+  background: var(--bg-color);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--card-border); 
+  background: var(--card-border);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--slate-600); 
+  background: var(--slate-600);
 }
 
 /* Unified Style Groups */
@@ -201,7 +216,7 @@ label {
   white-space: nowrap;
 }
 
-.setting-group input[type="number"] {
+.setting-group input[type='number'] {
   width: 70px;
 }
 .setting-group select {
@@ -220,7 +235,7 @@ label {
   color: var(--text-muted);
 }
 
-.control-group input[type="number"] {
+.control-group input[type='number'] {
   width: 100%;
 }
 
@@ -244,7 +259,7 @@ label {
   box-shadow: none;
 }
 .icon-btn:hover {
-  background: rgba(255,255,255,0.1);
+  background: rgba(255, 255, 255, 0.1);
   color: var(--text-main);
 }
 

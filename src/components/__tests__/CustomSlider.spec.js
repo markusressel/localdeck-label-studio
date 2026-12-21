@@ -2,12 +2,19 @@ import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import CustomSlider from '../CustomSlider.vue'
 
-const emitted = (wrapper) => (wrapper.emitted('update:modelValue') || []).map(e => e[0])
+const emitted = (wrapper) => (wrapper.emitted('update:modelValue') || []).map((e) => e[0])
 
 // The track is 100px wide from x = 0, so clientX is the percentage of the range
 const mountSlider = (props) => {
   const wrapper = mount(CustomSlider, { props, attachTo: document.body })
-  vi.spyOn(wrapper.element, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 100, top: 0, height: 34, right: 100, bottom: 34 })
+  vi.spyOn(wrapper.element, 'getBoundingClientRect').mockReturnValue({
+    left: 0,
+    width: 100,
+    top: 0,
+    height: 34,
+    right: 100,
+    bottom: 34,
+  })
   return wrapper
 }
 
@@ -30,12 +37,16 @@ describe('CustomSlider.vue', () => {
   })
 
   it('shows as many decimals as the step has', () => {
-    const wrapper = mount(CustomSlider, { props: { modelValue: 0.05, min: 0, max: 1, step: 0.05, showValue: true } })
+    const wrapper = mount(CustomSlider, {
+      props: { modelValue: 0.05, min: 0, max: 1, step: 0.05, showValue: true },
+    })
     expect(wrapper.find('.slider-text').text()).toBe('0.05%')
   })
 
   it('shows min instead of crashing while the value is unset', () => {
-    const wrapper = mount(CustomSlider, { props: { modelValue: null, min: 0, max: 100, showValue: true } })
+    const wrapper = mount(CustomSlider, {
+      props: { modelValue: null, min: 0, max: 100, showValue: true },
+    })
     expect(wrapper.find('.slider-text').text()).toBe('0%')
   })
 
@@ -62,8 +73,10 @@ describe('CustomSlider.vue', () => {
     const removeSpy = vi.spyOn(document, 'removeEventListener')
     await wrapper.trigger('mousedown', { button: 0, clientX: 10 })
     wrapper.unmount()
-    const removed = removeSpy.mock.calls.map(c => c[0])
-    expect(removed).toEqual(expect.arrayContaining(['mousemove', 'mouseup', 'touchmove', 'touchend']))
+    const removed = removeSpy.mock.calls.map((c) => c[0])
+    expect(removed).toEqual(
+      expect.arrayContaining(['mousemove', 'mouseup', 'touchmove', 'touchend']),
+    )
     removeSpy.mockRestore()
   })
 

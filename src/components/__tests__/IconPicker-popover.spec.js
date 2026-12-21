@@ -3,18 +3,27 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import IconPicker from '../IconPicker.vue'
 
-const emittedValues = (wrapper) => (wrapper.emitted('update:modelValue') || []).map(e => e[0])
+const emittedValues = (wrapper) => (wrapper.emitted('update:modelValue') || []).map((e) => e[0])
 const dropdown = () => document.body.querySelector('.picker-dropdown')
-const iconTitles = () => [...document.body.querySelectorAll('.icon-cell[title]')].map(c => c.getAttribute('title'))
+const iconTitles = () =>
+  [...document.body.querySelectorAll('.icon-cell[title]')].map((c) => c.getAttribute('title'))
 
 // A fetch whose answers the test hands out in any order
 const deferredFetch = () => {
   const pending = []
-  const fetchMock = vi.fn((url, { signal } = {}) => new Promise((resolve, reject) => {
-    const entry = { url, resolve: (icons) => resolve({ ok: true, json: async () => ({ icons }) }) }
-    signal?.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })))
-    pending.push(entry)
-  }))
+  const fetchMock = vi.fn(
+    (url, { signal } = {}) =>
+      new Promise((resolve, reject) => {
+        const entry = {
+          url,
+          resolve: (icons) => resolve({ ok: true, json: async () => ({ icons }) }),
+        }
+        signal?.addEventListener('abort', () =>
+          reject(Object.assign(new Error('aborted'), { name: 'AbortError' })),
+        )
+        pending.push(entry)
+      }),
+  )
   return { fetchMock, pending }
 }
 

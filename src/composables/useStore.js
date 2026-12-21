@@ -16,7 +16,11 @@ import { createPersistence } from './store/persistence.js'
  * @param {number} [options.saveDelay] - ms from a change to its autosave (default: AUTOSAVE_DELAY)
  * @param {Window|null} [options.lifecycleTarget] - saves a scheduled autosave when it hides or unloads (default: window)
  */
-export function createStore({ storage = globalThis.localStorage, saveDelay, lifecycleTarget } = {}) {
+export function createStore({
+  storage = globalThis.localStorage,
+  saveDelay,
+  lifecycleTarget,
+} = {}) {
   const settings = createSettings()
   const labelsAndDecks = createLabelsAndDecks()
   const printLayout = createPrintLayout({
@@ -25,7 +29,7 @@ export function createStore({ storage = globalThis.localStorage, saveDelay, life
     decks: labelsAndDecks.decks,
     labels: labelsAndDecks.labels,
     labelsById: labelsAndDecks.labelsById,
-    selectedId: labelsAndDecks.selectedId
+    selectedId: labelsAndDecks.selectedId,
   })
   labelsAndDecks.onSlotsMoved(printLayout.moveKeyTicks)
 
@@ -57,7 +61,7 @@ export function createStore({ storage = globalThis.localStorage, saveDelay, life
     printFormat: printLayout.printFormat,
     printOffsetY: printLayout.printOffsetY,
     selectedPrintIds: printLayout.selectedPrintIds,
-    printGrid: printLayout.printGrid
+    printGrid: printLayout.printGrid,
   }
 
   const persistence = createPersistence({
@@ -67,14 +71,14 @@ export function createStore({ storage = globalThis.localStorage, saveDelay, life
     persistedSettings,
     decks: labelsAndDecks.decks,
     activeDeckId: labelsAndDecks.activeDeckId,
-    labels: labelsAndDecks.labels
+    labels: labelsAndDecks.labels,
   })
 
   return {
     ...settings,
     ...labelsAndDecks,
     ...printLayout,
-    ...persistence
+    ...persistence,
   }
 }
 

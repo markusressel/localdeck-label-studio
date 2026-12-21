@@ -5,7 +5,7 @@
 const PAPER_FORMATS = {
   A4: { w: 210, h: 297, pageSize: 'A4 portrait' },
   'A4-L': { w: 297, h: 210, pageSize: 'A4 landscape' },
-  Letter: { w: 215.9, h: 279.4, pageSize: 'Letter portrait' }
+  Letter: { w: 215.9, h: 279.4, pageSize: 'Letter portrait' },
 }
 
 // An unknown format (from a damaged project file) prints as Letter, as it always did
@@ -16,7 +16,8 @@ export const paperFormat = (format) => PAPER_FORMATS[format] ?? PAPER_FORMATS.Le
  * keeps a label that fits exactly (Letter: 279.4 - 10 = 20 × 13.47 mm) from
  * being lost to floating point rounding.
  */
-export const fitCount = (space, size) => (size > 0 ? Math.max(0, Math.floor(space / size + 1e-9)) : 0)
+export const fitCount = (space, size) =>
+  size > 0 ? Math.max(0, Math.floor(space / size + 1e-9)) : 0
 
 /**
  * Move dragged labels on the print sheet.
@@ -36,7 +37,7 @@ export const moveLabels = (grid, moved, targetIndex, cols, rows) => {
   const targetCol = targetIndex % cols
   const targetRow = Math.floor(targetIndex / cols)
 
-  const destinations = moved.map(item => {
+  const destinations = moved.map((item) => {
     const c = targetCol + item.dc
     const r = targetRow + item.dr
     const inside = c >= 0 && c < cols && r >= 0 && r < rows
@@ -51,7 +52,7 @@ export const moveLabels = (grid, moved, targetIndex, cols, rows) => {
     return newGrid
   }
 
-  const sources = new Set(moved.map(item => item.sourceIdx))
+  const sources = new Set(moved.map((item) => item.sourceIdx))
   const taken = new Set()
   for (const idx of destinations) {
     if (taken.has(idx)) return newGrid
@@ -59,8 +60,8 @@ export const moveLabels = (grid, moved, targetIndex, cols, rows) => {
     taken.add(idx)
   }
 
-  moved.forEach(item => newGrid[item.sourceIdx] = null)
-  moved.forEach((item, i) => newGrid[destinations[i]] = item.id)
+  moved.forEach((item) => (newGrid[item.sourceIdx] = null))
+  moved.forEach((item, i) => (newGrid[destinations[i]] = item.id))
   return newGrid
 }
 
@@ -78,10 +79,14 @@ export const parseMovePayload = (text, grid) => {
     return null
   }
   if (!Array.isArray(moved) || moved.length === 0) return null
-  const valid = moved.every(item =>
-    item && typeof item.id === 'string' &&
-    Number.isInteger(item.sourceIdx) && Number.isInteger(item.dc) && Number.isInteger(item.dr) &&
-    grid[item.sourceIdx] === item.id
+  const valid = moved.every(
+    (item) =>
+      item &&
+      typeof item.id === 'string' &&
+      Number.isInteger(item.sourceIdx) &&
+      Number.isInteger(item.dc) &&
+      Number.isInteger(item.dr) &&
+      grid[item.sourceIdx] === item.id,
   )
   return valid ? moved : null
 }

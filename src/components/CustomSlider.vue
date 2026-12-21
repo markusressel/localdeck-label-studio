@@ -10,9 +10,8 @@ const { min, max, step, showValue, unit } = defineProps({
   max: { type: Number, default: 100 },
   step: { type: Number, default: 1 },
   showValue: { type: Boolean, default: false },
-  unit: { type: String, default: '%' }
+  unit: { type: String, default: '%' },
 })
-
 
 // Page Up / Page Down move by a tenth of the range
 const PAGE_FRACTION = 10
@@ -20,7 +19,7 @@ const PAGE_FRACTION = 10
 const trackRef = useTemplateRef('trackRef')
 const isDragging = ref(false)
 
-const value = computed(() => Number.isFinite(model.value) ? model.value : min)
+const value = computed(() => (Number.isFinite(model.value) ? model.value : min))
 
 // As many decimals as the step has (0.05 shows 0.05, not 0.1), at least one for a value off the steps
 const formattedValue = computed(() => {
@@ -48,7 +47,7 @@ const updateValueFromEvent = (clientX) => {
   setValue(min + (x / rect.width) * (max - min))
 }
 
-const clientXOf = (e) => e.touches ? e.touches[0].clientX : e.clientX
+const clientXOf = (e) => (e.touches ? e.touches[0].clientX : e.clientX)
 
 const onMouseDown = (e) => {
   // Only the main button drags; a right click opens the context menu as usual
@@ -87,7 +86,7 @@ const onKeydown = (e) => {
     ArrowLeft: -step,
     ArrowDown: -step,
     PageUp: page,
-    PageDown: -page
+    PageDown: -page,
   }
   if (e.key in moves) setValue(value.value + moves[e.key])
   else if (e.key === 'Home') setValue(min)
@@ -130,7 +129,7 @@ onBeforeUnmount(stopDrag)
   border-radius: 8px;
   border: 1px solid var(--card-border);
   overflow: hidden;
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .custom-slider-container:focus {
@@ -139,14 +138,18 @@ onBeforeUnmount(stopDrag)
 
 .custom-slider-container:focus-visible {
   border-color: var(--primary);
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.2), 0 0 0 3px var(--primary-transparent);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.2),
+    0 0 0 3px var(--primary-transparent);
 }
 
 .slider-fill {
   height: 100%;
   background: var(--primary);
   opacity: 0.8;
-  transition: width 0.05s linear, opacity 0.2s;
+  transition:
+    width 0.05s linear,
+    opacity 0.2s;
   position: relative;
 }
 
@@ -169,7 +172,7 @@ onBeforeUnmount(stopDrag)
 .custom-slider-container:active .slider-fill::after {
   background: rgba(255, 255, 255, 1);
   width: 5px;
-  box-shadow: -2px 0 8px rgba(0,0,0,0.4);
+  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.4);
 }
 
 .slider-text {
@@ -180,7 +183,7 @@ onBeforeUnmount(stopDrag)
   color: white;
   font-weight: 700;
   font-size: 0.9rem;
-  text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
   pointer-events: none;
   z-index: 2;
 }

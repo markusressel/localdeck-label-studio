@@ -11,7 +11,13 @@ describe('the Export button', () => {
 
   it('downloads the project file', async () => {
     let blob
-    vi.stubGlobal('URL', { createObjectURL: (b) => { blob = b; return 'blob:project' }, revokeObjectURL: () => {} })
+    vi.stubGlobal('URL', {
+      createObjectURL: (b) => {
+        blob = b
+        return 'blob:project'
+      },
+      revokeObjectURL: () => {},
+    })
     const clicked = []
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () {
       clicked.push({ href: this.getAttribute('href'), download: this.download })
@@ -25,7 +31,9 @@ describe('the Export button', () => {
 })
 
 describe('the drag image', () => {
-  afterEach(() => { document.body.innerHTML = '' })
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
 
   it('shows the label text in the drag ghost', () => {
     document.body.innerHTML = '<div id="drag-ghost"><span id="drag-ghost-text">Label</span></div>'

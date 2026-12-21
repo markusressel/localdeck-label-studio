@@ -12,14 +12,20 @@ describe('LabelEditor.vue icon override reset', () => {
     store.labels.value = []
     store.globalIconFlatten.value = false
     const id = store.addLabel({ text: 'Lamp', icon: 'mdi:lightbulb' })
-    label = store.labels.value.find(l => l.id === id)
+    label = store.labels.value.find((l) => l.id === id)
   })
 
   const mountEditor = () => mount(LabelEditor, { props: { label } })
   const resetButton = (wrapper) => wrapper.find('button[title="Reset Overrides"]')
 
   it('resets Flatten and the flips with the size and color', async () => {
-    store.updateLabel(label.id, { iconSize: 30, iconColor: '#ff0000', iconFlatten: true, iconFlipH: true, iconFlipV: true })
+    store.updateLabel(label.id, {
+      iconSize: 30,
+      iconColor: '#ff0000',
+      iconFlatten: true,
+      iconFlipH: true,
+      iconFlipV: true,
+    })
     const wrapper = mountEditor()
 
     await resetButton(wrapper).trigger('click')

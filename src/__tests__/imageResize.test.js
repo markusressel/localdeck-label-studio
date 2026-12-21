@@ -25,14 +25,27 @@ describe('readImageFile', () => {
 
   // jsdom has no image decoding and no canvas: fake a picture of the given size
   const fakePicture = (width, height) => {
-    vi.stubGlobal('Image', class {
-      set src(value) { this.width = width; this.height = height; setTimeout(() => this.onload()) }
-    })
+    vi.stubGlobal(
+      'Image',
+      class {
+        set src(value) {
+          this.width = width
+          this.height = height
+          setTimeout(() => this.onload())
+        }
+      },
+    )
     drawn = null
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function () {
-      return { drawImage: (img, x, y, w, h) => { drawn = { w, h } } }
+      return {
+        drawImage: (img, x, y, w, h) => {
+          drawn = { w, h }
+        },
+      }
     })
-    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation((type) => `data:${type};base64,small`)
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation(
+      (type) => `data:${type};base64,small`,
+    )
   }
 
   it('scales a large photo down and keeps it a JPEG', async () => {
@@ -50,9 +63,13 @@ describe('readImageFile', () => {
 
   it('keeps a small picture and an SVG drawing as they are', async () => {
     fakePicture(200, 200)
-    expect(await readImageFile(new File(['x'], 'icon.png', { type: 'image/png' }))).toMatch(/^data:image\/png;base64,eA==/)
+    expect(await readImageFile(new File(['x'], 'icon.png', { type: 'image/png' }))).toMatch(
+      /^data:image\/png;base64,eA==/,
+    )
     fakePicture(5000, 5000)
-    expect(await readImageFile(new File(['<svg/>'], 'logo.svg', { type: 'image/svg+xml' }))).toMatch(/^data:image\/svg\+xml/)
+    expect(
+      await readImageFile(new File(['<svg/>'], 'logo.svg', { type: 'image/svg+xml' })),
+    ).toMatch(/^data:image\/svg\+xml/)
     expect(drawn).toBeNull()
   })
 })

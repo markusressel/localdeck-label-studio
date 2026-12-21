@@ -19,11 +19,11 @@ export default [
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
-      globals: { ...globals.browser }
+      globals: { ...globals.browser },
     },
     rules: {
-      'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }]
-    }
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }],
+    },
   },
   {
     files: ['**/*.vue'],
@@ -57,8 +57,11 @@ export default [
       // Deprecated, and it wants every label both around its field and linked by id
       'vuejs-accessibility/label-has-for': 'off',
       // These two hand their aria-label on to the field inside them, so it is checked where they are used
-      'vuejs-accessibility/form-control-has-label': ['error', { controlComponents: ['CustomInput', 'NumberStepper'] }]
-    }
+      'vuejs-accessibility/form-control-has-label': [
+        'error',
+        { controlComponents: ['CustomInput', 'NumberStepper'] },
+      ],
+    },
   },
   {
     // The style of the app's code. What no rule can decide is in "Vue style and architecture" of AGENTS.md
@@ -69,33 +72,43 @@ export default [
       'max-lines': ['error', { max: 245, skipBlankLines: true, skipComments: true }],
       // ConfirmDialog.vue and AlertBox.vue look like the app and don't block it
       'no-alert': 'error',
-      'no-restricted-imports': ['error', {
-        paths: [{
-          name: 'vue',
-          importNames: ['reactive'],
-          message: 'Use ref(): it can be replaced as a whole and passed on without losing reactivity.'
-        }],
-        patterns: [{ regex: '^\\.{1,2}/(.*/)?[^./]+$', message: 'Write the file extension.' }]
-      }],
-      'no-restricted-syntax': ['error',
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'vue',
+              importNames: ['reactive'],
+              message:
+                'Use ref(): it can be replaced as a whole and passed on without losing reactivity.',
+            },
+          ],
+          patterns: [{ regex: '^\\.{1,2}/(.*/)?[^./]+$', message: 'Write the file extension.' }],
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
         {
           selector: 'CallExpression[callee.name="defineEmits"] Literal[value=/^update:/]',
-          message: 'Use defineModel() for a v-model.'
+          message: 'Use defineModel() for a v-model.',
         },
         {
           selector: 'MemberExpression[property.name="$el"]',
-          message: 'Let the component expose what its parent needs with defineExpose(): $el breaks when its root changes.'
+          message:
+            'Let the component expose what its parent needs with defineExpose(): $el breaks when its root changes.',
         },
         {
-          selector: 'CallExpression[callee.object.name="document"][callee.property.name=/^(getElement|querySelector)/]',
-          message: 'Use a template ref (useTemplateRef).'
+          selector:
+            'CallExpression[callee.object.name="document"][callee.property.name=/^(getElement|querySelector)/]',
+          message: 'Use a template ref (useTemplateRef).',
         },
         {
           selector: 'Literal[regex.pattern=/u\\{?(1F|2[67])/i]',
-          message: 'Ranges miss emoji such as ▶️: use /\\p{Extended_Pictographic}/u, or isEmoji() of utils/emojiUtils.js.'
-        }
-      ]
-    }
+          message:
+            'Ranges miss emoji such as ▶️: use /\\p{Extended_Pictographic}/u, or isEmoji() of utils/emojiUtils.js.',
+        },
+      ],
+    },
   },
   {
     files: ['**/*.vue'],
@@ -103,14 +116,24 @@ export default [
       'max-lines': 'off',
       // A ratchet just above the longest block: lower it whenever that one shrinks.
       // Target: 150 for each
-      'vue/max-lines-per-block': ['error', { template: 315, script: 250, style: 395, skipBlankLines: true }],
+      'vue/max-lines-per-block': [
+        'error',
+        { template: 315, script: 250, style: 395, skipBlankLines: true },
+      ],
       'vue/block-order': ['error', { order: ['script', 'template', 'style'] }],
       'vue/component-api-style': ['error', ['script-setup']],
-      'vue/component-name-in-template-casing': ['error', 'PascalCase', { registeredComponentsOnly: false }],
+      'vue/component-name-in-template-casing': [
+        'error',
+        'PascalCase',
+        { registeredComponentsOnly: false },
+      ],
       'vue/custom-event-name-casing': 'error',
-      'vue/define-macros-order': ['error', {
-        order: ['defineOptions', 'defineModel', 'defineProps', 'defineEmits', 'defineSlots']
-      }],
+      'vue/define-macros-order': [
+        'error',
+        {
+          order: ['defineOptions', 'defineModel', 'defineProps', 'defineEmits', 'defineSlots'],
+        },
+      ],
       'vue/define-props-destructuring': 'error',
       'vue/enforce-style-attribute': ['error', { allow: ['scoped'] }],
       'vue/no-empty-component-block': 'error',
@@ -120,13 +143,16 @@ export default [
       'vue/no-negated-v-if-condition': 'error',
       'vue/no-props-shadow': 'error',
       'vue/no-restricted-class': ['error', 'iconify'],
-      'vue/no-restricted-syntax': ['error',
+      'vue/no-restricted-syntax': [
+        'error',
         { selector: 'VElement[rawName="select"]', message: 'Use CustomSelect.' },
         { selector: 'VElement[rawName="textarea"]', message: 'Use CustomInput with multiline.' },
         {
-          selector: 'VElement[rawName="input"]:not(:has(VAttribute[key.name="type"][value.value="file"]))',
-          message: 'Use CustomInput, NumberStepper, CustomSlider, CustomCheckbox, CustomSwitch or ColorPicker.'
-        }
+          selector:
+            'VElement[rawName="input"]:not(:has(VAttribute[key.name="type"][value.value="file"]))',
+          message:
+            'Use CustomInput, NumberStepper, CustomSlider, CustomCheckbox, CustomSwitch or ColorPicker.',
+        },
       ],
       'vue/no-static-inline-styles': 'error',
       'vue/no-useless-mustaches': 'error',
@@ -134,33 +160,33 @@ export default [
       'vue/prefer-separate-static-class': 'error',
       'vue/prefer-true-attribute-shorthand': 'error',
       'vue/prefer-use-template-ref': 'error',
-      'vue/prefer-v-model': 'error'
-    }
+      'vue/prefer-v-model': 'error',
+    },
   },
   {
     // The shared form controls are what wraps the native ones
     files: ['src/components/{CustomInput,NumberStepper,ColorPicker}.vue'],
-    rules: { 'vue/no-restricted-syntax': 'off' }
+    rules: { 'vue/no-restricted-syntax': 'off' },
   },
   {
     // App.vue styles the frame of the page. PrintWorkspace.vue also styles its child components: to be scoped
     files: ['src/App.vue', 'src/components/PrintWorkspace.vue'],
-    rules: { 'vue/enforce-style-attribute': 'off' }
+    rules: { 'vue/enforce-style-attribute': 'off' },
   },
   {
     files: ['**/__tests__/**'],
     rules: {
       // Tests compare values that are stored and loaded again, not calculated ones
-      'sonarjs/no-floating-point-equality': 'off'
-    }
+      'sonarjs/no-floating-point-equality': 'off',
+    },
   },
   {
     // the scripts of the documentation site; document$ is the page observable of its theme (Zensical)
     files: ['docs/javascripts/**/*.js'],
-    languageOptions: { sourceType: 'script', globals: { document$: 'readonly' } }
+    languageOptions: { sourceType: 'script', globals: { document$: 'readonly' } },
   },
   {
     files: ['*.config.js'],
-    languageOptions: { globals: { ...globals.node } }
-  }
+    languageOptions: { globals: { ...globals.node } },
+  },
 ]

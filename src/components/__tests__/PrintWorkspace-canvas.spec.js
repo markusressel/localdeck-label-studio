@@ -14,13 +14,21 @@ const fakeLayout = (cols) => {
       const i = [...this.parentElement.children].indexOf(this)
       const left = (i % cols) * SLOT_PX
       const top = Math.floor(i / cols) * SLOT_PX
-      return { left, top, right: left + SLOT_PX, bottom: top + SLOT_PX, width: SLOT_PX, height: SLOT_PX }
+      return {
+        left,
+        top,
+        right: left + SLOT_PX,
+        bottom: top + SLOT_PX,
+        width: SLOT_PX,
+        height: SLOT_PX,
+      }
     }
     return { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }
   })
 }
 
-const mouse = (type, x, y, extra = {}) => new MouseEvent(type, { bubbles: true, clientX: x, clientY: y, button: 0, ...extra })
+const mouse = (type, x, y, extra = {}) =>
+  new MouseEvent(type, { bubbles: true, clientX: x, clientY: y, button: 0, ...extra })
 
 describe('PrintWorkspace.vue canvas', () => {
   let store
@@ -34,7 +42,7 @@ describe('PrintWorkspace.vue canvas', () => {
     store.labelHeight.value = 14
     store.labels.value = []
     for (let i = 0; i < 3; i++) store.addLabel({ text: `L${i}` })
-    store.selectedPrintIds.value = store.printChecklistItems.value.map(item => item.id)
+    store.selectedPrintIds.value = store.printChecklistItems.value.map((item) => item.id)
     store.printZoom.value = 1
     store.previewMode.value = true
     wrapper = mount(PrintWorkspace, { attachTo: document.body })
@@ -49,7 +57,11 @@ describe('PrintWorkspace.vue canvas', () => {
   })
 
   const sheet = () => wrapper.find('.paper-sheet').element
-  const selected = () => wrapper.findAll('.print-grid-slot').map((s, i) => (s.classes('is-selected') ? i : -1)).filter(i => i >= 0)
+  const selected = () =>
+    wrapper
+      .findAll('.print-grid-slot')
+      .map((s, i) => (s.classes('is-selected') ? i : -1))
+      .filter((i) => i >= 0)
 
   it('adds the labels in a Shift box to those already selected', async () => {
     // places 0, 1 and 2 hold the labels, in the first row
@@ -157,7 +169,10 @@ describe('parseMovePayload', () => {
   const grid = ['a', null, 'b']
 
   it('reads a move of labels that are on the grid', () => {
-    const moved = [{ id: 'a', sourceIdx: 0, dc: 0, dr: 0 }, { id: 'b', sourceIdx: 2, dc: 2, dr: 0 }]
+    const moved = [
+      { id: 'a', sourceIdx: 0, dc: 0, dr: 0 },
+      { id: 'b', sourceIdx: 2, dc: 2, dr: 0 },
+    ]
     expect(parseMovePayload(JSON.stringify(moved), grid)).toEqual(moved)
   })
 
@@ -168,7 +183,7 @@ describe('parseMovePayload', () => {
     ['an empty list', '[]'],
     ['an id that is not at its place', '[{"id":"b","sourceIdx":0,"dc":0,"dr":0}]'],
     ['a place outside the grid', '[{"id":"a","sourceIdx":9,"dc":0,"dr":0}]'],
-    ['an offset that is no number', '[{"id":"a","sourceIdx":0,"dc":"x","dr":0}]']
+    ['an offset that is no number', '[{"id":"a","sourceIdx":0,"dc":"x","dr":0}]'],
   ])('rejects %s', (_, text) => {
     expect(parseMovePayload(text, grid)).toBeNull()
   })
