@@ -15,6 +15,9 @@
           <a href="./docs/" target="_blank" rel="noopener" class="button secondary docs-link" title="Open the documentation in a new tab">
             <Icon icon="mdi:help-circle-outline" /> Help
           </a>
+          <a href="https://github.com/markusressel/localdeck-label-studio" target="_blank" rel="noopener" class="button secondary github-link" title="Open the project on GitHub in a new tab" aria-label="GitHub">
+            <Icon icon="mdi:github" /> <span class="github-text">GitHub</span>
+          </a>
           <input type="file" ref="fileInput" @change="importData" accept=".json" hidden />
           <button @click="triggerImport" class="secondary import-btn">
             <Icon icon="mdi:import" /> Import
@@ -149,6 +152,13 @@ onMounted(() => {
 
 .print-btn {
   height: 42px;
+}
+
+/* Only the icon in a narrow window, so that the Print button stays on the screen */
+@media (max-width: 900px) {
+  .github-text {
+    display: none;
+  }
 }
 
 /* The drag image of a label (composables/useDragGhost.js), kept out of sight */
