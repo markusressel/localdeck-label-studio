@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { defineComponent, h, nextTick, ref } from 'vue'
+import { nextTick } from 'vue'
 import { useStore } from '../composables/useStore.js'
-import { usePrintCanvas } from '../composables/usePrintCanvas.js'
+import PrintWorkspace from '../components/PrintWorkspace.vue'
 
 // Opening the print view with nothing ticked ticks the keys of the shown deck
 describe('opening the print view', () => {
@@ -19,14 +19,7 @@ describe('opening the print view', () => {
       selectedPrintIds: [],
     })
     store.selectedPrintIds.value = []
-    const wrapper = mount(
-      defineComponent({
-        setup() {
-          usePrintCanvas({ previewContentRef: ref(null), paperSheetRef: ref(null) })
-          return () => h('div')
-        },
-      }),
-    )
+    const wrapper = mount(PrintWorkspace)
 
     store.previewMode.value = true
     await nextTick()

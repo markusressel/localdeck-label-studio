@@ -1,7 +1,7 @@
 import { ref, computed, watch, nextTick } from 'vue'
 import { getKeyNumber } from '../../utils/keyNumber.js'
 import { visibleSlotIndexes } from '../../utils/deck.js'
-import { paperFormat, fitCount } from '../../utils/printGrid.js'
+import { paperFormat, fitCount, moveLabels } from '../../utils/printGrid.js'
 
 /**
  * The print view: paper, the places on the sheet, the list of labels that can
@@ -119,6 +119,13 @@ export function createPrintLayout({
     selectedPrintIds.value = selectedPrintIds.value.filter((id) => !drop.has(id))
   })
 
+  /** Ticks every visible key of a deck, and nothing else. */
+  const tickDeck = (deckId) => {
+    selectedPrintIds.value = printChecklistItems.value
+      .filter((item) => item.groupId === `deck-${deckId}`)
+      .map((item) => item.id)
+  }
+
   const explicitlyPrintedLabels = computed(() => {
     const selected = new Set(selectedPrintIds.value)
     return printChecklistItems.value.filter((item) => selected.has(item.id))
@@ -157,6 +164,11 @@ export function createPrintLayout({
     })
   }
 
+  /** Moves labels to other places on the sheet; `moved` and `targetIndex` as in moveLabels(). */
+  const movePrintLabels = (moved, targetIndex) => {
+    printGrid.value = moveLabels(printGrid.value, moved, targetIndex, cols.value, rows.value)
+  }
+
   // Ticked entries without a place on the sheet: they are not printed
   const unplacedPrintCount = computed(() => {
     const placed = new Set(printGrid.value.slice(0, totalPrintSlots.value))
@@ -190,7 +202,9 @@ export function createPrintLayout({
     explicitlyPrintedLabels,
     unplacedPrintCount,
     getLabelByOccurrenceId,
+    tickDeck,
     syncPrintGrid,
+    movePrintLabels,
     printLabels,
   }
 }

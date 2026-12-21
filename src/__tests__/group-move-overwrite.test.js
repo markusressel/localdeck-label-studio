@@ -1,34 +1,12 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { mount } from '@vue/test-utils'
-import { defineComponent, h, ref } from 'vue'
 import { useStore } from '../composables/useStore.js'
-import { usePrintCanvas } from '../composables/usePrintCanvas.js'
 import { moveLabels } from '../utils/printGrid.js'
 
-// Runs usePrintCanvas inside a component, so its lifecycle hooks have an owner
-const mountCanvas = () => {
-  let canvas
-  mount(
-    defineComponent({
-      setup() {
-        canvas = usePrintCanvas({ previewContentRef: ref(null), paperSheetRef: ref(null) })
-        return () => h('div')
-      },
-    }),
-  )
-  return canvas
-}
-
-const dropEvent = (payload) => ({
-  dataTransfer: { getData: () => JSON.stringify(payload) },
-})
-
 describe('moving several labels on the print sheet', () => {
-  let store, canvas
+  let store
 
   beforeEach(() => {
     store = useStore()
-    canvas = mountCanvas()
   })
 
   it('does not overwrite a label that is not part of the moved group', () => {
@@ -40,11 +18,11 @@ describe('moving several labels on the print sheet', () => {
     store.printGrid.value = grid
 
     // Drag a and b one place to the right: b would land on c
-    canvas.onPrintDrop(
-      dropEvent([
+    store.movePrintLabels(
+      [
         { id: 'a', sourceIdx: 0, dc: 0, dr: 0 },
         { id: 'b', sourceIdx: 1, dc: 1, dr: 0 },
-      ]),
+      ],
       1,
     )
 
