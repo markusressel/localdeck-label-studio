@@ -7,9 +7,10 @@ use for them.
 
 ## The parts
 
-The **header** at the top holds four buttons:
+The **header** at the top holds these buttons:
 
 - **Help** opens this documentation in a new tab.
+- **GitHub** opens the project page on GitHub in a new tab, with the source code of the app.
 - **Import** loads a project from a file, and **Export** saves the project to a file. See
   [Saving and loading](saving.md).
 - **Print** opens the [print view](printing.md), where you choose the labels to print and arrange them on the sheet.
