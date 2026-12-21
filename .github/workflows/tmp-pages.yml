@@ -1,0 +1,12 @@
+# Temporary: proves that configure-pages works with pages: read, before deploy.yml relies on it on main
+name: Temporary Pages permission test
+on: pull_request
+permissions: {}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
