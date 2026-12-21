@@ -194,6 +194,11 @@ export function createLabelsAndDecks() {
     }
   }
 
+  // Empty a key of the active deck; its label stays in the library
+  const clearSlot = (slotIndex) => {
+    if (activeDeck.value.slots) delete activeDeck.value.slots[slotIndex]
+  }
+
   // Reorder the library: move a label to another label's position
   const moveLibraryLabel = (labelId, targetLabelId) => {
     const draggedIndex = labels.value.findIndex(l => l.id === labelId)
@@ -204,7 +209,7 @@ export function createLabelsAndDecks() {
   }
 
   // Drag and drop between the label library and the keys. The drag image is
-  // UI work: DeckWorkspace sets it (composables/useDragGhost.js).
+  // UI work: DeckWorkspace sets it (components/dragGhost.js).
   const isDragging = ref(false)
   const dragOverTarget = ref(null)
 
@@ -261,6 +266,7 @@ export function createLabelsAndDecks() {
     renameDeck,
     removeDeck,
     placeLabelInSlot,
+    clearSlot,
     moveLibraryLabel,
     isDragging,
     dragOverTarget,

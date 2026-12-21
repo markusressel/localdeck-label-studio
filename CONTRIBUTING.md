@@ -46,6 +46,10 @@ The code is plain JavaScript, but `vue-tsc` checks its types: they come from the
 components. The import rules are in `.dependency-cruiser.js`: components may use composables, and composables may use
 `src/utils`, but never the other way round.
 
+The style of the code is enforced by ESLint and stylelint where a rule can decide it (`npm run lint:fix` corrects much of
+it); the rest is in "Vue style and architecture" of [AGENTS.md](AGENTS.md). The limits on the length of a file or block are
+just above today's longest: when you make that one shorter, lower the limit.
+
 Project layout:
 
 - `src/composables/useStore.js`: global state, persistence and saved-data migrations

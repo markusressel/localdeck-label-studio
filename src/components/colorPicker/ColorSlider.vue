@@ -1,48 +1,30 @@
-<template>
-  <div
-    class="color-slider"
-    ref="trackRef"
-    role="slider"
-    tabindex="0"
-    aria-valuemin="0"
-    aria-valuemax="100"
-    :aria-valuenow="Math.round(modelValue * 100)"
-    @pointerdown="onPointerDown"
-    @keydown="onKeydown"
-  >
-    <div v-if="checkered" class="slider-bg checkered"></div>
-    <div class="slider-bg" :style="{ background }"></div>
-    <div class="slider-pointer" :style="{ left: (modelValue * 100) + '%' }"></div>
-  </div>
-</template>
-
 <script setup>
-import { ref } from 'vue'
+import { useTemplateRef } from 'vue'
 import { usePointerDrag } from './usePointerDrag.js'
 
 // A horizontal bar of the ColorPicker (brightness, alpha) with a value from 0 to 1
-const props = defineProps({
-  modelValue: { type: Number, required: true },
+const model = defineModel({ type: Number, required: true })
+
+defineProps({
   // CSS background of the bar
   background: { type: String, required: true },
   // A checkerboard under the background, for transparency
   checkered: { type: Boolean, default: false }
 })
 
-const emit = defineEmits(['update:modelValue'])
 
 // Arrow keys move by 1%, Page Up / Page Down by 10%
 const KEY_STEP = 0.01
 const PAGE_STEP = 0.1
 
-const trackRef = ref(null)
+const trackRef = useTemplateRef('trackRef')
 
 const clamp01 = (n) => Math.min(1, Math.max(0, n))
 
 const { start } = usePointerDrag((e) => {
   const rect = trackRef.value?.getBoundingClientRect()
   if (!rect || rect.width <= 0) return
-  emit('update:modelValue', clamp01((e.clientX - rect.left) / rect.width))
+  model.value = clamp01((e.clientX - rect.left) / rect.width)
 })
 
 const onPointerDown = (e) => {
@@ -52,17 +34,34 @@ const onPointerDown = (e) => {
 }
 
 const onKeydown = (e) => {
-  const value = props.modelValue
   const moves = { ArrowRight: KEY_STEP, ArrowUp: KEY_STEP, ArrowLeft: -KEY_STEP, ArrowDown: -KEY_STEP, PageUp: PAGE_STEP, PageDown: -PAGE_STEP }
   let next
-  if (e.key in moves) next = value + moves[e.key]
+  if (e.key in moves) next = model.value + moves[e.key]
   else if (e.key === 'Home') next = 0
   else if (e.key === 'End') next = 1
   else return
   e.preventDefault()
-  emit('update:modelValue', clamp01(Math.round(next * 100) / 100))
+  model.value = clamp01(Math.round(next * 100) / 100)
 }
 </script>
+
+<template>
+  <div
+    ref="trackRef"
+    class="color-slider"
+    role="slider"
+    tabindex="0"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    :aria-valuenow="Math.round(model * 100)"
+    @pointerdown="onPointerDown"
+    @keydown="onKeydown"
+  >
+    <div v-if="checkered" class="slider-bg checkered"></div>
+    <div class="slider-bg" :style="{ background }"></div>
+    <div class="slider-pointer" :style="{ left: (model * 100) + '%' }"></div>
+  </div>
+</template>
 
 <style scoped>
 .color-slider {

@@ -1,4 +1,5 @@
-import { ref, watch, nextTick, onMounted, onUnmounted } from 'vue'
+import { ref, shallowRef, watch, nextTick, onUnmounted } from 'vue'
+import { useEventListener } from './useEventListener.js'
 import { useStore } from './useStore.js'
 import { moveLabels, parseMovePayload } from '../utils/printGrid.js'
 
@@ -10,8 +11,12 @@ const MAX_ZOOM = 4
  * Interaction state of the print sheet: panning, wheel zoom, box selection and
  * dragging labels between print slots. Local to PrintWorkspace; only the
  * resulting layout (printGrid, printZoom) lives in the global store.
+ *
+ * @param {object} elements
+ * @param {import('vue').Ref<HTMLElement>} elements.previewContentRef - the scrolling canvas around the sheet
+ * @param {import('vue').Ref<HTMLElement>} elements.paperSheetRef - the sheet
  */
-export function usePrintCanvas() {
+export function usePrintCanvas({ previewContentRef, paperSheetRef }) {
   const {
     previewMode,
     activeDeckId,
@@ -25,20 +30,16 @@ export function usePrintCanvas() {
     syncPrintGrid
   } = useStore()
 
-  // Template refs
-  const previewContentRef = ref(null)
-  const paperSheetRef = ref(null)
-
   const printDragTarget = ref(null)
-  const selectedPrintSlots = ref(new Set())
-  const printSelectionBox = ref(null)
+  const selectedPrintSlots = shallowRef(new Set())
+  const printSelectionBox = shallowRef(null)
 
   const spacePressed = ref(false)
   const isPanning = ref(false)
-  const panStart = ref({ x: 0, y: 0 })
-  const scrollStart = ref({ x: 0, y: 0 })
+  const panStart = shallowRef({ x: 0, y: 0 })
+  const scrollStart = shallowRef({ x: 0, y: 0 })
   const isBoxSelecting = ref(false)
-  const boxSelectStart = ref({ x: 0, y: 0 })
+  const boxSelectStart = shallowRef({ x: 0, y: 0 })
 
   // Space pans only in the open print view, and only while nothing else has
   // the focus (the page itself or the canvas): a focused button, checkbox or
@@ -78,21 +79,12 @@ export function usePrintCanvas() {
     scrollBeforePrint = null
   }
 
-  onMounted(() => {
-    window.addEventListener('keydown', onKeyDown)
-    window.addEventListener('keyup', onKeyUp)
-    window.addEventListener('blur', onWindowBlur)
-    window.addEventListener('beforeprint', onBeforePrint)
-    window.addEventListener('afterprint', onAfterPrint)
-  })
-  onUnmounted(() => {
-    window.removeEventListener('keydown', onKeyDown)
-    window.removeEventListener('keyup', onKeyUp)
-    window.removeEventListener('blur', onWindowBlur)
-    window.removeEventListener('beforeprint', onBeforePrint)
-    window.removeEventListener('afterprint', onAfterPrint)
-    stopTracking()
-  })
+  useEventListener(window, 'keydown', onKeyDown)
+  useEventListener(window, 'keyup', onKeyUp)
+  useEventListener(window, 'blur', onWindowBlur)
+  useEventListener(window, 'beforeprint', onBeforePrint)
+  useEventListener(window, 'afterprint', onAfterPrint)
+  onUnmounted(() => stopTracking())
 
   // Zoom so the whole sheet fits the visible area, then scroll it to the center
   const fitSheetToView = () => {
@@ -287,8 +279,6 @@ export function usePrintCanvas() {
   }
 
   return {
-    previewContentRef,
-    paperSheetRef,
     printDragTarget,
     selectedPrintSlots,
     printSelectionBox,

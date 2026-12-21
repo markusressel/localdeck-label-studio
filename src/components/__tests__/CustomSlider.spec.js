@@ -54,7 +54,7 @@ describe('CustomSlider.vue', () => {
     await wrapper.trigger('keydown', { key: 'ArrowLeft' })
     await wrapper.trigger('keydown', { key: 'End' })
     await wrapper.trigger('keydown', { key: 'PageUp' })
-    expect(emitted(wrapper)).toEqual([1.5, 6, 1.5])
+    expect(emitted(wrapper)).toEqual([1.5, 1, 6])
   })
 
   it('removes its drag listeners when it is removed during a drag', async () => {

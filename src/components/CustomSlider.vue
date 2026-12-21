@@ -1,29 +1,11 @@
-<template>
-  <div
-    class="custom-slider-container"
-    ref="trackRef"
-    role="slider"
-    tabindex="0"
-    :aria-valuemin="min"
-    :aria-valuemax="max"
-    :aria-valuenow="value"
-    :aria-valuetext="formattedValue"
-    @mousedown="onMouseDown"
-    @touchstart.prevent="startDrag"
-    @keydown="onKeydown"
-  >
-    <div class="slider-fill" :style="{ width: fillPercentage + '%' }"></div>
-    <div class="slider-text" v-if="showValue">{{ formattedValue }}</div>
-  </div>
-</template>
-
 <script setup>
-import { ref, computed, onBeforeUnmount } from 'vue'
+import { ref, computed, onBeforeUnmount, useTemplateRef } from 'vue'
 import { clamp, decimalsOf, roundToStep, snapToStep } from './formControls/numbers.js'
 
-const props = defineProps({
-  // Shown as min while unset
-  modelValue: { type: Number, default: null },
+// Shown as min while unset
+const model = defineModel({ type: Number, default: null })
+
+const { min, max, step, showValue, unit } = defineProps({
   min: { type: Number, default: 0 },
   max: { type: Number, default: 100 },
   step: { type: Number, default: 1 },
@@ -31,32 +13,31 @@ const props = defineProps({
   unit: { type: String, default: '%' }
 })
 
-const emit = defineEmits(['update:modelValue'])
 
 // Page Up / Page Down move by a tenth of the range
 const PAGE_FRACTION = 10
 
-const trackRef = ref(null)
+const trackRef = useTemplateRef('trackRef')
 const isDragging = ref(false)
 
-const value = computed(() => Number.isFinite(props.modelValue) ? props.modelValue : props.min)
+const value = computed(() => Number.isFinite(model.value) ? model.value : min)
 
 // As many decimals as the step has (0.05 shows 0.05, not 0.1), at least one for a value off the steps
 const formattedValue = computed(() => {
   const v = value.value
-  const text = Number.isInteger(v) ? String(v) : v.toFixed(Math.max(1, decimalsOf(props.step)))
-  return text + props.unit
+  const text = Number.isInteger(v) ? String(v) : v.toFixed(Math.max(1, decimalsOf(step)))
+  return text + unit
 })
 
 const fillPercentage = computed(() => {
-  const range = props.max - props.min
+  const range = max - min
   if (range <= 0) return 100
-  return ((clamp(value.value, props.min, props.max) - props.min) / range) * 100
+  return ((clamp(value.value, min, max) - min) / range) * 100
 })
 
 const setValue = (raw) => {
-  const next = clamp(snapToStep(raw, props.min, props.step), props.min, props.max)
-  if (next !== props.modelValue) emit('update:modelValue', next)
+  const next = clamp(snapToStep(raw, min, step), min, max)
+  if (next !== model.value) model.value = next
 }
 
 const updateValueFromEvent = (clientX) => {
@@ -64,7 +45,7 @@ const updateValueFromEvent = (clientX) => {
   const rect = trackRef.value.getBoundingClientRect()
   if (rect.width <= 0) return
   const x = clamp(clientX - rect.left, 0, rect.width)
-  setValue(props.min + (x / rect.width) * (props.max - props.min))
+  setValue(min + (x / rect.width) * (max - min))
 }
 
 const clientXOf = (e) => e.touches ? e.touches[0].clientX : e.clientX
@@ -99,18 +80,18 @@ const stopDrag = () => {
 }
 
 const onKeydown = (e) => {
-  const page = Math.max(props.step, roundToStep((props.max - props.min) / PAGE_FRACTION, props.step))
+  const page = Math.max(step, roundToStep((max - min) / PAGE_FRACTION, step))
   const moves = {
-    ArrowRight: props.step,
-    ArrowUp: props.step,
-    ArrowLeft: -props.step,
-    ArrowDown: -props.step,
+    ArrowRight: step,
+    ArrowUp: step,
+    ArrowLeft: -step,
+    ArrowDown: -step,
     PageUp: page,
     PageDown: -page
   }
   if (e.key in moves) setValue(value.value + moves[e.key])
-  else if (e.key === 'Home') setValue(props.min)
-  else if (e.key === 'End') setValue(props.max)
+  else if (e.key === 'Home') setValue(min)
+  else if (e.key === 'End') setValue(max)
   else return
   e.preventDefault()
 }
@@ -118,6 +99,25 @@ const onKeydown = (e) => {
 // A slider removed in the middle of a drag must not leave its listeners behind
 onBeforeUnmount(stopDrag)
 </script>
+
+<template>
+  <div
+    ref="trackRef"
+    class="custom-slider-container"
+    role="slider"
+    tabindex="0"
+    :aria-valuemin="min"
+    :aria-valuemax="max"
+    :aria-valuenow="value"
+    :aria-valuetext="formattedValue"
+    @mousedown="onMouseDown"
+    @touchstart.prevent="startDrag"
+    @keydown="onKeydown"
+  >
+    <div class="slider-fill" :style="{ width: fillPercentage + '%' }"></div>
+    <div v-if="showValue" class="slider-text">{{ formattedValue }}</div>
+  </div>
+</template>
 
 <style scoped>
 .custom-slider-container {

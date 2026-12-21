@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { defineComponent, h, nextTick } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { useStore } from '../composables/useStore.js'
 import { usePrintCanvas } from '../composables/usePrintCanvas.js'
 
@@ -19,7 +19,7 @@ describe('opening the print view', () => {
       selectedPrintIds: []
     })
     store.selectedPrintIds.value = []
-    const wrapper = mount(defineComponent({ setup() { usePrintCanvas(); return () => h('div') } }))
+    const wrapper = mount(defineComponent({ setup() { usePrintCanvas({ previewContentRef: ref(null), paperSheetRef: ref(null) }); return () => h('div') } }))
 
     store.previewMode.value = true
     await nextTick()

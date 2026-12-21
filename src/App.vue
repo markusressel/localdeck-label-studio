@@ -1,3 +1,38 @@
+<script setup>
+import { Icon } from '@iconify/vue'
+import { onMounted, useTemplateRef } from 'vue'
+import { useStore } from './composables/useStore.js'
+import { useProjectFile } from './composables/useProjectFile.js'
+import DeckWorkspace from './components/DeckWorkspace.vue'
+import Sidebar from './components/Sidebar.vue'
+import PrintWorkspace from './components/PrintWorkspace.vue'
+import AlertBox from './components/AlertBox.vue'
+
+const store = useStore()
+const fileInputRef = useTemplateRef('fileInputRef')
+const { triggerImport, importData, exportData } = useProjectFile(fileInputRef)
+
+const {
+  previewMode,
+  isDragging,
+  loadState,
+  seedDefaultLabels,
+  labels,
+  selectedId,
+  saveFailed
+} = store
+
+onMounted(() => {
+  const loaded = loadState()
+  if (!loaded) {
+    seedDefaultLabels()
+    if (labels.value.length > 0) selectedId.value = labels.value[0].id
+  } else if (labels.value.length > 0 && !selectedId.value) {
+    selectedId.value = labels.value[0].id
+  }
+})
+</script>
+
 <template>
   <div class="app-container" :class="{ 'preview-mode': previewMode, 'is-dragging-global': isDragging }">
     <header class="app-header">
@@ -18,14 +53,14 @@
           <a href="https://github.com/markusressel/localdeck-label-studio" target="_blank" rel="noopener" class="button secondary github-link" title="Open the project on GitHub in a new tab" aria-label="GitHub">
             <Icon icon="mdi:github" /> <span class="github-text">GitHub</span>
           </a>
-          <input type="file" ref="fileInput" @change="importData" accept=".json" aria-label="Project file" hidden />
-          <button type="button" @click="triggerImport" class="secondary import-btn">
+          <input ref="fileInputRef" type="file" accept=".json" aria-label="Project file" hidden @change="importData" />
+          <button type="button" class="secondary import-btn" @click="triggerImport">
             <Icon icon="mdi:import" /> Import
           </button>
-          <button type="button" @click="exportData" class="secondary export-btn">
+          <button type="button" class="secondary export-btn" @click="exportData">
             <Icon icon="mdi:export" /> Export
           </button>
-          <button type="button" @click="previewMode = !previewMode" class="primary print-btn" :class="{ 'active': previewMode }">
+          <button type="button" class="primary print-btn" :class="{ 'active': previewMode }" @click="previewMode = !previewMode">
             <Icon icon="mdi:printer" /> {{ previewMode ? 'Close Print' : 'Print' }}
           </button>
         </div>
@@ -55,40 +90,6 @@
   </div>
 </template>
 
-<script setup>
-import { Icon } from '@iconify/vue'
-import { onMounted } from 'vue'
-import { useStore } from './composables/useStore.js'
-import { useProjectFile } from './composables/useProjectFile.js'
-import DeckWorkspace from './components/DeckWorkspace.vue'
-import Sidebar from './components/Sidebar.vue'
-import PrintWorkspace from './components/PrintWorkspace.vue'
-import AlertBox from './components/AlertBox.vue'
-
-const store = useStore()
-const { fileInput, triggerImport, importData, exportData } = useProjectFile()
-
-const {
-  previewMode,
-  isDragging,
-  loadState,
-  seedDefaultLabels,
-  labels,
-  selectedId,
-  saveFailed
-} = store
-
-onMounted(() => {
-  const loaded = loadState()
-  if (!loaded) {
-    seedDefaultLabels()
-    if (labels.value.length > 0) selectedId.value = labels.value[0].id
-  } else if (labels.value.length > 0 && !selectedId.value) {
-    selectedId.value = labels.value[0].id
-  }
-})
-</script>
-
 <style>
 .app-container {
   padding-top: 5rem;
@@ -102,7 +103,7 @@ onMounted(() => {
   top: 0;
   left: 0;
   right: 0;
-  background: rgba(15, 23, 42, 0.85);
+  background: var(--overlay-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--card-border);
@@ -161,7 +162,7 @@ onMounted(() => {
   }
 }
 
-/* The drag image of a label (composables/useDragGhost.js), kept out of sight */
+/* The drag image of a label (components/dragGhost.js), kept out of sight */
 .drag-ghost-holder {
   position: absolute;
   top: -2000px;
@@ -170,7 +171,7 @@ onMounted(() => {
 }
 
 #drag-ghost {
-  background: rgba(16, 185, 129, 0.85);
+  background: color-mix(in srgb, var(--primary) 85%, transparent);
   padding: 0.4rem 0.8rem;
   border-radius: 20px;
   color: white;

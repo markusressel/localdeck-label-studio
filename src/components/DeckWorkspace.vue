@@ -1,231 +1,8 @@
-<template>
-  <div class="grid-section" ref="sectionRef">
-    <!-- LocalDeck Preview -->
-    <div class="deck-preview-panel" ref="panelRef" :style="{ flex: `0 0 ${shownPanelHeight}px` }">
-      <div class="section-header device-header" ref="panelHeaderRef">
-      <CustomSelect v-model="activeDeckId" :options="deckOptions" class="deck-select" />
-      <div class="deck-actions">
-        <button type="button" class="icon-btn" @click="deckDialog = 'add'" title="Add New Deck" aria-label="Add New Deck"><Icon icon="mdi:plus" /></button>
-        <button type="button" class="icon-btn" @click="deckDialog = 'rename'" title="Rename Deck" aria-label="Rename Deck"><Icon icon="mdi:pencil" /></button>
-        <button type="button" class="icon-btn" @click="deckDialog = 'delete'" :disabled="decks.length <= 1" title="Delete Deck" aria-label="Delete Deck"><Icon icon="mdi:trash-can-outline" /></button>
-      </div>
-
-      <div class="spacer"></div>
-
-      <button type="button" class="plain-btn room-light-btn" @click="darkRoom = !darkRoom" title="Toggle Room Lighting" aria-label="Toggle Room Lighting" :aria-pressed="darkRoom">
-        <Icon :key="darkRoom ? 'night' : 'sunny'" :icon="darkRoom ? 'mdi:weather-night' : 'mdi:weather-sunny'" />
-      </button>
-
-      <div class="setting-group global-light-group">
-        <Icon icon="mdi:led-on" class="led-icon" />
-        <div class="light-controls">
-          <ColorPicker v-model="globalLightColor" title="Global LED Color" />
-          <div class="brightness-slider" title="Global Brightness"><CustomSlider v-model="globalLightBrightness" :min="0" :max="100" showValue /></div>
-          <CustomSelect 
-            v-model="globalLightEffect" 
-            :options="[
-              { value: 'static', label: 'Static' },
-              { value: 'breathing', label: 'Breathing' },
-              { value: 'rainbow', label: 'Rainbow' }
-            ]"
-            class="effect-select"
-          />
-        </div>
-      </div>
-    </div>
-    <div class="device-preview-container">
-      
-      <!-- 2D Render Settings Overlay -->
-      <div class="floating-controls">
-        <div class="settings-dropdown">
-          <button
-            type="button"
-            class="floating-btn" 
-            :class="{ active: show2dSettings }"
-            @click="show2dSettings = !show2dSettings" 
-            title="2D Render Settings"
-            :aria-expanded="show2dSettings"
-          >
-            <Icon icon="mdi:cog" />
-            <span>2D Render Settings</span>
-            <Icon :icon="show2dSettings ? 'mdi:chevron-up' : 'mdi:chevron-down'" />
-          </button>
-          
-          <div class="settings-panel" v-if="show2dSettings">
-            
-            <div class="setting-field" title="Scales the light of every LED: cap walls, label and the glow on the case">
-              <label>LED Intensity (0-2)</label>
-              <NumberStepper aria-label="LED Intensity (0-2)" v-model="preview2dLedIntensity" :min="0" :max="2" :step="0.05" :defaultVal="1" />
-            </div>
-            
-            <div class="setting-row-multi">
-              <div class="setting-field half" title="How much LED light passes through the label. Set by the label material">
-                <label>Translucency</label>
-                <NumberStepper aria-label="Translucency" v-model="preview2dTranslucency" :min="0" :max="1" :step="0.01" :defaultVal="1" />
-              </div>
-              <div class="setting-field half" title="How far the label scatters the light. Set by the label material">
-                <label>Diffusion (px)</label>
-                <NumberStepper aria-label="Diffusion (px)" v-model="preview2dFalloff" :min="0" :max="20" :step="1" :defaultVal="0" />
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
-      <div class="localdeck-device" ref="deviceRef">
-        <div class="device-grid" :style="{ gridTemplateColumns: `repeat(${matrixWidth}, max-content)` }">
-          <!-- TODO: keys can only be selected with the mouse; focusable keys also need a new rule for Delete (see INTERACTIVE) -->
-          <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
-          <div 
-            v-for="key in deckKeys"
-            :key="'deck-slot-' + key.index"
-            class="device-slot"
-            :class="{ 
-              'is-selected': isKeySelected(key),
-              'is-drag-over': dragOverTarget === 'deck-' + key.index,
-              'empty-slot': !key.label
-            }"
-            @click="selectKey(key)"
-            :draggable="!!key.label"
-            @dragstart="key.label && onDragStart($event, key.label, String(key.index))"
-            @dragenter.prevent="dragOverTarget = 'deck-' + key.index"
-            @dragleave.prevent="onDragLeave('deck-' + key.index)"
-            @dragend="onDragEnd"
-            @dragover.prevent="dragOverTarget = 'deck-' + key.index"
-            @drop="onDropDeckSlot($event, key.index)"
-            :style="!key.label ? { width: `calc((${labelWidth + 4}mm) * 1.5)`, height: `calc((${labelHeight + 4}mm) * 1.5)` } : {}"
-          >
-            <div class="slot-hardware-index">{{ key.number }}</div>
-            <LabelPreview 
-              v-if="key.label"
-              :label="key.label" 
-              :width="labelWidth" 
-              :height="labelHeight"
-              :scale="1.5"
-              :material="labelMaterial"
-              :printMode="false"
-              :darkRoom="darkRoom"
-            />
-            <div class="item-overlay" v-if="isKeySelected(key)">
-              <Icon icon="mdi:pencil" />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    </div>
-    
-    <DragHandle @resize="onResize" @reset="deckPanelHeight = null" title="Drag to resize, double-click to fit the deck" />
-
-    <!-- Label Library -->
-    <div class="library-panel">
-      <div class="section-header">
-      <h2>Label Library</h2>
-      <span class="badge">{{ labels.length }} items</span>
-      
-      <div class="library-search">
-        <CustomInput v-model="librarySearch" @keydown.esc="librarySearch = ''" aria-label="Search labels" placeholder="Search labels..." icon="mdi:magnify" />
-      </div>
-      
-      <button type="button" @click="fillMatrix" class="fill-btn" title="Put labels that are not on this deck yet onto its empty keys">
-        <Icon icon="mdi:playlist-plus" /> Fill Empty Deck Slots
-      </button>
-      
-      <div class="spacer"></div>
-      <div class="zoom-controls">
-        <button type="button" class="plain-btn" @click="zoomLevel = Math.max(1, zoomLevel - 0.5)" title="Zoom out" aria-label="Zoom out"><Icon icon="mdi:magnify-minus" /></button>
-        <div class="zoom-slider" title="Zoom Level"><CustomSlider v-model="zoomLevel" :min="1" :max="6" :step="0.5" /></div>
-        <button type="button" class="plain-btn" @click="zoomLevel = Math.min(6, zoomLevel + 0.5)" title="Zoom in" aria-label="Zoom in"><Icon icon="mdi:magnify-plus" /></button>
-        <span class="zoom-text">{{ zoomLevel }}x</span>
-      </div>
-    </div>
-    
-    <div class="interactive-grid">
-      <!-- TODO: labels can only be selected with the mouse, as the keys above -->
-      <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
-      <div 
-        v-for="label in filteredLabels" 
-        :key="label.id"
-        class="grid-item-wrapper"
-        :class="{ 
-          'is-selected': selectedId === label.id,
-          'is-in-preview': labelIdsOnKeys.has(label.id),
-          'is-drag-over': dragOverTarget === 'lib-' + label.id
-        }"
-        @click="selectLibraryLabel(label)"
-        draggable="true"
-        @dragstart="onDragStart($event, label)"
-        @dragenter.prevent="dragOverTarget = 'lib-' + label.id"
-        @dragleave.prevent="onDragLeave('lib-' + label.id)"
-        @dragend="onDragEnd"
-        @dragover.prevent="dragOverTarget = 'lib-' + label.id"
-        @drop="onDropLibrary($event, label)"
-      >
-        <LabelPreview 
-          :label="label" 
-          :width="labelWidth" 
-          :height="labelHeight"
-          :scale="zoomLevel"
-          :material="labelMaterial"
-          :printMode="false"
-          :darkRoom="darkRoom"
-        />
-        <div class="item-overlay" v-if="selectedId === label.id">
-          <Icon icon="mdi:pencil" />
-        </div>
-      </div>
-      
-      <button
-        type="button"
-        class="add-grid-item" 
-        @click="addLabel({}, null)"
-        :style="{ width: `calc((${labelWidth + 4}mm) * ${zoomLevel})`, height: `calc((${labelHeight + 4}mm) * ${zoomLevel})` }"
-        title="Add new label to library"
-        aria-label="Add new label to library"
-      >
-        <Icon icon="mdi:plus" />
-      </button>
-    </div>
-  </div>
-
-    <ConfirmDialog
-      v-if="deckDialog === 'add'"
-      key="add"
-      title="Add a deck"
-      message="Enter a name for the new deck:"
-      initialValue="New Deck"
-      confirmLabel="Add"
-      @confirm="addDeck"
-      @cancel="deckDialog = null"
-    />
-    <ConfirmDialog
-      v-else-if="deckDialog === 'rename'"
-      key="rename"
-      title="Rename the deck"
-      message="Enter a new name for this deck:"
-      :initialValue="activeDeck.name"
-      confirmLabel="Rename"
-      @confirm="renameDeck"
-      @cancel="deckDialog = null"
-    />
-    <ConfirmDialog
-      v-else-if="deckDialog === 'delete'"
-      key="delete"
-      title="Delete the deck?"
-      :message="`The deck “${activeDeck.name}” is deleted. Its labels stay in the label library.`"
-      confirmLabel="Delete"
-      danger
-      @confirm="removeDeck"
-      @cancel="deckDialog = null"
-    />
-  </div>
-</template>
-
 <script setup>
 import { Icon } from '@iconify/vue'
+import { useEventListener } from '../composables/useEventListener.js'
 import { useStore } from '../composables/useStore.js'
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted, useTemplateRef } from 'vue'
 import LabelPreview from './LabelPreview.vue'
 import ColorPicker from './ColorPicker.vue'
 import CustomSelect from './CustomSelect.vue'
@@ -234,8 +11,9 @@ import CustomSlider from './CustomSlider.vue'
 import DragHandle from './DragHandle.vue'
 import NumberStepper from './NumberStepper.vue'
 import ConfirmDialog from './ConfirmDialog.vue'
+import { LIGHT_EFFECT_OPTIONS } from '../utils/lightEffects.js'
 import { getKeyNumber } from '../utils/keyNumber.js'
-import { setDragGhost } from '../composables/useDragGhost.js'
+import { setDragGhost } from './dragGhost.js'
 
 const show2dSettings = ref(false)
 
@@ -262,6 +40,7 @@ const {
   previewMode,
   getLabelAtSlot,
   fillMatrix,
+  clearSlot,
   matrixWidth,
   matrixHeight,
   totalMatrixSlots,
@@ -274,15 +53,15 @@ const {
 const MIN_PANEL_HEIGHT = 200
 // The label library below the deck keeps at least this much, gaps and drag handle included
 const LIBRARY_MIN_SPACE = 150
-const sectionRef = ref(null)
+const sectionRef = useTemplateRef('sectionRef')
 const sectionHeight = ref(window.innerHeight)
 const measureSection = () => { if (sectionRef.value) sectionHeight.value = sectionRef.value.clientHeight }
 const clampPanelHeight = (h) => Math.max(MIN_PANEL_HEIGHT, Math.min(h, sectionHeight.value - LIBRARY_MIN_SPACE))
 
 // Height that shows the whole deck: header, device and its margins, panel border
-const panelRef = ref(null)
-const panelHeaderRef = ref(null)
-const deviceRef = ref(null)
+const panelRef = useTemplateRef('panelRef')
+const panelHeaderRef = useTemplateRef('panelHeaderRef')
+const deviceRef = useTemplateRef('deviceRef')
 const fitHeight = ref(400)
 const measureFitHeight = () => {
   if (!panelRef.value || !panelHeaderRef.value || !deviceRef.value) return
@@ -401,12 +180,231 @@ const handleKeydown = (e) => {
   if (previewMode.value) return
   if (e.target instanceof Element && (e.target.isContentEditable || e.target.closest(INTERACTIVE))) return
   if (selectedKey.value === null) return
-  delete activeDeck.value.slots[selectedKey.value]
+  clearSlot(selectedKey.value)
 }
 
-onMounted(() => window.addEventListener('keydown', handleKeydown))
-onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
+useEventListener(window, 'keydown', handleKeydown)
 </script>
+
+<template>
+  <div ref="sectionRef" class="grid-section">
+    <!-- LocalDeck Preview -->
+    <div ref="panelRef" class="deck-preview-panel" :style="{ flex: `0 0 ${shownPanelHeight}px` }">
+      <div ref="panelHeaderRef" class="section-header device-header">
+      <CustomSelect v-model="activeDeckId" :options="deckOptions" class="deck-select" />
+      <div class="deck-actions">
+        <button type="button" class="icon-btn" title="Add New Deck" aria-label="Add New Deck" @click="deckDialog = 'add'"><Icon icon="mdi:plus" /></button>
+        <button type="button" class="icon-btn" title="Rename Deck" aria-label="Rename Deck" @click="deckDialog = 'rename'"><Icon icon="mdi:pencil" /></button>
+        <button type="button" class="icon-btn" :disabled="decks.length <= 1" title="Delete Deck" aria-label="Delete Deck" @click="deckDialog = 'delete'"><Icon icon="mdi:trash-can-outline" /></button>
+      </div>
+
+      <div class="spacer"></div>
+
+      <button type="button" class="plain-btn room-light-btn" title="Toggle Room Lighting" aria-label="Toggle Room Lighting" :aria-pressed="darkRoom" @click="darkRoom = !darkRoom">
+        <Icon :key="darkRoom ? 'night' : 'sunny'" :icon="darkRoom ? 'mdi:weather-night' : 'mdi:weather-sunny'" />
+      </button>
+
+      <div class="setting-group global-light-group">
+        <Icon icon="mdi:led-on" class="led-icon" />
+        <div class="light-controls">
+          <ColorPicker v-model="globalLightColor" title="Global LED Color" />
+          <div class="brightness-slider" title="Global Brightness"><CustomSlider v-model="globalLightBrightness" :min="0" :max="100" show-value /></div>
+          <CustomSelect 
+            v-model="globalLightEffect" 
+            :options="LIGHT_EFFECT_OPTIONS"
+            class="effect-select"
+          />
+        </div>
+      </div>
+    </div>
+    <div class="device-preview-container">
+      
+      <!-- 2D Render Settings Overlay -->
+      <div class="floating-controls">
+        <div class="settings-dropdown">
+          <button
+            type="button"
+            class="floating-btn" 
+            :class="{ active: show2dSettings }"
+            title="2D Render Settings" 
+            :aria-expanded="show2dSettings"
+            @click="show2dSettings = !show2dSettings"
+          >
+            <Icon icon="mdi:cog" />
+            <span>2D Render Settings</span>
+            <Icon :icon="show2dSettings ? 'mdi:chevron-up' : 'mdi:chevron-down'" />
+          </button>
+          
+          <div v-if="show2dSettings" class="settings-panel">
+            
+            <div class="setting-field" title="Scales the light of every LED: cap walls, label and the glow on the case">
+              <label>LED Intensity (0-2)</label>
+              <NumberStepper v-model="preview2dLedIntensity" aria-label="LED Intensity (0-2)" :min="0" :max="2" :step="0.05" :default-val="1" />
+            </div>
+            
+            <div class="setting-row-multi">
+              <div class="setting-field half" title="How much LED light passes through the label. Set by the label material">
+                <label>Translucency</label>
+                <NumberStepper v-model="preview2dTranslucency" aria-label="Translucency" :min="0" :max="1" :step="0.01" :default-val="1" />
+              </div>
+              <div class="setting-field half" title="How far the label scatters the light. Set by the label material">
+                <label>Diffusion (px)</label>
+                <NumberStepper v-model="preview2dFalloff" aria-label="Diffusion (px)" :min="0" :max="20" :step="1" :default-val="0" />
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <div ref="deviceRef" class="localdeck-device">
+        <div class="device-grid" :style="{ gridTemplateColumns: `repeat(${matrixWidth}, max-content)` }">
+          <!-- TODO: keys can only be selected with the mouse; focusable keys also need a new rule for Delete (see INTERACTIVE) -->
+          <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
+          <div 
+            v-for="key in deckKeys"
+            :key="'deck-slot-' + key.index"
+            class="device-slot"
+            :class="{ 
+              'is-selected': isKeySelected(key),
+              'is-drag-over': dragOverTarget === 'deck-' + key.index,
+              'empty-slot': !key.label
+            }"
+            :draggable="!!key.label"
+            :style="!key.label ? { width: `calc((${labelWidth + 4}mm) * 1.5)`, height: `calc((${labelHeight + 4}mm) * 1.5)` } : {}"
+            @click="selectKey(key)"
+            @dragstart="key.label && onDragStart($event, key.label, String(key.index))"
+            @dragenter.prevent="dragOverTarget = 'deck-' + key.index"
+            @dragleave.prevent="onDragLeave('deck-' + key.index)"
+            @dragend="onDragEnd"
+            @dragover.prevent="dragOverTarget = 'deck-' + key.index"
+            @drop="onDropDeckSlot($event, key.index)"
+          >
+            <div class="slot-hardware-index">{{ key.number }}</div>
+            <LabelPreview 
+              v-if="key.label"
+              :label="key.label" 
+              :width="labelWidth" 
+              :height="labelHeight"
+              :scale="1.5"
+              :material="labelMaterial"
+              :print-mode="false"
+              :dark-room="darkRoom"
+            />
+            <div v-if="isKeySelected(key)" class="item-overlay">
+              <Icon icon="mdi:pencil" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    </div>
+    
+    <DragHandle title="Drag to resize, double-click to fit the deck" @resize="onResize" @reset="deckPanelHeight = null" />
+
+    <!-- Label Library -->
+    <div class="library-panel">
+      <div class="section-header">
+      <h2>Label Library</h2>
+      <span class="badge">{{ labels.length }} items</span>
+      
+      <div class="library-search">
+        <CustomInput v-model="librarySearch" aria-label="Search labels" placeholder="Search labels..." icon="mdi:magnify" @keydown.esc="librarySearch = ''" />
+      </div>
+      
+      <button type="button" class="fill-btn" title="Put labels that are not on this deck yet onto its empty keys" @click="fillMatrix">
+        <Icon icon="mdi:playlist-plus" /> Fill Empty Deck Slots
+      </button>
+      
+      <div class="spacer"></div>
+      <div class="zoom-controls">
+        <button type="button" class="plain-btn" title="Zoom out" aria-label="Zoom out" @click="zoomLevel = Math.max(1, zoomLevel - 0.5)"><Icon icon="mdi:magnify-minus" /></button>
+        <div class="zoom-slider" title="Zoom Level"><CustomSlider v-model="zoomLevel" :min="1" :max="6" :step="0.5" /></div>
+        <button type="button" class="plain-btn" title="Zoom in" aria-label="Zoom in" @click="zoomLevel = Math.min(6, zoomLevel + 0.5)"><Icon icon="mdi:magnify-plus" /></button>
+        <span class="zoom-text">{{ zoomLevel }}x</span>
+      </div>
+    </div>
+    
+    <div class="interactive-grid">
+      <!-- TODO: labels can only be selected with the mouse, as the keys above -->
+      <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
+      <div 
+        v-for="label in filteredLabels" 
+        :key="label.id"
+        class="grid-item-wrapper"
+        :class="{ 
+          'is-selected': selectedId === label.id,
+          'is-in-preview': labelIdsOnKeys.has(label.id),
+          'is-drag-over': dragOverTarget === 'lib-' + label.id
+        }"
+        draggable="true"
+        @click="selectLibraryLabel(label)"
+        @dragstart="onDragStart($event, label)"
+        @dragenter.prevent="dragOverTarget = 'lib-' + label.id"
+        @dragleave.prevent="onDragLeave('lib-' + label.id)"
+        @dragend="onDragEnd"
+        @dragover.prevent="dragOverTarget = 'lib-' + label.id"
+        @drop="onDropLibrary($event, label)"
+      >
+        <LabelPreview 
+          :label="label" 
+          :width="labelWidth" 
+          :height="labelHeight"
+          :scale="zoomLevel"
+          :material="labelMaterial"
+          :print-mode="false"
+          :dark-room="darkRoom"
+        />
+        <div v-if="selectedId === label.id" class="item-overlay">
+          <Icon icon="mdi:pencil" />
+        </div>
+      </div>
+      
+      <button
+        type="button"
+        class="add-grid-item" 
+        :style="{ width: `calc((${labelWidth + 4}mm) * ${zoomLevel})`, height: `calc((${labelHeight + 4}mm) * ${zoomLevel})` }"
+        title="Add new label to library"
+        aria-label="Add new label to library"
+        @click="addLabel({}, null)"
+      >
+        <Icon icon="mdi:plus" />
+      </button>
+    </div>
+  </div>
+
+    <ConfirmDialog
+      v-if="deckDialog === 'add'"
+      key="add"
+      title="Add a deck"
+      message="Enter a name for the new deck:"
+      initial-value="New Deck"
+      confirm-label="Add"
+      @confirm="addDeck"
+      @cancel="deckDialog = null"
+    />
+    <ConfirmDialog
+      v-else-if="deckDialog === 'rename'"
+      key="rename"
+      title="Rename the deck"
+      message="Enter a new name for this deck:"
+      :initial-value="activeDeck.name"
+      confirm-label="Rename"
+      @confirm="renameDeck"
+      @cancel="deckDialog = null"
+    />
+    <ConfirmDialog
+      v-else-if="deckDialog === 'delete'"
+      key="delete"
+      title="Delete the deck?"
+      :message="`The deck “${activeDeck.name}” is deleted. Its labels stay in the label library.`"
+      confirm-label="Delete"
+      danger
+      @confirm="removeDeck"
+      @cancel="deckDialog = null"
+    />
+  </div>
+</template>
 
 <style scoped>
 /* Prevent dragleave flickering by making the content of keys and tiles un-hoverable during a drag */
@@ -494,7 +492,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
   display: flex;
   align-items: center;
   gap: 1rem;
-  background: rgba(15, 23, 42, 0.9);
+  background: color-mix(in srgb, var(--slate-900) 90%, transparent);
   position: sticky;
   top: 0;
   z-index: 30;
@@ -566,7 +564,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
   transform: scale(1.08) !important;
   outline: 3px solid var(--primary) !important;
   outline-offset: 4px !important;
-  box-shadow: 0 0 20px rgba(16, 185, 129, 0.6) !important;
+  box-shadow: 0 0 20px color-mix(in srgb, var(--primary) 60%, transparent) !important;
   z-index: 100 !important;
 }
 
@@ -605,7 +603,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
   margin-left: 0.5rem;
 }
 .fill-btn:hover {
-  background: rgba(16, 185, 129, 0.1);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 .spacer {
@@ -649,7 +647,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
 }
 
 .grid-item-wrapper.is-in-preview {
-  outline: 2px solid rgba(16, 185, 129, 0.6);
+  outline: 2px solid color-mix(in srgb, var(--primary) 60%, transparent);
   outline-offset: 4px;
 }
 
@@ -696,7 +694,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
 .add-grid-item:hover {
   border-color: var(--primary);
   color: var(--primary);
-  background: rgba(16, 185, 129, 0.05);
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
 }
 .add-grid-item svg {
   font-size: 1.5rem;
@@ -734,7 +732,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
 .floating-btn.active {
   color: var(--primary);
   border-color: var(--primary);
-  background: rgba(16, 185, 129, 0.1);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 .floating-btn svg {
@@ -750,7 +748,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
 
 .settings-panel {
   margin-top: 0.5rem;
-  background: rgba(15, 23, 42, 0.95);
+  background: color-mix(in srgb, var(--slate-900) 95%, transparent);
   backdrop-filter: blur(12px);
   border: 1px solid var(--card-border);
   border-radius: 8px;

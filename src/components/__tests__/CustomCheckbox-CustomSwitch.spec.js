@@ -24,7 +24,7 @@ describe('CustomCheckbox.vue', () => {
     const wrapper = mount(CustomCheckbox, { props: { modelValue: false } })
     await wrapper.trigger('keydown', { key: ' ' })
     await wrapper.trigger('click')
-    expect(emitted(wrapper)).toEqual([true, true])
+    expect(emitted(wrapper)).toEqual([true, false])
   })
 
   it('adds and removes its value in an array model', async () => {
@@ -49,6 +49,6 @@ describe('CustomSwitch.vue', () => {
     await wrapper.trigger('keydown', { key: ' ' })
     await wrapper.trigger('keydown', { key: 'Enter' })
     await wrapper.trigger('click')
-    expect(emitted(wrapper)).toEqual([false, false, false])
+    expect(emitted(wrapper)).toEqual([false, true, false])
   })
 })

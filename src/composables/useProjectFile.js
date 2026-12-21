@@ -1,4 +1,3 @@
-import { ref } from 'vue'
 import { useStore } from './useStore.js'
 import { parseProject } from '../utils/projectFormat.js'
 
@@ -25,14 +24,13 @@ const downloadTextFile = (text, fileName, type = 'application/json') => {
  * The Import and Export buttons of the header: the file input, reading the
  * chosen file, asking before it replaces the project, and downloading the
  * project file. The store does the rest (loadStateFromObject, exportProject).
+ *
+ * @param {import('vue').Ref<HTMLInputElement>} [fileInputRef] - the hidden <input type="file"> that Import opens
  */
-export function useProjectFile() {
+export function useProjectFile(fileInputRef) {
   const { loadStateFromObject, exportProject } = useStore()
 
-  // Template ref of the hidden <input type="file">
-  const fileInput = ref(null)
-
-  const triggerImport = () => fileInput.value?.click()
+  const triggerImport = () => fileInputRef?.value?.click()
 
   // change handler of the file input
   const importData = async (event) => {
@@ -43,9 +41,11 @@ export function useProjectFile() {
       const project = parseProject(await file.text())
       // The import replaces the whole project, so ask first; a file that is
       // no project doesn't get this far
+      // eslint-disable-next-line no-alert -- to become a ConfirmDialog
       if (confirm(IMPORT_CONFIRMATION)) loadStateFromObject(project)
     } catch (err) {
       console.error('Failed to import the project', err)
+      // eslint-disable-next-line no-alert -- to become an AlertBox
       alert('Invalid JSON file')
     } finally {
       // Lets the same file be chosen again
@@ -55,5 +55,5 @@ export function useProjectFile() {
 
   const exportData = () => downloadTextFile(exportProject(), PROJECT_FILE_NAME)
 
-  return { fileInput, triggerImport, importData, exportData }
+  return { triggerImport, importData, exportData }
 }

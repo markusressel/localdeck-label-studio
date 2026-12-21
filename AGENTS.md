@@ -25,16 +25,15 @@ A local, web-based tool for designing and printing LocalDeck keycap labels. The 
 ## Strict Project Guidelines (AI Instructions)
 
 ### 1. UI Component Library
-NEVER use native HTML form elements for complex inputs. We have custom Vue 3 components designed specifically to fit the application's dark-mode/glassmorphism aesthetic.
-Always import and utilize these instead:
+The native form elements don't fit the dark glass look of the app and differ between browsers, so ESLint rejects them outside our own controls. Use:
 
-- **Dropdowns / Selects:** Use `<CustomSelect v-model="..." :options="[{value: '...', label: '...'}]" />`. Do NOT use native `<select>`.
-- **Checkboxes / Booleans:** Use `<CustomCheckbox v-model="...">Text Label</CustomCheckbox>`. Do NOT use native `<input type="checkbox">`.
-- **Colors:** Use `<ColorPicker v-model="..." />`. Do NOT use native `<input type="color">`.
-- **Sliders:** Use `<CustomSlider v-model="..." :min="0" :max="100" :step="1" />`. Do NOT use native `<input type="range">`.
-- **Numeric Inputs (with Up/Down Steppers):** Use `<NumberStepper v-model="..." :min="0" :max="100" />`.
-- **Text Inputs / Textareas:** Use `<CustomInput v-model="..." [multiline] [icon="mdi:..."] />`. Do NOT use native `<input type="text">` or `<textarea>`.
-- **Icons:** Use the official `@iconify/vue` component: `<Icon icon="mdi:name" />`. Do NOT use the legacy vanilla `<span class="iconify">` tags, as they mutate the VDOM and cause silent Vue crash loops.
+- **Dropdowns / Selects:** `<CustomSelect v-model="..." :options="OPTIONS" />`, with `OPTIONS` as `[{ value: '...', label: '...' }]` in the script.
+- **Checkboxes / Booleans:** `<CustomCheckbox v-model="...">Text Label</CustomCheckbox>`, or `<CustomSwitch v-model="..." />`.
+- **Colors:** `<ColorPicker v-model="..." />`.
+- **Sliders:** `<CustomSlider v-model="..." :min="0" :max="100" :step="1" />`.
+- **Numeric Inputs (with Up/Down Steppers):** `<NumberStepper v-model="..." :min="0" :max="100" />`.
+- **Text Inputs / Textareas:** `<CustomInput v-model="..." [multiline] [icon="mdi:..."] />`.
+- **Icons:** `<Icon icon="mdi:name" />` of `@iconify/vue`. The legacy `<span class="iconify">` changes the DOM behind Vue's back and causes silent crash loops.
 
 ### 2. Global State Management
 The application's core reactive state is centralized in `src/composables/useStore.js`.
@@ -46,8 +45,7 @@ The application's core reactive state is centralized in `src/composables/useStor
 - Spatial layout is handled exclusively by the `decks` array in `useStore.js`, where each deck has a `slots: { [slotIndex]: labelId }` map.
 
 ### 4. Emoji Detection
-NEVER use legacy unicode block ranges (e.g., `/[\u{1F300}-\u{1F6FF}]/u`) to detect emojis, as they silently fail on emojis that utilize Variation Selectors (like `▶️` or `⚙️`). 
-Always use the modern ES2018 native property escape: `/\p{Extended_Pictographic}/u.test(str)`.
+Use `isEmoji()` of `src/utils/emojiUtils.js`, or `/\p{Extended_Pictographic}/u`. Ranges of code points miss emoji with a variation selector (`▶️`, `⚙️`), so ESLint rejects them.
 
 ### 5. Drag and Drop Architecture
 The application features a distinct Drag and Drop engine between the Label Library and the Deck Workspace.
@@ -58,6 +56,58 @@ The application features a distinct Drag and Drop engine between the Label Libra
 ### 6. UI/UX Layout & Sidebar Scrollbars
 - **Grouped Checklists:** When rendering grouped data (e.g., labels belonging to decks), favor a vertical "tree-style" layout. Parent categories should feature a master checkbox (capable of handling indeterminate `[-]` states) to toggle all children, with children visually indented below using subtle structural connector lines.
 - **Scrollbar Edge Alignment:** Scrollable containers inside sidebars must have their scrollbars flush against the screen edge. Achieve this by moving structural padding to the parent sidebar container (e.g., `padding: 1.5rem 0.5rem 0.5rem 1.5rem`) rather than relying on negative margins or nested padded borders, avoiding situations where `overflow: hidden` accidentally clips the scrollbar.
+
+## Vue style and architecture
+
+What needs judgement; the rest is in `eslint.config.js` and `stylelint.config.js`, whose messages name the replacement.
+Older code breaks some of these rules: don't copy it, and fix the part you change.
+
+**Where code goes**
+
+1. **Split a component** when its script holds two groups of state that don't read each other, or when a part of its
+   template has a heading of its own: each part can then be read and tested alone. Example: `ColorPicker.vue` with
+   `colorPicker/ColorWheel.vue`.
+2. **Extract a composable** when logic owns a listener, timer or observer, or when two components need it. Logic that
+   needs no Vue is a plain function in a `.js` file, the cheapest thing to test. Example: `colorPicker/usePointerDrag.js` and
+   `colorPicker/colorMath.js`.
+3. **Put a file next to its only user** (`components/colorPicker/`). It moves up to `components/`, `composables/` or
+   `utils/` when a second, unrelated part uses it, so the place tells who depends on it.
+4. **State goes into the store** if it is saved with the project, or if two components need it that are not parent and
+   child. All other state stays in its component, where it ends with it. Example: `librarySearch` in `DeckWorkspace.vue`.
+5. **Only the parts of the screen call `useStore()`**: `App.vue`, the workspaces, `Sidebar.vue`, `LabelEditor.vue`. A
+   component used in several places gets props and emits events, so it works with any data. Example: `NumberStepper.vue`.
+
+**State and effects**
+
+6. **Labels, decks and the places on the sheet change only through a function of the store**, so each change has one name
+   and one place for its checks. A single setting may be bound with `v-model`. Example: `updateLabel` in `LabelEditor.vue`.
+7. **Store functions take values, not DOM events or elements**: they must work in a test without a page. The component reads
+   the event. Example: `placeLabelInSlot(labelId, slot, fromSlot)`.
+8. **Derive with `computed`; do the consequences of an action in the function of that action.** `watch` is for what lies
+   outside Vue (DOM, storage, network) and for a new value from the parent. A watcher that sets other state hides why it changed:
+   ```js
+   const setMaterial = (material) => { labelMaterial.value = material; applyPreset(material) } // not watch(labelMaterial, …)
+   ```
+9. **`shallowRef` for a value that is only ever replaced** (a `Set`, a search result, a rectangle), `ref` for one that is
+   changed in place: the kind of ref says how to update it. Example: `composables/usePrintCanvas.js`.
+10. **A composable** starts with `use`, takes refs or getters (more than two: one options object), never `props`, `emit` or
+    template ref names, and returns one ref or a plain object of refs and functions. So its inputs show in the call, and
+    destructuring keeps it reactive. Example: `popover/usePopover.js`.
+11. **Whoever starts something outside Vue ends it.** Listeners for the life of a component use `useEventListener()`; those of
+    a drag go on release and on unmount; a request in a watcher is aborted with `onWatcherCleanup()`. Example:
+    `colorPicker/usePointerDrag.js`.
+
+**Templates, styles, tests**
+
+12. **A template expression has at most one operator or call.** Anything longer gets a name: a `computed`, or a function for the
+    item of a `v-for`. Example: `pointerStyle` in `ColorWheel.vue`.
+13. **A component styles its inside, its parent the place around it** (margin, width, position), so it fits anywhere. Values that
+    change at runtime go in as CSS variables. Example: `--selected-color` in `ColorPicker.vue`.
+14. **A color that two components share is a variable** in `src/colors.css`, named by its purpose (`--primary`), so a change of
+    the theme is one edit.
+15. **Test what a user or caller sees**: mount, send DOM events, check the DOM and the emitted events; no `wrapper.vm`, no
+    mocked children. Test the store with a `createStore()` of its own, so no state leaks between tests. A fixed bug gets a test
+    that fails without the fix. Examples: `CustomSelect.spec.js`, `autosave-delay.test.js`.
 
 ## Documentation
 

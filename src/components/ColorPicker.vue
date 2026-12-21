@@ -1,112 +1,14 @@
-<template>
-  <div class="color-picker-container" ref="pickerRef">
-    <button
-      type="button"
-      class="color-picker-wrapper"
-      ref="triggerRef"
-      :class="{ 'is-transparent': modelValue === TRANSPARENT }"
-      :style="{ '--selected-color': modelValue }"
-      :aria-label="String($attrs.title || 'Choose color')"
-      aria-haspopup="dialog"
-      :aria-expanded="isOpen"
-      @click="toggleDropdown"
-    ></button>
-
-    <Teleport to="body">
-    <Transition name="fade-scale">
-      <div
-        v-if="isOpen"
-        class="picker-dropdown"
-        :class="{ 'is-above': placedAbove }"
-        :style="dropdownStyle"
-        ref="dropdownRef"
-        role="dialog"
-        aria-label="Color picker"
-        tabindex="-1"
-      >
-      <div class="picker-body" ref="bodyRef">
-        <div class="color-circle-container">
-          <ColorWheel :hue="hsv.h" :saturation="hsv.s" :value="hsv.v" :color="cssRgb(rgb)" @change="setHueSaturation" />
-        </div>
-
-        <div class="slider-container">
-          <ColorSlider :modelValue="hsv.v / 100" :background="brightnessGradient" aria-label="Brightness" @update:modelValue="setBrightness" />
-        </div>
-
-        <div class="slider-container mt-2">
-          <ColorSlider :modelValue="alpha" :background="alphaGradient" checkered aria-label="Opacity" @update:modelValue="setAlpha" />
-        </div>
-
-        <div class="inputs-grid">
-          <div class="input-group">
-            <label :for="hexId">HEX</label>
-            <input :id="hexId" type="text" v-model="hexInput" @change="commitHex" @blur="commitHex" @keydown.enter="commitHex" />
-          </div>
-          <div class="rgb-inputs">
-            <div class="input-col" v-for="channel in CHANNELS" :key="channel.key">
-              <label>{{ channel.label }}</label>
-              <NumberStepper
-                class="channel-stepper"
-                :aria-label="channel.label"
-                :modelValue="channel.key === 'a' ? alphaByte : rgb[channel.key]"
-                :min="0"
-                :max="255"
-                :defaultVal="channel.key === 'a' ? 255 : 0"
-                @update:modelValue="setChannel(channel.key, $event)"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div class="swatches-section">
-          <div class="dropdown-header">Presets</div>
-          <div class="swatches-grid">
-            <button
-              type="button"
-              class="swatch is-transparent-swatch"
-              :class="{ 'is-active': modelValue === TRANSPARENT }"
-              title="Transparent"
-              aria-label="Transparent"
-              @click="selectColor(TRANSPARENT)"
-            ></button>
-            <button
-              v-for="color in SWATCHES"
-              :key="color"
-              type="button"
-              class="swatch"
-              :style="{ backgroundColor: color }"
-              :class="{ 'is-active': isSameColor(modelValue, color) }"
-              :title="color"
-              :aria-label="color"
-              @click="selectColor(color)"
-            ></button>
-          </div>
-        </div>
-      </div>
-      </div>
-    </Transition>
-    </Teleport>
-  </div>
-</template>
-
 <script setup>
-import { ref, watch, reactive, computed, useId } from 'vue'
+import { ref, watch, computed, useId, useTemplateRef } from 'vue'
 import NumberStepper from './NumberStepper.vue'
 import ColorWheel from './colorPicker/ColorWheel.vue'
 import ColorSlider from './colorPicker/ColorSlider.vue'
 import { TRANSPARENT, parseHex, toHex, normalizeColor, isSameColor, rgbToHsv, hsvToRgb, cssRgb } from './colorPicker/colorMath.js'
 import { usePopover } from './popover/usePopover.js'
 
-const props = defineProps({
-  // #RGB, #RGBA, #RRGGBB, #RRGGBBAA or 'transparent'. The picker writes #rrggbbaa,
-  // a preset as it is listed below, or 'transparent'.
-  modelValue: {
-    type: String,
-    default: '#10b981'
-  }
-})
-
-const emit = defineEmits(['update:modelValue'])
+// #RGB, #RGBA, #RRGGBB, #RRGGBBAA or 'transparent'. The picker writes #rrggbbaa,
+// a preset as it is listed below, or 'transparent'.
+const model = defineModel({ type: String, default: '#10b981' })
 
 const SWATCHES = [
   '#ffffff', '#f8fafc', '#cbd5e1', '#64748b', '#334155', '#0f172a', '#000000',
@@ -121,21 +23,21 @@ const CHANNELS = [
 ]
 
 const hexId = useId()
-const pickerRef = ref(null)
-const triggerRef = ref(null)
-const dropdownRef = ref(null)
-const bodyRef = ref(null)
+const pickerRef = useTemplateRef('pickerRef')
+const triggerRef = useTemplateRef('triggerRef')
+const dropdownRef = useTemplateRef('dropdownRef')
+const bodyRef = useTemplateRef('bodyRef')
 
 // The color being edited. hsv is kept apart from rgb so the hue survives a gray or black color.
-const rgb = reactive({ r: 0, g: 0, b: 0 })
-const hsv = reactive({ h: 0, s: 0, v: 0 })
+const rgb = ref({ r: 0, g: 0, b: 0 })
+const hsv = ref({ h: 0, s: 0, v: 0 })
 const alpha = ref(1)
 const hexInput = ref('')
 
 const alphaByte = computed(() => Math.round(alpha.value * 255))
 // From black to the color at full brightness
-const brightnessGradient = computed(() => `linear-gradient(to right, #000000, ${cssRgb(hsvToRgb({ h: hsv.h, s: hsv.s, v: 100 }))})`)
-const alphaGradient = computed(() => `linear-gradient(to right, transparent, ${cssRgb(rgb)})`)
+const brightnessGradient = computed(() => `linear-gradient(to right, #000000, ${cssRgb(hsvToRgb({ ...hsv.value, v: 100 }))})`)
+const alphaGradient = computed(() => `linear-gradient(to right, transparent, ${cssRgb(rgb.value)})`)
 
 // How a color reads in the HEX field
 const displayText = (color) => normalizeColor(color) ?? (color || '')
@@ -145,48 +47,47 @@ const syncFrom = (color) => {
   hexInput.value = displayText(color)
   const rgba = parseHex(color)
   if (!rgba) return
-  rgb.r = rgba.r; rgb.g = rgba.g; rgb.b = rgba.b
+  rgb.value = { r: rgba.r, g: rgba.g, b: rgba.b }
   alpha.value = rgba.a
-  Object.assign(hsv, rgbToHsv(rgba))
+  hsv.value = rgbToHsv(rgba)
 }
 
 // The first color; the watcher below takes over later ones
-// eslint-disable-next-line vue/no-setup-props-reactivity-loss
-syncFrom(props.modelValue)
+// eslint-disable-next-line vue/no-ref-object-reactivity-loss
+syncFrom(model.value)
 
 // The value last sent to the parent: when it comes back as modelValue, the state already has it
 // (and still knows the hue of a gray). Any other new value, e.g. undo or another label, is taken over.
 let lastEmitted = null
-watch(() => props.modelValue, (color) => {
+watch(model, (color) => {
   if (color === lastEmitted) return
   lastEmitted = null
   syncFrom(color)
 })
 
 // What the parent has, or will have once it took the value just sent
-const currentValue = () => lastEmitted ?? props.modelValue
+const currentValue = () => lastEmitted ?? model.value
 
 const emitColor = (color) => {
   lastEmitted = color
   hexInput.value = displayText(color)
-  emit('update:modelValue', color)
+  model.value = color
 }
 
-const emitCurrent = () => emitColor(toHex({ ...rgb, a: alpha.value }))
+const emitCurrent = () => emitColor(toHex({ ...rgb.value, a: alpha.value }))
 
 const applyHsv = () => {
-  Object.assign(rgb, hsvToRgb(hsv))
+  rgb.value = hsvToRgb(hsv.value)
   emitCurrent()
 }
 
 const setHueSaturation = ({ h, s }) => {
-  hsv.h = h
-  hsv.s = s
+  hsv.value = { ...hsv.value, h, s }
   applyHsv()
 }
 
 const setBrightness = (value) => {
-  hsv.v = value * 100
+  hsv.value.v = value * 100
   applyHsv()
 }
 
@@ -200,8 +101,8 @@ const setChannel = (key, value) => {
     setAlpha(value / 255)
     return
   }
-  rgb[key] = value
-  Object.assign(hsv, rgbToHsv(rgb))
+  rgb.value[key] = value
+  hsv.value = rgbToHsv(rgb.value)
   emitCurrent()
 }
 
@@ -254,6 +155,97 @@ const toggleDropdown = async () => {
   dropdownRef.value?.focus({ preventScroll: true })
 }
 </script>
+
+<template>
+  <div ref="pickerRef" class="color-picker-container">
+    <button
+      ref="triggerRef"
+      type="button"
+      class="color-picker-wrapper"
+      :class="{ 'is-transparent': model === TRANSPARENT }"
+      :style="{ '--selected-color': model }"
+      :aria-label="String($attrs.title || 'Choose color')"
+      aria-haspopup="dialog"
+      :aria-expanded="isOpen"
+      @click="toggleDropdown"
+    ></button>
+
+    <Teleport to="body">
+    <Transition name="fade-scale">
+      <div
+        v-if="isOpen"
+        ref="dropdownRef"
+        class="picker-dropdown"
+        :class="{ 'is-above': placedAbove }"
+        :style="dropdownStyle"
+        role="dialog"
+        aria-label="Color picker"
+        tabindex="-1"
+      >
+      <div ref="bodyRef" class="picker-body">
+        <div class="color-circle-container">
+          <ColorWheel :hue="hsv.h" :saturation="hsv.s" :value="hsv.v" :color="cssRgb(rgb)" @change="setHueSaturation" />
+        </div>
+
+        <div class="slider-container">
+          <ColorSlider :model-value="hsv.v / 100" :background="brightnessGradient" aria-label="Brightness" @update:model-value="setBrightness" />
+        </div>
+
+        <div class="slider-container mt-2">
+          <ColorSlider :model-value="alpha" :background="alphaGradient" checkered aria-label="Opacity" @update:model-value="setAlpha" />
+        </div>
+
+        <div class="inputs-grid">
+          <div class="input-group">
+            <label :for="hexId">HEX</label>
+            <input :id="hexId" v-model="hexInput" type="text" @change="commitHex" @blur="commitHex" @keydown.enter="commitHex" />
+          </div>
+          <div class="rgb-inputs">
+            <div v-for="channel in CHANNELS" :key="channel.key" class="input-col">
+              <label>{{ channel.label }}</label>
+              <NumberStepper
+                class="channel-stepper"
+                :aria-label="channel.label"
+                :model-value="channel.key === 'a' ? alphaByte : rgb[channel.key]"
+                :min="0"
+                :max="255"
+                :default-val="channel.key === 'a' ? 255 : 0"
+                @update:model-value="setChannel(channel.key, $event)"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="swatches-section">
+          <div class="dropdown-header">Presets</div>
+          <div class="swatches-grid">
+            <button
+              type="button"
+              class="swatch is-transparent-swatch"
+              :class="{ 'is-active': model === TRANSPARENT }"
+              title="Transparent"
+              aria-label="Transparent"
+              @click="selectColor(TRANSPARENT)"
+            ></button>
+            <button
+              v-for="color in SWATCHES"
+              :key="color"
+              type="button"
+              class="swatch"
+              :style="{ backgroundColor: color }"
+              :class="{ 'is-active': isSameColor(model, color) }"
+              :title="color"
+              :aria-label="color"
+              @click="selectColor(color)"
+            ></button>
+          </div>
+        </div>
+      </div>
+      </div>
+    </Transition>
+    </Teleport>
+  </div>
+</template>
 
 <style scoped>
 .color-picker-container {

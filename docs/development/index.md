@@ -5,7 +5,7 @@ the build in `dist/` is a set of static files.
 [CONTRIBUTING.md](https://github.com/markusressel/localdeck-label-studio/blob/main/CONTRIBUTING.md) explains how to run
 it locally, the development tasks and the checks;
 [AGENTS.md](https://github.com/markusressel/localdeck-label-studio/blob/main/AGENTS.md) has the rules for the code,
-for people and for AI agents alike.
+for people and for AI agents alike, among them the style and architecture of the Vue components.
 
 ## Architecture
 

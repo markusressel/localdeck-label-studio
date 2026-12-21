@@ -1,3 +1,154 @@
+<script setup>
+import { Icon } from '@iconify/vue'
+import { computed, ref } from 'vue'
+import ColorPicker from './ColorPicker.vue'
+import CustomCheckbox from './CustomCheckbox.vue'
+import CustomSwitch from './CustomSwitch.vue'
+import CustomSelect from './CustomSelect.vue'
+import IconPicker from './IconPicker.vue'
+import NumberStepper from './NumberStepper.vue'
+import CustomInput from './CustomInput.vue'
+import CustomSlider from './CustomSlider.vue'
+import { isEmoji, emojify } from '../utils/emojiUtils.js'
+import { readImageFile } from '../utils/imageResize.js'
+import { LIGHT_EFFECT_OPTIONS } from '../utils/lightEffects.js'
+import { useStore } from '../composables/useStore.js'
+import { isColorTransparent } from '../utils/colorUtils.js'
+import { resolveLabelStyle } from '../utils/labelStyle.js'
+
+
+// The store's label object; all edits go through the store's updateLabel()
+const { label } = defineProps({
+  label: {
+    type: Object,
+    required: true
+  }
+})
+const { 
+  globalIconColor, 
+  globalIconSize, 
+  globalTextSize, 
+  globalTextColor, 
+  globalBackgroundColor,
+  globalStyle,
+  updateLabel
+} = useStore()
+
+const EFFECT_OPTIONS = [{ value: null, label: 'Global Default' }, ...LIGHT_EFFECT_OPTIONS]
+
+const update = (patch) => updateLabel(label.id, patch)
+
+const style = computed(() => resolveLabelStyle(label, globalStyle.value))
+const effectiveIconColor = computed(() => style.value.iconColor)
+const shouldForceFlatColor = computed(() => style.value.iconFlatten)
+
+const contrastProxy = computed({
+  get: () => label.contrast ?? 100,
+  set: (val) => {
+    update({ contrast: val === 100 ? null : val })
+  }
+})
+
+const saturationProxy = computed({
+  get: () => label.saturation ?? 100,
+  set: (val) => {
+    update({ saturation: val === 100 ? null : val })
+  }
+})
+
+const useCustomText = computed({
+  get: () => label.textSize !== null && label.textSize !== undefined,
+  set: (val) => {
+    update(val
+      ? { textSize: globalTextSize.value, textColor: globalTextColor.value }
+      : { textSize: null, textColor: null })
+  }
+})
+
+// Flatten and the flips live in the same override block, so they count as part of it:
+// the block stays visible while one of them is on, and × resets them too
+const useCustomIcon = computed({
+  get: () => (label.iconSize !== null && label.iconSize !== undefined)
+    || !!label.iconFlatten || !!label.iconFlipH || !!label.iconFlipV,
+  set: (val) => {
+    update(val
+      ? { iconSize: globalIconSize.value, iconColor: globalIconColor.value }
+      : { iconSize: null, iconColor: null, iconFlatten: null, iconFlipH: false, iconFlipV: false })
+  }
+})
+
+const hasIconPositioning = computed(() => {
+  const l = label
+  return (l.iconOffsetX && l.iconOffsetX !== 0) || (l.iconOffsetY && l.iconOffsetY !== 0)
+})
+
+const hasTextPositioning = computed(() => {
+  const l = label
+  return (l.textOffsetX && l.textOffsetX !== 0) || (l.textOffsetY && l.textOffsetY !== 0)
+})
+
+const resetIconPositioning = () => update({ iconOffsetX: 0, iconOffsetY: 0 })
+
+const resetTextPositioning = () => update({ textOffsetX: 0, textOffsetY: 0 })
+
+const useCustomBg = computed({
+  get: () => label.backgroundColor !== null && label.backgroundColor !== undefined,
+  set: (val) => {
+    update({ backgroundColor: val ? (globalBackgroundColor.value || '#000000') : null })
+  }
+})
+
+const setBlackLabel = () => update({
+  backgroundColor: '#000000',
+  iconColor: '#ffffff',
+  iconSize: label.iconSize ?? globalIconSize.value,
+  textColor: '#ffffff',
+  textSize: label.textSize ?? globalTextSize.value
+})
+
+const cachedLightColor = ref('#10b981')
+const cachedLightBrightness = ref(80)
+const cachedLightEffect = ref('static')
+
+const lightEnabled = computed({
+  get: () => label.lightEnabled !== false,
+  set: (val) => update({ lightEnabled: val })
+})
+
+const useCustomLight = computed({
+  get: () => label.lightColor !== null && label.lightColor !== undefined,
+  set: (val) => {
+    if (val) {
+      update({
+        lightColor: cachedLightColor.value,
+        lightBrightness: cachedLightBrightness.value,
+        lightEffect: cachedLightEffect.value
+      })
+    } else {
+      // Remember the override so re-enabling restores it
+      if (label.lightColor !== null) {
+        cachedLightColor.value = label.lightColor
+        cachedLightBrightness.value = label.lightBrightness
+        cachedLightEffect.value = label.lightEffect
+      }
+      update({ lightColor: null, lightBrightness: null, lightEffect: null })
+    }
+  }
+})
+
+const resetLight = () => update({ lightColor: '#10b981', lightBrightness: 80, lightEffect: 'static' })
+
+// Large pictures are scaled down first, so they don't fill the browser's storage
+const handleFileUpload = async (event) => {
+  const file = event.target.files[0]
+  // Reset so choosing the same file again (e.g. after Remove) fires a change event
+  event.target.value = ''
+  if (file) update({ image: await readImageFile(file) })
+}
+
+const clearImage = () => update({ image: null })
+</script>
+
 <template>
   <div class="label-editor">
     
@@ -7,7 +158,7 @@
           <Icon icon="mdi:star-outline" class="header-icon" />
           <span>Icon / Image</span>
         </div>
-        <button v-if="hasIconPositioning" type="button" class="reset-pos-btn" @click="resetIconPositioning" title="Reset icon position">
+        <button v-if="hasIconPositioning" type="button" class="reset-pos-btn" title="Reset icon position" @click="resetIconPositioning">
           <Icon icon="mdi:restore" /> Reset Pos
         </button>
       </div>
@@ -16,32 +167,32 @@
           <div class="large-icon-preview" :style="{ color: isColorTransparent(effectiveIconColor) ? '#fff' : effectiveIconColor }">
             <template v-if="label.icon">
               <span v-if="isEmoji(label.icon)" class="emoji-large" :class="{ 'force-flat-icon': shouldForceFlatColor }">{{ emojify(label.icon) }}</span>
-              <Icon :icon="label.icon" v-else class="svg-large" :class="{ 'force-flat-icon': shouldForceFlatColor }" />
+              <Icon v-else :icon="label.icon" class="svg-large" :class="{ 'force-flat-icon': shouldForceFlatColor }" />
             </template>
             <div v-else class="placeholder-icon">
               <Icon icon="mdi:image-outline" />
             </div>
           </div>
           
-          <div class="icon-overrides" v-if="useCustomIcon">
+          <div v-if="useCustomIcon" class="icon-overrides">
             <div class="icon-override-controls">
-              <NumberStepper :modelValue="label.iconSize" @update:modelValue="update({ iconSize: $event })" :min="10" :max="64" :defaultVal="globalIconSize" title="Icon Size" aria-label="Icon Size" />
-              <ColorPicker :modelValue="label.iconColor" @update:modelValue="update({ iconColor: $event })" class="icon-color-picker" title="Icon Color" />
-              <button type="button" @click="useCustomIcon = false" class="icon-btn danger-text dashed-btn close-overrides-btn" title="Reset Overrides" aria-label="Reset Overrides">
+              <NumberStepper :model-value="label.iconSize" :min="10" :max="64" :default-val="globalIconSize" title="Icon Size" aria-label="Icon Size" @update:model-value="update({ iconSize: $event })" />
+              <ColorPicker :model-value="label.iconColor" class="icon-color-picker" title="Icon Color" @update:model-value="update({ iconColor: $event })" />
+              <button type="button" class="icon-btn danger-text dashed-btn close-overrides-btn" title="Reset Overrides" aria-label="Reset Overrides" @click="useCustomIcon = false">
                  <Icon icon="mdi:close" />
               </button>
             </div>
             <div class="switch-row">
               <span class="switch-label">Flatten to solid silhouette</span>
-              <CustomSwitch :modelValue="label.iconFlatten" @update:modelValue="update({ iconFlatten: $event })" title="Forces complex/multi-colored icons into a flat shape" />
+              <CustomSwitch :model-value="label.iconFlatten" title="Forces complex/multi-colored icons into a flat shape" @update:model-value="update({ iconFlatten: $event })" />
             </div>
             <div class="switch-row">
               <span class="switch-label">Flip Horizontal</span>
-              <CustomSwitch :modelValue="label.iconFlipH" @update:modelValue="update({ iconFlipH: $event })" />
+              <CustomSwitch :model-value="label.iconFlipH" @update:model-value="update({ iconFlipH: $event })" />
             </div>
             <div class="switch-row">
               <span class="switch-label">Flip Vertical</span>
-              <CustomSwitch :modelValue="label.iconFlipV" @update:modelValue="update({ iconFlipV: $event })" />
+              <CustomSwitch :model-value="label.iconFlipV" @update:model-value="update({ iconFlipV: $event })" />
             </div>
           </div>
           
@@ -51,16 +202,16 @@
           </button>
         </div>
 
-        <IconPicker :modelValue="label.icon" @update:modelValue="update({ icon: $event })" />
+        <IconPicker :model-value="label.icon" @update:model-value="update({ icon: $event })" />
         
         <div class="file-upload-wrapper mt-2">
-          <input type="file" accept="image/*" @change="handleFileUpload" id="image-upload" class="file-input" />
+          <input id="image-upload" type="file" accept="image/*" class="file-input" @change="handleFileUpload" />
           <label for="image-upload" class="file-label">
             <Icon icon="mdi:upload" /> Or upload custom image
           </label>
         </div>
         <div v-if="label.image" class="mt-2 image-loaded">
-          Custom image loaded. <a href="#" @click.prevent="clearImage" class="danger-text">Remove</a>
+          Custom image loaded. <a href="#" class="danger-text" @click.prevent="clearImage">Remove</a>
         </div>
       </div>
     </div>
@@ -71,12 +222,12 @@
           <Icon icon="mdi:format-text" class="header-icon" />
           <span>Label Text</span>
         </div>
-        <button v-if="hasTextPositioning" type="button" class="reset-pos-btn" @click="resetTextPositioning" title="Reset text position">
+        <button v-if="hasTextPositioning" type="button" class="reset-pos-btn" title="Reset text position" @click="resetTextPositioning">
           <Icon icon="mdi:restore" /> Reset Pos
         </button>
       </div>
       <div class="control-group">
-        <CustomInput :modelValue="label.text" @update:modelValue="update({ text: $event })" multiline aria-label="Label Text" placeholder="Press Enter for new lines..." rows="2" />
+        <CustomInput :model-value="label.text" multiline aria-label="Label Text" placeholder="Press Enter for new lines..." rows="2" @update:model-value="update({ text: $event })" />
       </div>
       
       <div class="control-row">
@@ -84,14 +235,14 @@
       </div>
 
       <Transition name="slide-down">
-        <div class="control-row mt-2" v-if="useCustomText">
+        <div v-if="useCustomText" class="control-row mt-2">
           <div class="control-group half">
             <label>Text Size (px)</label>
-            <NumberStepper aria-label="Text Size (px)" :modelValue="label.textSize" @update:modelValue="update({ textSize: $event })" :min="6" :max="32" :step="1" :defaultVal="globalTextSize" />
+            <NumberStepper aria-label="Text Size (px)" :model-value="label.textSize" :min="6" :max="32" :step="1" :default-val="globalTextSize" @update:model-value="update({ textSize: $event })" />
           </div>
           <div class="control-group half">
             <label>Text Color</label>
-            <ColorPicker :modelValue="label.textColor" @update:modelValue="update({ textColor: $event })" />
+            <ColorPicker :model-value="label.textColor" @update:model-value="update({ textColor: $event })" />
           </div>
         </div>
       </Transition>
@@ -106,15 +257,15 @@
         <CustomCheckbox v-model="useCustomBg" class="override-checkbox">Override Global Background</CustomCheckbox>
       </div>
       <Transition name="slide-down">
-        <div class="control-row mt-2" v-if="useCustomBg">
+        <div v-if="useCustomBg" class="control-row mt-2">
           <div class="control-group">
             <label>Background Color</label>
-            <ColorPicker :modelValue="label.backgroundColor" @update:modelValue="update({ backgroundColor: $event })" />
+            <ColorPicker :model-value="label.backgroundColor" @update:model-value="update({ backgroundColor: $event })" />
           </div>
           <div class="control-group half">
             <label>Quick Presets</label>
             <div class="presets">
-               <button type="button" @click="setBlackLabel" class="icon-btn preset-btn">
+               <button type="button" class="icon-btn preset-btn" @click="setBlackLabel">
                  Invert (Black)
                </button>
             </div>
@@ -135,7 +286,7 @@
         <div class="light-override">
           <div class="light-override-header">
             <CustomCheckbox v-model="useCustomLight">Custom Override LED</CustomCheckbox>
-            <button type="button" v-if="useCustomLight" @click="resetLight" class="icon-btn danger-text dashed-btn reset-light-btn" title="Reset to default LED" aria-label="Reset to default LED">
+            <button v-if="useCustomLight" type="button" class="icon-btn danger-text dashed-btn reset-light-btn" title="Reset to default LED" aria-label="Reset to default LED" @click="resetLight">
               <Icon icon="mdi:restore" />
             </button>
           </div>
@@ -145,24 +296,20 @@
               <div class="control-row mt-2">
                 <div class="control-group half">
                   <label>Brightness</label>
-                  <CustomSlider :modelValue="label.lightBrightness" @update:modelValue="update({ lightBrightness: $event })" :min="0" :max="100" showValue />
+                  <CustomSlider :model-value="label.lightBrightness" :min="0" :max="100" show-value @update:model-value="update({ lightBrightness: $event })" />
                 </div>
                 <div class="control-group half">
                   <label>Color</label>
-                  <ColorPicker :modelValue="label.lightColor" @update:modelValue="update({ lightColor: $event })" />
+                  <ColorPicker :model-value="label.lightColor" @update:model-value="update({ lightColor: $event })" />
                 </div>
               </div>
               <div class="control-row mt-2">
                 <div class="control-group half">
                   <label>Effect</label>
                   <CustomSelect 
-                    :modelValue="label.lightEffect" @update:modelValue="update({ lightEffect: $event })" 
-                    :options="[
-                      { value: null, label: 'Global Default' },
-                      { value: 'static', label: 'Static' },
-                      { value: 'breathing', label: 'Breathing' },
-                      { value: 'rainbow', label: 'Rainbow' }
-                    ]"
+                    :model-value="label.lightEffect" 
+                    :options="EFFECT_OPTIONS" 
+                    @update:model-value="update({ lightEffect: $event })"
                   />
                 </div>
               </div>
@@ -180,165 +327,17 @@
       <div class="control-row">
         <div class="control-group half">
           <label>Contrast (%)</label>
-          <CustomSlider v-model="contrastProxy" :min="0" :max="200" showValue />
+          <CustomSlider v-model="contrastProxy" :min="0" :max="200" show-value />
         </div>
         <div class="control-group half">
           <label>Saturation (%)</label>
-          <CustomSlider v-model="saturationProxy" :min="0" :max="200" showValue />
+          <CustomSlider v-model="saturationProxy" :min="0" :max="200" show-value />
         </div>
       </div>
     </div>
 
   </div>
 </template>
-
-<script setup>
-import { Icon } from '@iconify/vue'
-import { computed, ref } from 'vue'
-import ColorPicker from './ColorPicker.vue'
-import CustomCheckbox from './CustomCheckbox.vue'
-import CustomSwitch from './CustomSwitch.vue'
-import CustomSelect from './CustomSelect.vue'
-import IconPicker from './IconPicker.vue'
-import NumberStepper from './NumberStepper.vue'
-import CustomInput from './CustomInput.vue'
-import CustomSlider from './CustomSlider.vue'
-import { isEmoji, emojify } from '../utils/emojiUtils.js'
-import { readImageFile } from '../utils/imageResize.js'
-import { useStore } from '../composables/useStore'
-import { isColorTransparent } from '../utils/colorUtils.js'
-import { resolveLabelStyle } from '../utils/labelStyle.js'
-
-
-// The store's label object; all edits go through the store's updateLabel()
-const props = defineProps({
-  label: {
-    type: Object,
-    required: true
-  }
-})
-const { 
-  globalIconColor, 
-  globalIconSize, 
-  globalTextSize, 
-  globalTextColor, 
-  globalBackgroundColor,
-  globalStyle,
-  updateLabel
-} = useStore()
-
-const update = (patch) => updateLabel(props.label.id, patch)
-
-const style = computed(() => resolveLabelStyle(props.label, globalStyle.value))
-const effectiveIconColor = computed(() => style.value.iconColor)
-const shouldForceFlatColor = computed(() => style.value.iconFlatten)
-
-const contrastProxy = computed({
-  get: () => props.label.contrast ?? 100,
-  set: (val) => {
-    update({ contrast: val === 100 ? null : val })
-  }
-})
-
-const saturationProxy = computed({
-  get: () => props.label.saturation ?? 100,
-  set: (val) => {
-    update({ saturation: val === 100 ? null : val })
-  }
-})
-
-const useCustomText = computed({
-  get: () => props.label.textSize !== null && props.label.textSize !== undefined,
-  set: (val) => {
-    update(val
-      ? { textSize: globalTextSize.value, textColor: globalTextColor.value }
-      : { textSize: null, textColor: null })
-  }
-})
-
-// Flatten and the flips live in the same override block, so they count as part of it:
-// the block stays visible while one of them is on, and × resets them too
-const useCustomIcon = computed({
-  get: () => (props.label.iconSize !== null && props.label.iconSize !== undefined)
-    || !!props.label.iconFlatten || !!props.label.iconFlipH || !!props.label.iconFlipV,
-  set: (val) => {
-    update(val
-      ? { iconSize: globalIconSize.value, iconColor: globalIconColor.value }
-      : { iconSize: null, iconColor: null, iconFlatten: null, iconFlipH: false, iconFlipV: false })
-  }
-})
-
-const hasIconPositioning = computed(() => {
-  const l = props.label
-  return (l.iconOffsetX && l.iconOffsetX !== 0) || (l.iconOffsetY && l.iconOffsetY !== 0)
-})
-
-const hasTextPositioning = computed(() => {
-  const l = props.label
-  return (l.textOffsetX && l.textOffsetX !== 0) || (l.textOffsetY && l.textOffsetY !== 0)
-})
-
-const resetIconPositioning = () => update({ iconOffsetX: 0, iconOffsetY: 0 })
-
-const resetTextPositioning = () => update({ textOffsetX: 0, textOffsetY: 0 })
-
-const useCustomBg = computed({
-  get: () => props.label.backgroundColor !== null && props.label.backgroundColor !== undefined,
-  set: (val) => {
-    update({ backgroundColor: val ? (globalBackgroundColor.value || '#000000') : null })
-  }
-})
-
-const setBlackLabel = () => update({
-  backgroundColor: '#000000',
-  iconColor: '#ffffff',
-  iconSize: props.label.iconSize ?? globalIconSize.value,
-  textColor: '#ffffff',
-  textSize: props.label.textSize ?? globalTextSize.value
-})
-
-const cachedLightColor = ref('#10b981')
-const cachedLightBrightness = ref(80)
-const cachedLightEffect = ref('static')
-
-const lightEnabled = computed({
-  get: () => props.label.lightEnabled !== false,
-  set: (val) => update({ lightEnabled: val })
-})
-
-const useCustomLight = computed({
-  get: () => props.label.lightColor !== null && props.label.lightColor !== undefined,
-  set: (val) => {
-    if (val) {
-      update({
-        lightColor: cachedLightColor.value,
-        lightBrightness: cachedLightBrightness.value,
-        lightEffect: cachedLightEffect.value
-      })
-    } else {
-      // Remember the override so re-enabling restores it
-      if (props.label.lightColor !== null) {
-        cachedLightColor.value = props.label.lightColor
-        cachedLightBrightness.value = props.label.lightBrightness
-        cachedLightEffect.value = props.label.lightEffect
-      }
-      update({ lightColor: null, lightBrightness: null, lightEffect: null })
-    }
-  }
-})
-
-const resetLight = () => update({ lightColor: '#10b981', lightBrightness: 80, lightEffect: 'static' })
-
-// Large pictures are scaled down first, so they don't fill the browser's storage
-const handleFileUpload = async (event) => {
-  const file = event.target.files[0]
-  // Reset so choosing the same file again (e.g. after Remove) fires a change event
-  event.target.value = ''
-  if (file) update({ image: await readImageFile(file) })
-}
-
-const clearImage = () => update({ image: null })
-</script>
 
 <style scoped>
 .label-editor {
@@ -463,7 +462,7 @@ const clearImage = () => update({ image: null })
 .icon-overrides-enable:hover {
   border-color: var(--primary);
   color: var(--primary);
-  background: rgba(16, 185, 129, 0.05);
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
 }
 
 .image-loaded {

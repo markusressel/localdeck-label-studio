@@ -1,3 +1,40 @@
+<script setup>
+import { ref, computed, onMounted, nextTick, useId, useTemplateRef } from 'vue'
+import CustomInput from './CustomInput.vue'
+
+// A small in-app replacement for window.confirm and window.prompt.
+// With `initialValue` set it asks for a text, which must not be blank.
+const { title, message, confirmLabel, danger, initialValue } = defineProps({
+  title: { type: String, required: true },
+  message: { type: String, default: '' },
+  confirmLabel: { type: String, default: 'OK' },
+  danger: { type: Boolean, default: false },
+  initialValue: { type: String, default: null }
+})
+
+const emit = defineEmits(['confirm', 'cancel'])
+
+const titleId = useId()
+const withInput = computed(() => initialValue !== null)
+// Only the first text of the field
+// eslint-disable-next-line vue/no-setup-props-reactivity-loss
+const text = ref(initialValue ?? '')
+const canConfirm = computed(() => !withInput.value || text.value.trim() !== '')
+
+const confirm = () => {
+  if (!canConfirm.value) return
+  emit('confirm', withInput.value ? text.value.trim() : undefined)
+}
+
+const inputRef = useTemplateRef('inputRef')
+const confirmRef = useTemplateRef('confirmRef')
+onMounted(async () => {
+  await nextTick()
+  if (withInput.value) inputRef.value?.select()
+  else confirmRef.value?.focus()
+})
+</script>
+
 <template>
   <Teleport to="body">
     <!-- A click beside the dialog cancels it, as Escape and the Cancel button do -->
@@ -6,7 +43,6 @@
       <!-- The keys of the dialog: Escape cancels, Enter confirms -->
       <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
       <div
-        ref="dialogRef"
         class="dialog"
         role="dialog"
         aria-modal="true"
@@ -28,49 +64,6 @@
     </div>
   </Teleport>
 </template>
-
-<script setup>
-import { ref, computed, onMounted, nextTick, useId } from 'vue'
-import CustomInput from './CustomInput.vue'
-
-// A small in-app replacement for window.confirm and window.prompt.
-// With `initialValue` set it asks for a text, which must not be blank.
-const props = defineProps({
-  title: { type: String, required: true },
-  message: { type: String, default: '' },
-  confirmLabel: { type: String, default: 'OK' },
-  danger: { type: Boolean, default: false },
-  initialValue: { type: String, default: null }
-})
-
-const emit = defineEmits(['confirm', 'cancel'])
-
-const titleId = useId()
-const withInput = computed(() => props.initialValue !== null)
-// Only the first text of the field
-// eslint-disable-next-line vue/no-setup-props-reactivity-loss
-const text = ref(props.initialValue ?? '')
-const canConfirm = computed(() => !withInput.value || text.value.trim() !== '')
-
-const confirm = () => {
-  if (!canConfirm.value) return
-  emit('confirm', withInput.value ? text.value.trim() : undefined)
-}
-
-const dialogRef = ref(null)
-const inputRef = ref(null)
-const confirmRef = ref(null)
-onMounted(async () => {
-  await nextTick()
-  const input = inputRef.value?.$el?.querySelector('input')
-  if (input) {
-    input.focus()
-    input.select()
-  } else {
-    (confirmRef.value || dialogRef.value)?.focus()
-  }
-})
-</script>
 
 <style scoped>
 .dialog-backdrop {

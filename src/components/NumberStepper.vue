@@ -1,27 +1,10 @@
-<template>
-  <div class="number-stepper" @wheel.prevent="handleWheel">
-    <button type="button" class="stepper-btn" tabindex="-1" aria-label="Increase" @click.prevent="increment"><Icon icon="mdi:chevron-up" /></button>
-    <input
-      class="stepper-value"
-      type="number"
-      :aria-label="ariaLabel"
-      :min="min"
-      :max="max"
-      :step="step"
-      :value="modelValue === null || modelValue === undefined ? defaultVal : modelValue"
-      @input="onInput"
-      @blur="onBlur"
-    />
-    <button type="button" class="stepper-btn" tabindex="-1" aria-label="Decrease" @click.prevent="decrement"><Icon icon="mdi:chevron-down" /></button>
-  </div>
-</template>
-
 <script setup>
 import { Icon } from '@iconify/vue'
 import { clamp, roundToStep } from './formControls/numbers.js'
 
-const props = defineProps({
-  modelValue: { type: Number },
+const model = defineModel({ type: Number, default: undefined })
+
+const { min, max, defaultVal, step, ariaLabel } = defineProps({
   min: { type: Number, default: 0 },
   max: { type: Number, default: 100 },
   // Shown and stepped from while modelValue is unset, and emitted when the field is emptied.
@@ -32,17 +15,16 @@ const props = defineProps({
   ariaLabel: { type: String, default: undefined }
 })
 
-const emit = defineEmits(['update:modelValue'])
 
 const currentVal = () => {
-  if (props.modelValue !== null && props.modelValue !== undefined) return props.modelValue
-  return props.defaultVal ?? props.min
+  if (model.value !== null && model.value !== undefined) return model.value
+  return defaultVal ?? min
 }
 
 // Rounded to the decimals of the step, so 0.1 + 0.2 gives 0.3 and not 0.30000000000000004
 const stepBy = (direction) => {
-  const next = roundToStep(currentVal() + direction * props.step, props.step)
-  emit('update:modelValue', clamp(next, props.min, props.max))
+  const next = roundToStep(currentVal() + direction * step, step)
+  model.value = clamp(next, min, max)
 }
 
 const increment = () => stepBy(1)
@@ -56,29 +38,47 @@ const handleWheel = (e) => {
 const onInput = (e) => {
   let val = parseFloat(e.target.value)
   // Out-of-range values (e.g. a 0 typed on the way to 0.5) wait for the blur, which clamps them.
-  if (!isNaN(val) && val >= props.min && val <= props.max) {
-    emit('update:modelValue', val)
+  if (!isNaN(val) && val >= min && val <= max) {
+    model.value = val
   }
 }
 
 const onBlur = (e) => {
   let val = parseFloat(e.target.value)
   if (isNaN(val)) {
-    if (props.defaultVal !== undefined) {
-      if (props.modelValue !== props.defaultVal) emit('update:modelValue', props.defaultVal)
-      e.target.value = props.defaultVal
+    if (defaultVal !== undefined) {
+      if (model.value !== defaultVal) model.value = defaultVal
+      e.target.value = defaultVal
     } else {
       e.target.value = currentVal()
     }
     return
   }
-  val = clamp(val, props.min, props.max)
+  val = clamp(val, min, max)
   // Leaving the field without a change is no change
-  if (val !== props.modelValue) emit('update:modelValue', val)
+  if (val !== model.value) model.value = val
   e.target.value = val
 }
 
 </script>
+
+<template>
+  <div class="number-stepper" @wheel.prevent="handleWheel">
+    <button type="button" class="stepper-btn" tabindex="-1" aria-label="Increase" @click.prevent="increment"><Icon icon="mdi:chevron-up" /></button>
+    <input
+      class="stepper-value"
+      type="number"
+      :aria-label="ariaLabel"
+      :min="min"
+      :max="max"
+      :step="step"
+      :value="model === null || model === undefined ? defaultVal : model"
+      @input="onInput"
+      @blur="onBlur"
+    />
+    <button type="button" class="stepper-btn" tabindex="-1" aria-label="Decrease" @click.prevent="decrement"><Icon icon="mdi:chevron-down" /></button>
+  </div>
+</template>
 
 <style scoped>
 .number-stepper {

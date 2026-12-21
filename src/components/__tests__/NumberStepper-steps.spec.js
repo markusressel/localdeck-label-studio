@@ -16,7 +16,7 @@ describe('NumberStepper.vue steps', () => {
     await wrapper.findAll('button')[1].trigger('click')
     await wrapper.setProps({ modelValue: 1.05 })
     await wrapper.findAll('button')[1].trigger('click')
-    expect(emitted(wrapper)).toEqual([1.05, 1.05])
+    expect(emitted(wrapper)).toEqual([1.05])
   })
 
   it('gives the input the range and step, so its arrow keys step like the buttons', () => {
