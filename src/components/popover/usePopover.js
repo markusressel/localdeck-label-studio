@@ -1,7 +1,7 @@
 import { ref, reactive, nextTick, onBeforeUnmount } from 'vue'
 
 // Space kept free between a popover and the window edge
-export const VIEWPORT_MARGIN = 8
+const VIEWPORT_MARGIN = 8
 
 /**
  * A popover teleported to <body> and placed with position: fixed next to its anchor, so no
@@ -38,6 +38,7 @@ export function usePopover({
   const isOpen = ref(false)
   const placedAbove = ref(false)
   // --arrow-x points an arrow of the popover at the middle of the anchor
+  /** @type {import('vue').CSSProperties & { '--arrow-x': string }} */
   const style = reactive({ top: '0px', left: '0px', maxHeight: 'none', '--arrow-x': '50%' })
 
   const updatePosition = () => {

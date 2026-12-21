@@ -6,9 +6,9 @@
       ref="triggerRef"
       :class="{ 'is-transparent': modelValue === TRANSPARENT }"
       :style="{ '--selected-color': modelValue }"
-      :aria-label="$attrs.title || 'Choose color'"
+      :aria-label="String($attrs.title || 'Choose color')"
       aria-haspopup="dialog"
-      :aria-expanded="String(isOpen)"
+      :aria-expanded="isOpen"
       @click="toggleDropdown"
     ></button>
 
@@ -47,6 +47,7 @@
               <label>{{ channel.label }}</label>
               <NumberStepper
                 class="channel-stepper"
+                :aria-label="channel.label"
                 :modelValue="channel.key === 'a' ? alphaByte : rgb[channel.key]"
                 :min="0"
                 :max="255"
@@ -149,6 +150,8 @@ const syncFrom = (color) => {
   Object.assign(hsv, rgbToHsv(rgba))
 }
 
+// The first color; the watcher below takes over later ones
+// eslint-disable-next-line vue/no-setup-props-reactivity-loss
 syncFrom(props.modelValue)
 
 // The value last sent to the parent: when it comes back as modelValue, the state already has it

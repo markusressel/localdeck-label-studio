@@ -196,7 +196,8 @@ export function usePrintCanvas() {
   const startPanOrSelect = (e) => {
     // A click on the canvas takes the focus from a button or field, so Space
     // pans afterwards (preventDefault below would keep the focus where it was)
-    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur?.()
+    const focused = /** @type {HTMLElement | null} */ (document.activeElement)
+    if (focused && focused !== document.body) focused.blur?.()
 
     if (e.button === 1 || (e.button === 0 && spacePressed.value)) {
       e.preventDefault() // no autoscroll (middle button), no text selection

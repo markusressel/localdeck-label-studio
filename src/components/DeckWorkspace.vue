@@ -5,9 +5,9 @@
       <div class="section-header device-header" ref="panelHeaderRef">
       <CustomSelect v-model="activeDeckId" :options="deckOptions" class="deck-select" />
       <div class="deck-actions">
-        <button class="icon-btn" @click="deckDialog = 'add'" title="Add New Deck" aria-label="Add New Deck"><Icon icon="mdi:plus" /></button>
-        <button class="icon-btn" @click="deckDialog = 'rename'" title="Rename Deck" aria-label="Rename Deck"><Icon icon="mdi:pencil" /></button>
-        <button class="icon-btn" @click="deckDialog = 'delete'" :disabled="decks.length <= 1" title="Delete Deck" aria-label="Delete Deck"><Icon icon="mdi:trash-can-outline" /></button>
+        <button type="button" class="icon-btn" @click="deckDialog = 'add'" title="Add New Deck" aria-label="Add New Deck"><Icon icon="mdi:plus" /></button>
+        <button type="button" class="icon-btn" @click="deckDialog = 'rename'" title="Rename Deck" aria-label="Rename Deck"><Icon icon="mdi:pencil" /></button>
+        <button type="button" class="icon-btn" @click="deckDialog = 'delete'" :disabled="decks.length <= 1" title="Delete Deck" aria-label="Delete Deck"><Icon icon="mdi:trash-can-outline" /></button>
       </div>
 
       <div class="spacer"></div>
@@ -55,17 +55,17 @@
             
             <div class="setting-field" title="Scales the light of every LED: cap walls, label and the glow on the case">
               <label>LED Intensity (0-2)</label>
-              <NumberStepper v-model="preview2dLedIntensity" :min="0" :max="2" :step="0.05" :defaultVal="1" />
+              <NumberStepper aria-label="LED Intensity (0-2)" v-model="preview2dLedIntensity" :min="0" :max="2" :step="0.05" :defaultVal="1" />
             </div>
             
             <div class="setting-row-multi">
               <div class="setting-field half" title="How much LED light passes through the label. Set by the label material">
                 <label>Translucency</label>
-                <NumberStepper v-model="preview2dTranslucency" :min="0" :max="1" :step="0.01" :defaultVal="1" />
+                <NumberStepper aria-label="Translucency" v-model="preview2dTranslucency" :min="0" :max="1" :step="0.01" :defaultVal="1" />
               </div>
               <div class="setting-field half" title="How far the label scatters the light. Set by the label material">
                 <label>Diffusion (px)</label>
-                <NumberStepper v-model="preview2dFalloff" :min="0" :max="20" :step="1" :defaultVal="0" />
+                <NumberStepper aria-label="Diffusion (px)" v-model="preview2dFalloff" :min="0" :max="20" :step="1" :defaultVal="0" />
               </div>
             </div>
 
@@ -74,6 +74,8 @@
       </div>
       <div class="localdeck-device" ref="deviceRef">
         <div class="device-grid" :style="{ gridTemplateColumns: `repeat(${matrixWidth}, max-content)` }">
+          <!-- TODO: keys can only be selected with the mouse; focusable keys also need a new rule for Delete (see INTERACTIVE) -->
+          <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
           <div 
             v-for="key in deckKeys"
             :key="'deck-slot-' + key.index"
@@ -123,10 +125,10 @@
       <span class="badge">{{ labels.length }} items</span>
       
       <div class="library-search">
-        <CustomInput v-model="librarySearch" @keydown.esc="librarySearch = ''" placeholder="Search labels..." icon="mdi:magnify" />
+        <CustomInput v-model="librarySearch" @keydown.esc="librarySearch = ''" aria-label="Search labels" placeholder="Search labels..." icon="mdi:magnify" />
       </div>
       
-      <button @click="fillMatrix" class="fill-btn" title="Put labels that are not on this deck yet onto its empty keys">
+      <button type="button" @click="fillMatrix" class="fill-btn" title="Put labels that are not on this deck yet onto its empty keys">
         <Icon icon="mdi:playlist-plus" /> Fill Empty Deck Slots
       </button>
       
@@ -140,6 +142,8 @@
     </div>
     
     <div class="interactive-grid">
+      <!-- TODO: labels can only be selected with the mouse, as the keys above -->
+      <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
       <div 
         v-for="label in filteredLabels" 
         :key="label.id"
@@ -187,6 +191,7 @@
 
     <ConfirmDialog
       v-if="deckDialog === 'add'"
+      key="add"
       title="Add a deck"
       message="Enter a name for the new deck:"
       initialValue="New Deck"
@@ -196,6 +201,7 @@
     />
     <ConfirmDialog
       v-else-if="deckDialog === 'rename'"
+      key="rename"
       title="Rename the deck"
       message="Enter a new name for this deck:"
       :initialValue="activeDeck.name"
@@ -205,6 +211,7 @@
     />
     <ConfirmDialog
       v-else-if="deckDialog === 'delete'"
+      key="delete"
       title="Delete the deck?"
       :message="`The deck “${activeDeck.name}” is deleted. Its labels stay in the label library.`"
       confirmLabel="Delete"

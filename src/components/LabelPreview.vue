@@ -26,6 +26,8 @@
 
       <!-- The Label Insert -->
       <div class="label-insert">
+        <!-- Moving the text and the icon with Ctrl + drag has no counterpart on the keyboard yet -->
+        <!-- eslint-disable vuejs-accessibility/no-static-element-interactions -->
         <div class="label-content" :style="{ backgroundColor: effectiveBackgroundColor, filter: `contrast(${label.contrast ?? 100}%) saturate(${label.saturation ?? 100}%)` }">
           <div v-if="label.image" class="label-image-container">
             <img :src="label.image" alt="Custom icon" class="custom-image" :style="{ transform: `scaleX(${label.iconFlipH ? -1 : 1}) scaleY(${label.iconFlipV ? -1 : 1})` }" />
@@ -61,10 +63,10 @@
               color: shownTextColor,
               transform: `translate(${label.textOffsetX || 0}px, ${label.textOffsetY || 0}px)`
             }"
-            v-html="formattedLabelText"
-          >
-          </div>
+            v-text="formattedLabelText"
+          ></div>
         </div>
+        <!-- eslint-enable vuejs-accessibility/no-static-element-interactions -->
       </div>
     </div>
   </div>
@@ -112,18 +114,8 @@ const CUT_OUT_COLOR = '#ffffff'
 const shownTextColor = computed(() => isColorTransparent(effectiveTextColor.value) ? CUT_OUT_COLOR : effectiveTextColor.value)
 const shownIconColor = computed(() => isColorTransparent(effectiveIconColor.value) ? CUT_OUT_COLOR : effectiveIconColor.value)
 
-const formattedLabelText = computed(() => {
-  if (!props.label.text) return ''
-  let text = props.label.text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-
-  // Only emoji short codes are replaced; other text between colons stays as typed
-  return emojify(text)
-})
+// Only emoji short codes are replaced; other text between colons stays as typed
+const formattedLabelText = computed(() => props.label.text ? emojify(props.label.text) : '')
 
 const isCtrlPressed = useCtrlKey()
 const currentlyDragging = ref(null)

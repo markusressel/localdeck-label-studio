@@ -27,8 +27,10 @@ jobs:
       code: ${{ steps.filter.outputs.code }}
       docs: ${{ steps.filter.outputs.docs }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: dorny/paths-filter@v4.0.3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           predicate-quantifier: every
@@ -53,9 +55,11 @@ jobs:
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -73,11 +77,69 @@ jobs:
 
       - name: Upload coverage report
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage
           path: coverage/
           if-no-files-found: ignore
+
+  # The checks of the code and the workflows that need no test run; `npm run check` and `just lint-workflows` run them locally.
+  # Each step runs even if an earlier one fails, so one run shows all findings.
+  static-analysis:
+    name: Static analysis
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - id: install
+        run: npm ci
+
+      - name: CSS (stylelint)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint:css
+
+      - name: Types (vue-tsc)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run type-check
+
+      - name: Unused code and dependencies (knip)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run unused
+
+      - name: Architecture (dependency-cruiser)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run architecture
+
+      - name: Copied code (jscpd)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run duplicates
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: ${{ !cancelled() }}
+        with:
+          python-version: 3.x
+
+      - id: install-workflow-linters
+        if: ${{ !cancelled() }}
+        run: pip install -r .github/requirements-lint.txt
+
+      - name: Workflows (actionlint)
+        if: ${{ !cancelled() && steps.install-workflow-linters.outcome == 'success' }}
+        run: actionlint
+
+      - name: Security of the workflows (zizmor)
+        if: ${{ !cancelled() && steps.install-workflow-linters.outcome == 'success' }}
+        run: zizmor --offline .github/workflows
 
   # The strict build of the documentation, as deploy.yml runs it on main
   docs:
@@ -86,9 +148,11 @@ jobs:
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.docs == 'true') }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: 3.x
 

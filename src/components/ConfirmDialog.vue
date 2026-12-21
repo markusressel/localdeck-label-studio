@@ -1,6 +1,10 @@
 <template>
   <Teleport to="body">
+    <!-- A click beside the dialog cancels it, as Escape and the Cancel button do -->
+    <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
     <div class="dialog-backdrop" @mousedown.self="emit('cancel')">
+      <!-- The keys of the dialog: Escape cancels, Enter confirms -->
+      <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
       <div
         ref="dialogRef"
         class="dialog"
@@ -43,6 +47,8 @@ const emit = defineEmits(['confirm', 'cancel'])
 
 const titleId = useId()
 const withInput = computed(() => props.initialValue !== null)
+// Only the first text of the field
+// eslint-disable-next-line vue/no-setup-props-reactivity-loss
 const text = ref(props.initialValue ?? '')
 const canConfirm = computed(() => !withInput.value || text.value.trim() !== '')
 

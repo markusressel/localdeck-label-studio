@@ -43,6 +43,8 @@
       </div>
     </aside>
 
+    <!-- The mouse moves, zooms and selects on the canvas; Space + drag is handled in usePrintCanvas.js -->
+    <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
     <div
       class="print-preview-content"
       ref="previewContentRef"
@@ -88,6 +90,8 @@
                 gridAutoRows: `${labelHeight}mm`
               }"
             >
+              <!-- A place only takes a label that is dropped on it -->
+              <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
               <div
                 v-for="(labelId, index) in printGrid.slice(0, totalPrintSlots)"
                 :key="'slot-' + index"
@@ -135,7 +139,7 @@
         <div class="setting-group-vertical">
           <label>Printer Hardware Top Margin (mm)</label>
           <small>Shift labels down if your printer cuts them off.</small>
-          <NumberStepper v-model="printOffsetY" :min="0" :max="50" :defaultVal="0" />
+          <NumberStepper aria-label="Printer Hardware Top Margin (mm)" v-model="printOffsetY" :min="0" :max="50" :defaultVal="0" />
         </div>
       </div>
 
@@ -577,7 +581,6 @@ const toggleGroupSelection = (group) => {
   align-items: center;
   transition: transform 0.1s;
   break-inside: avoid;
-  page-break-inside: avoid;
 }
 .print-grid-slot.is-drag-over {
   background: rgba(16, 185, 129, 0.2);

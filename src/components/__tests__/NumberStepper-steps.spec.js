@@ -38,4 +38,10 @@ describe('NumberStepper.vue steps', () => {
     const labels = wrapper.findAll('button').map(b => b.attributes('aria-label'))
     expect(labels).toEqual(['Increase', 'Decrease'])
   })
+
+  it('names its field, not the element around it, with aria-label', () => {
+    const wrapper = mount(NumberStepper, { props: { modelValue: 1 }, attrs: { 'aria-label': 'Width (mm)' } })
+    expect(wrapper.find('input').attributes('aria-label')).toBe('Width (mm)')
+    expect(wrapper.attributes('aria-label')).toBeUndefined()
+  })
 })

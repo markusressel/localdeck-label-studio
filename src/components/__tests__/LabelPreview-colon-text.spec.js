@@ -24,4 +24,10 @@ describe('LabelPreview.vue text between colons', () => {
   it('still turns emoji short codes into emoji', () => {
     expect(mountWithText('Hot :fire:').text()).toContain('Hot 🔥')
   })
+
+  it('shows markup in a label as typed instead of rendering it', () => {
+    const wrapper = mountWithText('<b>5 & 6</b> &amp; :fire:')
+    expect(wrapper.find('.label-text').element.textContent).toBe('<b>5 & 6</b> &amp; 🔥')
+    expect(wrapper.find('b').exists()).toBe(false)
+  })
 })

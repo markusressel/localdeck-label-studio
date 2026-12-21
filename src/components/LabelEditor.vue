@@ -25,9 +25,9 @@
           
           <div class="icon-overrides" v-if="useCustomIcon">
             <div class="icon-override-controls">
-              <NumberStepper :modelValue="label.iconSize" @update:modelValue="update({ iconSize: $event })" :min="10" :max="64" :defaultVal="globalIconSize" title="Icon Size" />
+              <NumberStepper :modelValue="label.iconSize" @update:modelValue="update({ iconSize: $event })" :min="10" :max="64" :defaultVal="globalIconSize" title="Icon Size" aria-label="Icon Size" />
               <ColorPicker :modelValue="label.iconColor" @update:modelValue="update({ iconColor: $event })" class="icon-color-picker" title="Icon Color" />
-              <button @click="useCustomIcon = false" class="icon-btn danger-text dashed-btn close-overrides-btn" title="Reset Overrides" aria-label="Reset Overrides">
+              <button type="button" @click="useCustomIcon = false" class="icon-btn danger-text dashed-btn close-overrides-btn" title="Reset Overrides" aria-label="Reset Overrides">
                  <Icon icon="mdi:close" />
               </button>
             </div>
@@ -76,7 +76,7 @@
         </button>
       </div>
       <div class="control-group">
-        <CustomInput :modelValue="label.text" @update:modelValue="update({ text: $event })" multiline placeholder="Press Enter for new lines..." rows="2" />
+        <CustomInput :modelValue="label.text" @update:modelValue="update({ text: $event })" multiline aria-label="Label Text" placeholder="Press Enter for new lines..." rows="2" />
       </div>
       
       <div class="control-row">
@@ -87,7 +87,7 @@
         <div class="control-row mt-2" v-if="useCustomText">
           <div class="control-group half">
             <label>Text Size (px)</label>
-            <NumberStepper :modelValue="label.textSize" @update:modelValue="update({ textSize: $event })" :min="6" :max="32" :step="1" :defaultVal="globalTextSize" />
+            <NumberStepper aria-label="Text Size (px)" :modelValue="label.textSize" @update:modelValue="update({ textSize: $event })" :min="6" :max="32" :step="1" :defaultVal="globalTextSize" />
           </div>
           <div class="control-group half">
             <label>Text Color</label>
@@ -114,7 +114,7 @@
           <div class="control-group half">
             <label>Quick Presets</label>
             <div class="presets">
-               <button @click="setBlackLabel" class="icon-btn preset-btn">
+               <button type="button" @click="setBlackLabel" class="icon-btn preset-btn">
                  Invert (Black)
                </button>
             </div>
@@ -135,7 +135,7 @@
         <div class="light-override">
           <div class="light-override-header">
             <CustomCheckbox v-model="useCustomLight">Custom Override LED</CustomCheckbox>
-            <button v-if="useCustomLight" @click="resetLight" class="icon-btn danger-text dashed-btn reset-light-btn" title="Reset to default LED" aria-label="Reset to default LED">
+            <button type="button" v-if="useCustomLight" @click="resetLight" class="icon-btn danger-text dashed-btn reset-light-btn" title="Reset to default LED" aria-label="Reset to default LED">
               <Icon icon="mdi:restore" />
             </button>
           </div>

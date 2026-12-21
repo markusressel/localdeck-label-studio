@@ -5,7 +5,7 @@
       class="custom-select-trigger"
       ref="triggerRef"
       aria-haspopup="listbox"
-      :aria-expanded="String(isOpen)"
+      :aria-expanded="isOpen"
       :aria-controls="isOpen ? listId : undefined"
       :aria-activedescendant="isOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined"
       @click.stop="toggle"
@@ -23,13 +23,15 @@
         :id="listId"
         :style="dropdownStyle"
       >
+        <!-- The focus stays on the button: it handles the keys and names the option with aria-activedescendant -->
+        <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/interactive-supports-focus, vuejs-accessibility/mouse-events-have-key-events -->
         <div
           v-for="(opt, index) in options"
           :key="String(opt.value)"
           :id="optionId(index)"
           role="option"
           class="custom-select-option"
-          :aria-selected="String(opt.value === selectedValue)"
+          :aria-selected="opt.value === selectedValue"
           :class="{ 'is-active': opt.value === selectedValue, 'is-highlighted': index === activeIndex }"
           @mousedown.prevent
           @mouseenter="activeIndex = index"
@@ -48,9 +50,13 @@ import { ref, computed, nextTick, useId } from 'vue'
 import { usePopover } from './popover/usePopover.js'
 
 const props = defineProps({
-  modelValue: { required: false },
+  // any type, as the values of the options
+  modelValue: { type: null, required: false },
   // [{ value, label }]; a value of null stands for an unset modelValue too
-  options: { type: Array, required: true }
+  options: {
+    type: /** @type {import('vue').PropType<{ value: string | number | null, label: string }[]>} */ (Array),
+    required: true
+  }
 })
 const emit = defineEmits(['update:modelValue'])
 

@@ -97,7 +97,6 @@
     max-height: 100vh !important;
     overflow: hidden !important;
     break-inside: avoid !important;
-    page-break-inside: avoid !important;
   }
 
   .sheet-material-transparent::before {

@@ -18,14 +18,14 @@
           <a href="https://github.com/markusressel/localdeck-label-studio" target="_blank" rel="noopener" class="button secondary github-link" title="Open the project on GitHub in a new tab" aria-label="GitHub">
             <Icon icon="mdi:github" /> <span class="github-text">GitHub</span>
           </a>
-          <input type="file" ref="fileInput" @change="importData" accept=".json" hidden />
-          <button @click="triggerImport" class="secondary import-btn">
+          <input type="file" ref="fileInput" @change="importData" accept=".json" aria-label="Project file" hidden />
+          <button type="button" @click="triggerImport" class="secondary import-btn">
             <Icon icon="mdi:import" /> Import
           </button>
-          <button @click="exportData" class="secondary export-btn">
+          <button type="button" @click="exportData" class="secondary export-btn">
             <Icon icon="mdi:export" /> Export
           </button>
-          <button @click="previewMode = !previewMode" class="primary print-btn" :class="{ 'active': previewMode }">
+          <button type="button" @click="previewMode = !previewMode" class="primary print-btn" :class="{ 'active': previewMode }">
             <Icon icon="mdi:printer" /> {{ previewMode ? 'Close Print' : 'Print' }}
           </button>
         </div>
@@ -193,6 +193,7 @@ onMounted(() => {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  transition: opacity 0.4s;
 }
 
 .save-warning {
@@ -217,10 +218,6 @@ onMounted(() => {
 .preview-mode .app-main {
   opacity: 0.2;
   pointer-events: none;
-  transition: opacity 0.4s;
-}
-
-.app-main {
   transition: opacity 0.4s;
 }
 </style>

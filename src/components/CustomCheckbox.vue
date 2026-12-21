@@ -3,7 +3,7 @@
     class="custom-checkbox-wrapper"
     role="checkbox"
     tabindex="0"
-    :aria-checked="indeterminate ? 'mixed' : String(isChecked)"
+    :aria-checked="indeterminate ? 'mixed' : isChecked"
     :class="{ 'is-checked': isChecked || indeterminate }"
     @keydown.space.prevent="toggle"
     @click.prevent="toggle"

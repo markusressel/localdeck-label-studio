@@ -13,13 +13,40 @@ dev:
 build:
     npm run build
 
-# Run the TypeScript type-checker
-typecheck:
-    npm run type-check
+# Run all static analysis of the code: the recipes from lint to duplicates
+check:
+    npm run check
 
 # Lint JS and Vue files (catches undefined/unused names, Vue template errors)
 lint:
     npm run lint
+
+# Lint the CSS, also in Vue files
+lint-css:
+    npm run lint:css
+
+# Check the types of the plain JavaScript, from its JSDoc comments
+typecheck:
+    npm run type-check
+
+# Find unused files, exports and dependencies
+unused:
+    npm run unused
+
+# Check the import rules of .dependency-cruiser.js
+architecture:
+    npm run architecture
+
+# Find copied code
+duplicates:
+    npm run duplicates
+
+workflow_linters := "uv run --no-project --with-requirements .github/requirements-lint.txt"
+
+# Lint the GitHub workflows: errors (actionlint) and security (zizmor)
+lint-workflows:
+    {{workflow_linters}} actionlint
+    {{workflow_linters}} zizmor --offline .github/workflows
 
 # Run tests (if configured)
 test:

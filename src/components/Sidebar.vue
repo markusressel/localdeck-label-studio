@@ -16,11 +16,11 @@
             <div class="control-row">
               <div class="control-group half">
                 <label>Width (mm)</label>
-                <NumberStepper v-model="labelWidth" :min="1" :max="100" :step="0.1" />
+                <NumberStepper aria-label="Width (mm)" v-model="labelWidth" :min="1" :max="100" :step="0.1" />
               </div>
               <div class="control-group half">
                 <label>Height (mm)</label>
-                <NumberStepper v-model="labelHeight" :min="1" :max="100" :step="0.1" />
+                <NumberStepper aria-label="Height (mm)" v-model="labelHeight" :min="1" :max="100" :step="0.1" />
               </div>
             </div>
             <div class="control-row mt-2">
@@ -48,7 +48,7 @@
             <div class="control-row mt-2">
               <div class="control-group half">
                 <label>Text Size (px)</label>
-                <NumberStepper v-model="globalTextSize" :min="6" :max="32" :step="1" :defaultVal="10" />
+                <NumberStepper aria-label="Text Size (px)" v-model="globalTextSize" :min="6" :max="32" :step="1" :defaultVal="10" />
               </div>
               <div class="control-group half">
                 <label>Text Color</label>
@@ -59,7 +59,7 @@
             <div class="control-row mt-2">
               <div class="control-group half">
                 <label>Icon Size (px)</label>
-                <NumberStepper v-model="globalIconSize" :min="10" :max="64" :step="1" :defaultVal="24" />
+                <NumberStepper aria-label="Icon Size (px)" v-model="globalIconSize" :min="10" :max="64" :step="1" :defaultVal="24" />
               </div>
               <div class="control-group half">
                 <label>Icon Color</label>
@@ -92,11 +92,11 @@
             <div class="control-row">
               <div class="control-group half">
                 <label>Grid Columns</label>
-                <NumberStepper v-model="matrixWidth" :min="1" :max="24" :step="1" />
+                <NumberStepper aria-label="Grid Columns" v-model="matrixWidth" :min="1" :max="24" :step="1" />
               </div>
               <div class="control-group half">
                 <label>Grid Rows</label>
-                <NumberStepper v-model="matrixHeight" :min="1" :max="24" :step="1" />
+                <NumberStepper aria-label="Grid Rows" v-model="matrixHeight" :min="1" :max="24" :step="1" />
               </div>
             </div>
             
@@ -111,7 +111,7 @@
       <div class="panel-header">
         <h2>Edit Label</h2>
         <div class="panel-actions">
-          <button class="icon-btn" @click="duplicateSelected" title="Duplicate Label" aria-label="Duplicate Label">
+          <button type="button" class="icon-btn" @click="duplicateSelected" title="Duplicate Label" aria-label="Duplicate Label">
             <Icon icon="mdi:content-copy" />
           </button>
         </div>
@@ -122,7 +122,7 @@
           <LabelEditor :label="selectedLabel" :key="selectedLabel.id" />
           
           <div class="delete-row">
-            <button class="primary delete-label-btn" @click="removeSelected">
+            <button type="button" class="primary delete-label-btn" @click="removeSelected">
               <Icon icon="mdi:trash-can-outline" /> Delete Label
             </button>
           </div>

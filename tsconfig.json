@@ -1,0 +1,17 @@
+{
+  // Type-checks the plain JavaScript of the app with the types from its JSDoc comments; nothing is compiled
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.js", "src/**/*.vue"],
+  "exclude": ["src/**/__tests__/**"]
+}
