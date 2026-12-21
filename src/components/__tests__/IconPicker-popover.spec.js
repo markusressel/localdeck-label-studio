@@ -103,4 +103,51 @@ describe('IconPicker.vue list and search', () => {
     await input.trigger('keydown', { key: 'ArrowDown' })
     expect(document.activeElement.classList.contains('icon-cell')).toBe(true)
   })
+
+  it('asks the icon search only for three characters or more', async () => {
+    const { fetchMock } = deferredFetch()
+    vi.stubGlobal('fetch', fetchMock)
+    const input = wrapper.find('input')
+
+    await input.setValue('la')
+    vi.advanceTimersByTime(500)
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    await input.setValue('lam')
+    vi.advanceTimersByTime(499)
+    expect(fetchMock).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows the popular icons again after a search that found nothing was closed', async () => {
+    const { fetchMock, pending } = deferredFetch()
+    vi.stubGlobal('fetch', fetchMock)
+    const input = wrapper.find('input')
+    await input.setValue('zzzz')
+    vi.advanceTimersByTime(500)
+    pending[0].resolve([])
+    await flushPromises()
+    expect(iconTitles()).toEqual([])
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await input.trigger('click')
+    expect(iconTitles()).toContain('mdi:lightbulb')
+  })
+
+  it('logs a failed search and stops the loading sign', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: false, status: 500 })),
+    )
+    await wrapper.find('input').setValue('lamp')
+    vi.advanceTimersByTime(500)
+    await nextTick()
+    await flushPromises()
+
+    expect(logged).toHaveBeenCalledWith('Failed to search icons', expect.any(Error))
+    expect(document.body.querySelector('.searching-icon')).toBeNull()
+    logged.mockRestore()
+  })
 })
