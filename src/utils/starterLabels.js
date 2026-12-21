@@ -25,10 +25,10 @@ const STARTER_LABELS = [
   { text: 'Motion', icon: 'mdi:motion-sensor' },
   { text: 'Night Mode', icon: 'mdi:weather-night' },
   { text: 'Away Mode', icon: 'mdi:car' },
-  { text: 'All Off', icon: 'mdi:power' }
+  { text: 'All Off', icon: 'mdi:power' },
 ]
 
 /** A copy of a random starter label: { text, icon }. */
 export const getRandomStarterLabel = () => ({
-  ...STARTER_LABELS[Math.floor(Math.random() * STARTER_LABELS.length)]
+  ...STARTER_LABELS[Math.floor(Math.random() * STARTER_LABELS.length)],
 })

@@ -9,20 +9,31 @@ describe('LabelPreview.vue mousedown on the icon and the text', () => {
 
   // The print sheet listens for mousedown on an ancestor (box select, pan); see usePrintCanvas.js
   const mountInSheet = (onSheetMouseDown) => {
-    wrapper = mount({
-      render: () => h('div', { class: 'sheet', onMousedown: onSheetMouseDown }, [
-        h(LabelPreview, {
-          label: { id: 'l1', text: 'Lamp', icon: 'mdi:home' },
-          width: 14,
-          height: 14,
-          scale: 1,
-          material: 'transparent',
-          globals: { lightColor: '#ff0000', lightBrightness: 80, textSize: 10, textColor: '#000000', iconSize: 24, iconColor: '#000000' },
-          printMode: true,
-          darkRoom: false
-        })
-      ])
-    }, { attachTo: document.body })
+    wrapper = mount(
+      {
+        render: () =>
+          h('div', { class: 'sheet', onMousedown: onSheetMouseDown }, [
+            h(LabelPreview, {
+              label: { id: 'l1', text: 'Lamp', icon: 'mdi:home' },
+              width: 14,
+              height: 14,
+              scale: 1,
+              material: 'transparent',
+              globals: {
+                lightColor: '#ff0000',
+                lightBrightness: 80,
+                textSize: 10,
+                textColor: '#000000',
+                iconSize: 24,
+                iconColor: '#000000',
+              },
+              printMode: true,
+              darkRoom: false,
+            }),
+          ]),
+      },
+      { attachTo: document.body },
+    )
   }
 
   for (const selector of ['.label-text', '.label-icon-container']) {

@@ -10,11 +10,16 @@ describe('Sidebar.vue', () => {
   let resize
 
   beforeEach(() => {
-    vi.stubGlobal('ResizeObserver', class {
-      constructor(callback) { resize = callback }
-      observe() {}
-      disconnect() {}
-    })
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback) {
+          resize = callback
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
     store = useStore()
     store.labels.value = []
     store.selectedId.value = null

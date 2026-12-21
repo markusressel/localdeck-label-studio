@@ -11,7 +11,7 @@ describe('LabelEditor.vue', () => {
     store = useStore()
     store.labels.value = []
     const id = store.addLabel({ text: 'Old Text', icon: 'mdi:home' })
-    label = store.labels.value.find(l => l.id === id)
+    label = store.labels.value.find((l) => l.id === id)
   })
 
   const mountEditor = () => mount(LabelEditor, { props: { label } })
@@ -46,7 +46,7 @@ describe('LabelEditor.vue', () => {
     store.globalTextSize.value = 12
     store.updateLabel(label.id, { backgroundColor: '#ffffff' }) // presets show with the override on
     const wrapper = mountEditor()
-    const button = wrapper.findAll('button').find(b => /black/i.test(b.text()))
+    const button = wrapper.findAll('button').find((b) => /black/i.test(b.text()))
     expect(button).toBeDefined()
     await button.trigger('click')
     expect(label.backgroundColor).toBe('#000000')

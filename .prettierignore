@@ -1,0 +1,15 @@
+# Built files; .gitignore, which Prettier also reads, has some of them
+dist/
+coverage/
+site/
+.cache/
+
+# Written by tools
+package-lock.json
+.idea/
+
+# Other checkouts of the project, made by coding agents
+.claude/
+
+# Prose: its line breaks are the author's
+*.md

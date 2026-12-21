@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import NumberStepper from '../NumberStepper.vue'
 
-const emitted = (wrapper) => (wrapper.emitted('update:modelValue') || []).map(e => e[0])
+const emitted = (wrapper) => (wrapper.emitted('update:modelValue') || []).map((e) => e[0])
 
 describe('NumberStepper.vue steps', () => {
   it('steps by decimal steps without floating-point noise', async () => {
@@ -12,7 +12,9 @@ describe('NumberStepper.vue steps', () => {
   })
 
   it('steps by 0.05 to exact values and stops at min', async () => {
-    const wrapper = mount(NumberStepper, { props: { modelValue: 1.1, min: 1.05, max: 2, step: 0.05 } })
+    const wrapper = mount(NumberStepper, {
+      props: { modelValue: 1.1, min: 1.05, max: 2, step: 0.05 },
+    })
     await wrapper.findAll('button')[1].trigger('click')
     await wrapper.setProps({ modelValue: 1.05 })
     await wrapper.findAll('button')[1].trigger('click')
@@ -35,12 +37,15 @@ describe('NumberStepper.vue steps', () => {
 
   it('labels its icon buttons for screen readers', () => {
     const wrapper = mount(NumberStepper, { props: { modelValue: 1 } })
-    const labels = wrapper.findAll('button').map(b => b.attributes('aria-label'))
+    const labels = wrapper.findAll('button').map((b) => b.attributes('aria-label'))
     expect(labels).toEqual(['Increase', 'Decrease'])
   })
 
   it('names its field, not the element around it, with aria-label', () => {
-    const wrapper = mount(NumberStepper, { props: { modelValue: 1 }, attrs: { 'aria-label': 'Width (mm)' } })
+    const wrapper = mount(NumberStepper, {
+      props: { modelValue: 1 },
+      attrs: { 'aria-label': 'Width (mm)' },
+    })
     expect(wrapper.find('input').attributes('aria-label')).toBe('Width (mm)')
     expect(wrapper.attributes('aria-label')).toBeUndefined()
   })

@@ -10,12 +10,15 @@ const globals = {
   backgroundColor: 'transparent',
   lightColor: '#10b981',
   lightBrightness: 80,
-  lightEffect: 'breathing'
+  lightEffect: 'breathing',
 }
 
 describe('resolveLabelStyle', () => {
   it('inherits globals for null and undefined overrides', () => {
-    const style = resolveLabelStyle({ textSize: null, iconColor: undefined, lightBrightness: null }, globals)
+    const style = resolveLabelStyle(
+      { textSize: null, iconColor: undefined, lightBrightness: null },
+      globals,
+    )
     expect(style.textSize).toBe(12)
     expect(style.textColor).toBe('#111111')
     expect(style.iconSize).toBe(30)
@@ -25,7 +28,10 @@ describe('resolveLabelStyle', () => {
   })
 
   it('prefers label overrides, including falsy ones', () => {
-    const style = resolveLabelStyle({ textSize: 8, lightBrightness: 0, iconFlatten: false }, { ...globals, iconFlatten: true })
+    const style = resolveLabelStyle(
+      { textSize: 8, lightBrightness: 0, iconFlatten: false },
+      { ...globals, iconFlatten: true },
+    )
     expect(style.textSize).toBe(8)
     expect(style.lightBrightness).toBe(0)
     expect(style.iconFlatten).toBe(false)

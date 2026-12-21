@@ -12,15 +12,8 @@ const store = useStore()
 const fileInputRef = useTemplateRef('fileInputRef')
 const { triggerImport, importData, exportData } = useProjectFile(fileInputRef)
 
-const {
-  previewMode,
-  isDragging,
-  loadState,
-  seedDefaultLabels,
-  labels,
-  selectedId,
-  saveFailed
-} = store
+const { previewMode, isDragging, loadState, seedDefaultLabels, labels, selectedId, saveFailed } =
+  store
 
 onMounted(() => {
   const loaded = loadState()
@@ -34,7 +27,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="app-container" :class="{ 'preview-mode': previewMode, 'is-dragging-global': isDragging }">
+  <div
+    class="app-container"
+    :class="{ 'preview-mode': previewMode, 'is-dragging-global': isDragging }"
+  >
     <header class="app-header">
       <div class="header-content">
         <div class="logo-area">
@@ -45,22 +41,46 @@ onMounted(() => {
           </div>
         </div>
         <div class="settings">
-
           <!-- The documentation is published next to the app, under /docs/ (see .github/workflows/deploy.yml) -->
-          <a href="./docs/" target="_blank" rel="noopener" class="button secondary docs-link" title="Open the documentation in a new tab">
+          <a
+            href="./docs/"
+            target="_blank"
+            rel="noopener"
+            class="button secondary docs-link"
+            title="Open the documentation in a new tab"
+          >
             <Icon icon="mdi:help-circle-outline" /> Help
           </a>
-          <a href="https://github.com/markusressel/localdeck-label-studio" target="_blank" rel="noopener" class="button secondary github-link" title="Open the project on GitHub in a new tab" aria-label="GitHub">
+          <a
+            href="https://github.com/markusressel/localdeck-label-studio"
+            target="_blank"
+            rel="noopener"
+            class="button secondary github-link"
+            title="Open the project on GitHub in a new tab"
+            aria-label="GitHub"
+          >
             <Icon icon="mdi:github" /> <span class="github-text">GitHub</span>
           </a>
-          <input ref="fileInputRef" type="file" accept=".json" aria-label="Project file" hidden @change="importData" />
+          <input
+            ref="fileInputRef"
+            type="file"
+            accept=".json"
+            aria-label="Project file"
+            hidden
+            @change="importData"
+          />
           <button type="button" class="secondary import-btn" @click="triggerImport">
             <Icon icon="mdi:import" /> Import
           </button>
           <button type="button" class="secondary export-btn" @click="exportData">
             <Icon icon="mdi:export" /> Export
           </button>
-          <button type="button" class="primary print-btn" :class="{ 'active': previewMode }" @click="previewMode = !previewMode">
+          <button
+            type="button"
+            class="primary print-btn"
+            :class="{ active: previewMode }"
+            @click="previewMode = !previewMode"
+          >
             <Icon icon="mdi:printer" /> {{ previewMode ? 'Close Print' : 'Print' }}
           </button>
         </div>
@@ -69,8 +89,9 @@ onMounted(() => {
 
     <main class="app-main">
       <AlertBox v-if="saveFailed" type="error" class="save-warning">
-        <strong>Your changes could not be saved.</strong> The storage of your browser is full, most likely because of
-        large pictures. Click <strong>Export</strong> to keep a copy of the project, and use smaller pictures.
+        <strong>Your changes could not be saved.</strong> The storage of your browser is full, most
+        likely because of large pictures. Click <strong>Export</strong> to keep a copy of the
+        project, and use smaller pictures.
       </AlertBox>
       <div class="workspace">
         <DeckWorkspace />
@@ -128,7 +149,7 @@ onMounted(() => {
 .app-logo {
   width: 42px;
   height: 42px;
-  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
 }
 
 .logo-text {
@@ -179,8 +200,8 @@ onMounted(() => {
   align-items: center;
   gap: 0.5rem;
   font-size: 0.85rem;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-  border: 1px solid rgba(255,255,255,0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   font-weight: 500;
   white-space: nowrap;
 }

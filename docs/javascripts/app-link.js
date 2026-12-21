@@ -4,23 +4,25 @@
  */
 
 // in a scope of its own: the scripts of the site share the global one
-(() => {
+;(() => {
   function addLink() {
-    const header = document.querySelector(".md-header__inner");
-    if (!header || header.querySelector(".lds-app-link")) return;
-    const home = document.querySelector("a.md-logo");
-    const root = home ? new URL(home.getAttribute("href"), location.href) : new URL("/", location.href);
-    const a = document.createElement("a");
-    a.className = "lds-app-link";
-    a.href = new URL("../", root).href;
-    a.textContent = "Open the app";
-    const search = header.querySelector(".md-search");
-    header.insertBefore(a, search || null);
+    const header = document.querySelector('.md-header__inner')
+    if (!header || header.querySelector('.lds-app-link')) return
+    const home = document.querySelector('a.md-logo')
+    const root = home
+      ? new URL(home.getAttribute('href'), location.href)
+      : new URL('/', location.href)
+    const a = document.createElement('a')
+    a.className = 'lds-app-link'
+    a.href = new URL('../', root).href
+    a.textContent = 'Open the app'
+    const search = header.querySelector('.md-search')
+    header.insertBefore(a, search || null)
   }
 
-  if (typeof document$ !== "undefined") {
-    document$.subscribe(addLink);
+  if (typeof document$ !== 'undefined') {
+    document$.subscribe(addLink)
   } else {
-    document.addEventListener("DOMContentLoaded", addLink);
+    document.addEventListener('DOMContentLoaded', addLink)
   }
-})();
+})()

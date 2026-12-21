@@ -4,14 +4,17 @@ import { nextTick } from 'vue'
 import ColorPicker from '../ColorPicker.vue'
 import ColorSlider from '../colorPicker/ColorSlider.vue'
 
-const emitted = (wrapper) => (wrapper.emitted('update:modelValue') || []).map(e => e[0])
+const emitted = (wrapper) => (wrapper.emitted('update:modelValue') || []).map((e) => e[0])
 const popover = () => document.body.querySelector('.picker-dropdown')
 const hexField = () => popover().querySelector('.input-group input')
-const channelFields = () => [...popover().querySelectorAll('.rgb-inputs input')].map(i => i.value)
+const channelFields = () => [...popover().querySelectorAll('.rgb-inputs input')].map((i) => i.value)
 
 let wrapper
 const openPicker = async (props = {}) => {
-  wrapper = mount(ColorPicker, { props: { modelValue: '#10b981', ...props }, attachTo: document.body })
+  wrapper = mount(ColorPicker, {
+    props: { modelValue: '#10b981', ...props },
+    attachTo: document.body,
+  })
   await wrapper.find('button.color-picker-wrapper').trigger('click')
   await nextTick()
   return wrapper
@@ -78,7 +81,9 @@ describe('ColorPicker.vue', () => {
     // A gray has no saturation: full brightness is white, not the middle gray of hsl(h, 0%, 50%)
     await openPicker({ modelValue: '#808080' })
     const brightness = wrapper.findAllComponents(ColorSlider)[0]
-    expect(brightness.props('background')).toBe('linear-gradient(to right, #000000, rgb(255, 255, 255))')
+    expect(brightness.props('background')).toBe(
+      'linear-gradient(to right, #000000, rgb(255, 255, 255))',
+    )
   })
 
   it('follows a new value from outside while open', async () => {
@@ -114,7 +119,9 @@ describe('ColorPicker.vue', () => {
 
   it('closes on a press outside, but not on one inside', async () => {
     await openPicker()
-    popover().querySelector('.swatch').dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    popover()
+      .querySelector('.swatch')
+      .dispatchEvent(new Event('pointerdown', { bubbles: true }))
     await nextTick()
     expect(wrapper.find('button').attributes('aria-expanded')).toBe('true')
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
@@ -127,7 +134,9 @@ describe('ColorPicker.vue', () => {
     const removeSpy = vi.spyOn(window, 'removeEventListener')
     wrapper.unmount()
     wrapper = null
-    expect(removeSpy.mock.calls.map(c => c[0])).toEqual(expect.arrayContaining(['scroll', 'resize']))
+    expect(removeSpy.mock.calls.map((c) => c[0])).toEqual(
+      expect.arrayContaining(['scroll', 'resize']),
+    )
     removeSpy.mockRestore()
   })
 })

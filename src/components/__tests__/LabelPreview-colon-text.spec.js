@@ -2,13 +2,14 @@ import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import LabelPreview from '../LabelPreview.vue'
 
-const mountWithText = (text) => mount(LabelPreview, {
-  props: {
-    label: { id: 'colon-1', text, icon: '' },
-    width: 14,
-    height: 14
-  }
-})
+const mountWithText = (text) =>
+  mount(LabelPreview, {
+    props: {
+      label: { id: 'colon-1', text, icon: '' },
+      width: 14,
+      height: 14,
+    },
+  })
 
 describe('LabelPreview.vue text between colons', () => {
   it('keeps text between colons visible', () => {

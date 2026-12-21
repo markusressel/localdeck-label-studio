@@ -8,23 +8,25 @@ export function fitWithin(width, height, maxSize = MAX_IMAGE_SIZE) {
   const factor = Math.min(1, maxSize / Math.max(width, height))
   return {
     width: Math.max(1, Math.round(width * factor)),
-    height: Math.max(1, Math.round(height * factor))
+    height: Math.max(1, Math.round(height * factor)),
   }
 }
 
-const readAsDataUrl = (file) => new Promise((resolve, reject) => {
-  const reader = new FileReader()
-  reader.onload = () => resolve(reader.result)
-  reader.onerror = () => reject(reader.error)
-  reader.readAsDataURL(file)
-})
+const readAsDataUrl = (file) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(file)
+  })
 
-const loadImage = (src) => new Promise((resolve, reject) => {
-  const img = new Image()
-  img.onload = () => resolve(img)
-  img.onerror = reject
-  img.src = src
-})
+const loadImage = (src) =>
+  new Promise((resolve, reject) => {
+    const img = new Image()
+    img.onload = () => resolve(img)
+    img.onerror = reject
+    img.src = src
+  })
 
 // Formats a browser shows that are kept as they are when they are small enough
 const KEPT_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']

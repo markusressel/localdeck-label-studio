@@ -12,7 +12,7 @@ const createFullStorage = () => {
       if (storage.full) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError')
       data.set(key, String(value))
     },
-    removeItem: (key) => data.delete(key)
+    removeItem: (key) => data.delete(key),
   }
   return storage
 }
@@ -32,7 +32,7 @@ describe('autosave when the storage is full', () => {
     store.addLabel({ text: 'Big picture' })
     await nextTick()
     store.flushSave()
-    expect(store.labels.value.map(l => l.text)).toEqual(['Big picture'])
+    expect(store.labels.value.map((l) => l.text)).toEqual(['Big picture'])
     expect(store.saveFailed.value).toBe(true)
   })
 
@@ -50,7 +50,10 @@ describe('autosave when the storage is full', () => {
     await nextTick()
     store.flushSave()
     expect(store.saveFailed.value).toBe(false)
-    expect(JSON.parse(storage.getItem('localdeck-labels')).labels.map(l => l.text)).toEqual(['First', 'Second'])
+    expect(JSON.parse(storage.getItem('localdeck-labels')).labels.map((l) => l.text)).toEqual([
+      'First',
+      'Second',
+    ])
   })
 })
 
@@ -60,7 +63,7 @@ describe('the save warning in the app', () => {
     const { useStore } = await import('../composables/useStore.js')
     const { default: App } = await import('../App.vue')
     const wrapper = mount(App, {
-      global: { stubs: { DeckWorkspace: true, Sidebar: true, PrintWorkspace: true } }
+      global: { stubs: { DeckWorkspace: true, Sidebar: true, PrintWorkspace: true } },
     })
     const { saveFailed } = useStore()
     await nextTick() // the autosave of the starter labels has run

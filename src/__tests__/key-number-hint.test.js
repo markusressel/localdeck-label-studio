@@ -7,7 +7,7 @@ const createMemoryStorage = () => {
   return {
     getItem: (key) => (data.has(key) ? data.get(key) : null),
     setItem: (key, value) => data.set(key, String(value)),
-    removeItem: (key) => data.delete(key)
+    removeItem: (key) => data.delete(key),
   }
 }
 
@@ -23,7 +23,7 @@ describe('print checklist hint', () => {
     const topLeft = store.addLabel({ text: 'Top left' })
     const bottomLeft = store.addLabel({ text: 'Bottom left' })
     store.decks.value[0].slots = { 0: topLeft, 18: bottomLeft }
-    const hintOf = (id) => store.printChecklistItems.value.find(i => i.labelId === id).hint
+    const hintOf = (id) => store.printChecklistItems.value.find((i) => i.labelId === id).hint
     expect(hintOf(topLeft)).toBe('Slot 19')
     expect(hintOf(bottomLeft)).toBe('Slot 1')
   })
@@ -31,7 +31,7 @@ describe('print checklist hint', () => {
   it('lists no deck entry for a key hidden by a smaller deck', () => {
     const id = store.addLabel({ text: 'Hidden' })
     store.decks.value[0].slots = { 30: id }
-    const items = store.printChecklistItems.value.filter(i => i.labelId === id)
+    const items = store.printChecklistItems.value.filter((i) => i.labelId === id)
     expect(items).toHaveLength(1)
     expect(items[0].category).toBe('Library (Unused)')
     expect(items[0].hint).toBe('')

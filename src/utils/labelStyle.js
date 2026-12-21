@@ -27,6 +27,6 @@ export function resolveLabelStyle(label, globals) {
     lightEffect: lightEnabled ? inherit(label.lightEffect, globals.lightEffect) : 'static',
     lightColor: inherit(label.lightColor, globals.lightColor),
     // 0-100
-    lightBrightness: lightEnabled ? inherit(label.lightBrightness, globals.lightBrightness) : 0
+    lightBrightness: lightEnabled ? inherit(label.lightBrightness, globals.lightBrightness) : 0,
   }
 }

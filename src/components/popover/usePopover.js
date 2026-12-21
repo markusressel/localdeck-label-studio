@@ -33,7 +33,7 @@ export function usePopover({
   matchWidth = false,
   maxHeight = Infinity,
   focusTarget = null,
-  onClose = null
+  onClose = null,
 }) {
   const isOpen = ref(false)
   const placedAbove = ref(false)
@@ -48,7 +48,10 @@ export function usePopover({
     const anchor = anchorEl.getBoundingClientRect()
     const content = contentRef?.value || popover
     // The full height: what is shown plus what the scrolling part hides
-    const height = Math.min(maxHeight, popover.offsetHeight + content.scrollHeight - content.clientHeight)
+    const height = Math.min(
+      maxHeight,
+      popover.offsetHeight + content.scrollHeight - content.clientHeight,
+    )
     const width = matchWidth ? anchor.width : popover.offsetWidth
     if (matchWidth) style.value.width = width + 'px'
 
@@ -59,13 +62,17 @@ export function usePopover({
     const shownHeight = Math.min(height, space)
 
     style.value.maxHeight = Math.min(space, maxHeight) + 'px'
-    style.value.top = (placedAbove.value ? anchor.top - gap - shownHeight : anchor.bottom + gap) + 'px'
+    style.value.top =
+      (placedAbove.value ? anchor.top - gap - shownHeight : anchor.bottom + gap) + 'px'
 
     const center = anchor.left + anchor.width / 2
     const preferredLeft = align === 'center' ? center - width / 2 : anchor.left
-    const left = Math.max(VIEWPORT_MARGIN, Math.min(preferredLeft, window.innerWidth - VIEWPORT_MARGIN - width))
+    const left = Math.max(
+      VIEWPORT_MARGIN,
+      Math.min(preferredLeft, window.innerWidth - VIEWPORT_MARGIN - width),
+    )
     style.value.left = left + 'px'
-    style.value['--arrow-x'] = (center - left) + 'px'
+    style.value['--arrow-x'] = center - left + 'px'
   }
 
   const isInside = (target) =>

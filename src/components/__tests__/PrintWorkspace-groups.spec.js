@@ -17,7 +17,7 @@ describe('PrintWorkspace.vue checklist groups', () => {
     store.decks.value = [
       { id: 'd1', name: 'Kitchen', width: 6, height: 4, slots: { 0: one } },
       { id: 'd2', name: 'Kitchen', width: 6, height: 4, slots: { 0: two } },
-      { id: 'd3', name: 'Library (Unused)', width: 6, height: 4, slots: { 1: one } }
+      { id: 'd3', name: 'Library (Unused)', width: 6, height: 4, slots: { 1: one } },
     ]
     store.activeDeckId.value = 'd1'
     store.selectedPrintIds.value = []
@@ -27,9 +27,14 @@ describe('PrintWorkspace.vue checklist groups', () => {
     store.previewMode.value = true
     const wrapper = mount(PrintWorkspace)
     await nextTick()
-    const groups = wrapper.findAll('.labels-checklist > div').map(group => ({
+    const groups = wrapper.findAll('.labels-checklist > div').map((group) => ({
       name: group.find('.tree-children').element.previousElementSibling.textContent.trim(),
-      items: group.findAll('.checklist-item').map(item => item.text().replace(/Slot \d+$/, '').trim())
+      items: group.findAll('.checklist-item').map((item) =>
+        item
+          .text()
+          .replace(/Slot \d+$/, '')
+          .trim(),
+      ),
     }))
     store.previewMode.value = false
     return groups
@@ -40,13 +45,16 @@ describe('PrintWorkspace.vue checklist groups', () => {
       { name: 'Kitchen', items: ['One'] },
       { name: 'Kitchen', items: ['Two'] },
       { name: 'Library (Unused)', items: ['One'] },
-      { name: 'Library (Unused)', items: ['Spare'] }
+      { name: 'Library (Unused)', items: ['Spare'] },
     ])
   })
 
   it('ticks the rest of a partly ticked group with its tick box, and unticks it all', async () => {
     store.addLabel({ text: 'Extra' })
-    const idOf = (text) => store.printChecklistItems.value.find(item => item.label.text === text && item.groupId === 'library').id
+    const idOf = (text) =>
+      store.printChecklistItems.value.find(
+        (item) => item.label.text === text && item.groupId === 'library',
+      ).id
     store.selectedPrintIds.value = ['deck-d2-slot-0', idOf('Spare')]
     store.previewMode.value = true
     const wrapper = mount(PrintWorkspace)

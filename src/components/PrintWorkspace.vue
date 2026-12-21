@@ -29,7 +29,7 @@ const {
   printChecklistItems,
   unplacedPrintCount,
   getLabelByOccurrenceId,
-  printLabels
+  printLabels,
 } = useStore()
 
 const previewContentRef = useTemplateRef('previewContentRef')
@@ -43,20 +43,24 @@ const {
   onPrintDrop,
   onPrintDragEnd,
   startPanOrSelect,
-  handleZoom
+  handleZoom,
 } = usePrintCanvas({ previewContentRef, paperSheetRef })
 
 const paperFormatOptions = [
   { value: 'A4', label: 'A4 (Portrait)' },
   { value: 'A4-L', label: 'A4 (Landscape)' },
-  { value: 'Letter', label: 'US Letter' }
+  { value: 'Letter', label: 'US Letter' },
 ]
-const unplacedText = computed(() => unplacedPrintCount.value === 1
-  ? "1 ticked label doesn't"
-  : `${unplacedPrintCount.value} ticked labels don't`)
+const unplacedText = computed(() =>
+  unplacedPrintCount.value === 1
+    ? "1 ticked label doesn't"
+    : `${unplacedPrintCount.value} ticked labels don't`,
+)
 
 // The reminder names the format as the list shows it, not its stored value
-const printFormatName = computed(() => paperFormatOptions.find(o => o.value === printFormat.value)?.label ?? printFormat.value)
+const printFormatName = computed(
+  () => paperFormatOptions.find((o) => o.value === printFormat.value)?.label ?? printFormat.value,
+)
 
 // The print asks the browser for the page size of Paper Format. A <style> in
 // the head, as the template can't hold one; print.css sets the margins to zero
@@ -82,7 +86,7 @@ const getSlotBorderStyle = (index) => {
   const borderValue = '0.5pt dashed black'
   const style = {
     borderRight: borderValue,
-    borderBottom: borderValue
+    borderBottom: borderValue,
   }
 
   if (index % cols.value === 0 || !hasLabelAt(index - 1)) {
@@ -99,18 +103,19 @@ const getSlotBorderStyle = (index) => {
 // Group by deck id, not by name: two decks may share a name, and a deck may be called like the library group
 const groupedChecklistItems = computed(() => {
   const groups = {}
-  printChecklistItems.value.forEach(item => {
-    if (!groups[item.groupId]) groups[item.groupId] = { id: item.groupId, category: item.category, items: [] }
+  printChecklistItems.value.forEach((item) => {
+    if (!groups[item.groupId])
+      groups[item.groupId] = { id: item.groupId, category: item.category, items: [] }
     groups[item.groupId].items.push(item)
   })
-  
+
   const sortedGroups = Object.values(groups).sort((a, b) => {
     if (a.id === 'library') return 1
     if (b.id === 'library') return -1
     return a.category.localeCompare(b.category)
   })
-  
-  return sortedGroups.map(group => {
+
+  return sortedGroups.map((group) => {
     const items = group.items.sort((a, b) => {
       const textA = a.label.text || 'Unnamed'
       const textB = b.label.text || 'Unnamed'
@@ -119,15 +124,17 @@ const groupedChecklistItems = computed(() => {
     return {
       id: group.id,
       category: group.category,
-      items
+      items,
     }
   })
 })
 
 const selectedPrintSet = computed(() => new Set(selectedPrintIds.value))
-const selectedCountOf = (group) => group.items.filter(item => selectedPrintSet.value.has(item.id)).length
+const selectedCountOf = (group) =>
+  group.items.filter((item) => selectedPrintSet.value.has(item.id)).length
 
-const isGroupFullySelected = (group) => group.items.length > 0 && selectedCountOf(group) === group.items.length
+const isGroupFullySelected = (group) =>
+  group.items.length > 0 && selectedCountOf(group) === group.items.length
 
 const isGroupPartiallySelected = (group) => {
   const count = selectedCountOf(group)
@@ -136,11 +143,13 @@ const isGroupPartiallySelected = (group) => {
 
 // Ticks or unticks all entries of a group; the order of the other ticks stays
 const toggleGroupSelection = (group) => {
-  const groupIds = new Set(group.items.map(item => item.id))
+  const groupIds = new Set(group.items.map((item) => item.id))
   if (isGroupFullySelected(group)) {
-    selectedPrintIds.value = selectedPrintIds.value.filter(id => !groupIds.has(id))
+    selectedPrintIds.value = selectedPrintIds.value.filter((id) => !groupIds.has(id))
   } else {
-    const missing = group.items.map(item => item.id).filter(id => !selectedPrintSet.value.has(id))
+    const missing = group.items
+      .map((item) => item.id)
+      .filter((id) => !selectedPrintSet.value.has(id))
     selectedPrintIds.value = [...selectedPrintIds.value, ...missing]
   }
 }
@@ -148,7 +157,11 @@ const toggleGroupSelection = (group) => {
 
 <template>
   <div id="print-area">
-    <aside v-if="previewMode" class="print-preview-sidebar no-print" aria-labelledby="print-labels-title">
+    <aside
+      v-if="previewMode"
+      class="print-preview-sidebar no-print"
+      aria-labelledby="print-labels-title"
+    >
       <h2 id="print-labels-title">Labels to Print</h2>
 
       <div class="setting-group-vertical checklist-panel">
@@ -172,11 +185,23 @@ const toggleGroupSelection = (group) => {
                 <!-- Horizontal sub-branch -->
                 <div class="tree-twig"></div>
 
-                <CustomCheckbox v-model="selectedPrintIds" :value="item.id" class="checklist-checkbox">
+                <CustomCheckbox
+                  v-model="selectedPrintIds"
+                  :value="item.id"
+                  class="checklist-checkbox"
+                >
                   <div class="checklist-row">
                     <span class="checklist-name">
-                      <Icon v-if="item.label.icon && !isEmoji(item.label.icon)" :icon="item.label.icon" class="checklist-icon" />
-                      <span v-else-if="item.label.icon && isEmoji(item.label.icon)" class="checklist-icon">{{ item.label.icon }}</span>
+                      <Icon
+                        v-if="item.label.icon && !isEmoji(item.label.icon)"
+                        :icon="item.label.icon"
+                        class="checklist-icon"
+                      />
+                      <span
+                        v-else-if="item.label.icon && isEmoji(item.label.icon)"
+                        class="checklist-icon"
+                        >{{ item.label.icon }}</span
+                      >
                       <span class="checklist-text">{{ item.label.text || 'Unnamed' }}</span>
                     </span>
                     <span v-if="item.hint" class="checklist-hint">
@@ -206,7 +231,7 @@ const toggleGroupSelection = (group) => {
           class="paper-zoom-wrapper"
           :style="{
             width: `calc(${paperDimensions.w}mm * ${printZoom})`,
-            height: `calc(${paperDimensions.h}mm * ${printZoom})`
+            height: `calc(${paperDimensions.h}mm * ${printZoom})`,
           }"
         >
           <div
@@ -216,7 +241,7 @@ const toggleGroupSelection = (group) => {
             :style="{
               transform: `scale(${printZoom})`,
               backgroundSize: `${labelWidth}mm ${labelHeight}mm`,
-              backgroundPosition: `5mm calc(5mm + ${printOffsetY}mm)`
+              backgroundPosition: `5mm calc(5mm + ${printOffsetY}mm)`,
             }"
           >
             <div
@@ -226,7 +251,7 @@ const toggleGroupSelection = (group) => {
                 left: printSelectionBox.x + 'px',
                 top: printSelectionBox.y + 'px',
                 width: printSelectionBox.w + 'px',
-                height: printSelectionBox.h + 'px'
+                height: printSelectionBox.h + 'px',
               }"
             ></div>
 
@@ -235,7 +260,7 @@ const toggleGroupSelection = (group) => {
               :style="{
                 marginTop: printOffsetY + 'mm',
                 gridTemplateColumns: `repeat(${cols}, ${labelWidth}mm)`,
-                gridAutoRows: `${labelHeight}mm`
+                gridAutoRows: `${labelHeight}mm`,
               }"
             >
               <!-- A place only takes a label that is dropped on it -->
@@ -244,7 +269,10 @@ const toggleGroupSelection = (group) => {
                 v-for="(labelId, index) in printGrid.slice(0, totalPrintSlots)"
                 :key="'slot-' + index"
                 class="print-grid-slot"
-                :class="{ 'is-drag-over': printDragTarget === index, 'is-selected': selectedPrintSlots.has(index) }"
+                :class="{
+                  'is-drag-over': printDragTarget === index,
+                  'is-selected': selectedPrintSlots.has(index),
+                }"
                 :style="{ width: labelWidth + 'mm', height: labelHeight + 'mm' }"
                 @dragover.prevent="printDragTarget = index"
                 @dragleave.prevent="printDragTarget = null"
@@ -272,32 +300,40 @@ const toggleGroupSelection = (group) => {
       </div>
     </div>
 
-    <aside v-if="previewMode" class="print-preview-sidebar right-sidebar no-print" aria-labelledby="print-settings-title">
+    <aside
+      v-if="previewMode"
+      class="print-preview-sidebar right-sidebar no-print"
+      aria-labelledby="print-settings-title"
+    >
       <div class="print-settings">
         <h2 id="print-settings-title">Print Settings</h2>
 
         <div class="setting-group-vertical">
           <label>Paper Format</label>
-          <CustomSelect
-            v-model="printFormat"
-            :options="paperFormatOptions"
-          />
+          <CustomSelect v-model="printFormat" :options="paperFormatOptions" />
         </div>
 
         <div class="setting-group-vertical">
           <label>Printer Hardware Top Margin (mm)</label>
           <small>Shift labels down if your printer cuts them off.</small>
-          <NumberStepper v-model="printOffsetY" aria-label="Printer Hardware Top Margin (mm)" :min="0" :max="50" :default-val="0" />
+          <NumberStepper
+            v-model="printOffsetY"
+            aria-label="Printer Hardware Top Margin (mm)"
+            :min="0"
+            :max="50"
+            :default-val="0"
+          />
         </div>
       </div>
 
       <div class="print-actions-bottom">
         <AlertBox v-if="unplacedPrintCount > 0" type="error" class="print-overflow-warning">
-          {{ unplacedText }} fit on the sheet and won't be printed.
-          Untick labels, or choose a bigger <strong>Paper Format</strong>.
+          {{ unplacedText }} fit on the sheet and won't be printed. Untick labels, or choose a
+          bigger <strong>Paper Format</strong>.
         </AlertBox>
         <AlertBox type="warning" class="paper-format-reminder">
-          Please ensure your browser's print dialog is manually set to <strong>{{ printFormatName }}</strong> to match your preview.
+          Please ensure your browser's print dialog is manually set to
+          <strong>{{ printFormatName }}</strong> to match your preview.
         </AlertBox>
         <button type="button" class="primary print-now-btn" @click="printLabels">
           <Icon icon="mdi:printer" /> Print
@@ -340,14 +376,14 @@ const toggleGroupSelection = (group) => {
   flex-direction: column;
   padding: 1.5rem 0.5rem 0.5rem 1.5rem;
   gap: 1.5rem;
-  box-shadow: 2px 0 10px rgba(0,0,0,0.5);
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.5);
   z-index: 10;
 }
 
 .print-preview-sidebar.right-sidebar {
   border-right: none;
   border-left: 1px solid var(--card-border);
-  box-shadow: -2px 0 10px rgba(0,0,0,0.5);
+  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.5);
 }
 
 .print-preview-sidebar h2 {
@@ -366,9 +402,9 @@ const toggleGroupSelection = (group) => {
   color: var(--text-muted);
 }
 .setting-group-vertical select,
-.setting-group-vertical input[type="number"] {
+.setting-group-vertical input[type='number'] {
   width: 100%;
-  background: rgba(0,0,0,0.2);
+  background: rgba(0, 0, 0, 0.2);
   border: 1px solid var(--card-border);
   color: white;
   padding: 0.5rem;
@@ -523,9 +559,11 @@ const toggleGroupSelection = (group) => {
 /* The sheet at its size in mm; zoom scales it with a transform */
 .paper-sheet {
   background: white;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   position: relative;
-  background-image: linear-gradient(#e5e5e5 1px, transparent 1px), linear-gradient(90deg, #e5e5e5 1px, transparent 1px);
+  background-image:
+    linear-gradient(#e5e5e5 1px, transparent 1px),
+    linear-gradient(90deg, #e5e5e5 1px, transparent 1px);
   padding: 5mm;
   margin: auto;
   flex-shrink: 0;
@@ -555,10 +593,26 @@ const toggleGroupSelection = (group) => {
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(45deg, rgba(0,0,0,0.02) 25%, transparent 25%, transparent 75%, rgba(0,0,0,0.02) 75%, rgba(0,0,0,0.02)),
-    linear-gradient(45deg, rgba(0,0,0,0.02) 25%, transparent 25%, transparent 75%, rgba(0,0,0,0.02) 75%, rgba(0,0,0,0.02));
+    linear-gradient(
+      45deg,
+      rgba(0, 0, 0, 0.02) 25%,
+      transparent 25%,
+      transparent 75%,
+      rgba(0, 0, 0, 0.02) 75%,
+      rgba(0, 0, 0, 0.02)
+    ),
+    linear-gradient(
+      45deg,
+      rgba(0, 0, 0, 0.02) 25%,
+      transparent 25%,
+      transparent 75%,
+      rgba(0, 0, 0, 0.02) 75%,
+      rgba(0, 0, 0, 0.02)
+    );
   background-size: 20px 20px;
-  background-position: 0 0, 10px 10px;
+  background-position:
+    0 0,
+    10px 10px;
   z-index: 0;
 }
 

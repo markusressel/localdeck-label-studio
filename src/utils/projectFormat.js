@@ -10,7 +10,7 @@ export const STATE_VERSION = 3
 export const PREVIEW_2D_PRESETS = {
   transparent: { preview2dTranslucency: 1.0, preview2dFalloff: 0.0 },
   'thin-paper': { preview2dTranslucency: 0.5, preview2dFalloff: 4.0 },
-  'thick-paper': { preview2dTranslucency: 0.2, preview2dFalloff: 8.0 }
+  'thick-paper': { preview2dTranslucency: 0.2, preview2dFalloff: 8.0 },
 }
 
 // migrations[n] upgrades saved data from version n to n + 1, in place
@@ -19,10 +19,16 @@ const migrations = [
     // Labels used to store their own deckSlot, and stored the old global
     // defaults (10 / 24, black) as explicit overrides.
     if (!data.decks) data.decks = createDefaultDecks()
-    const deck = data.decks.find(d => d.id === (data.activeDeckId || data.decks[0].id))
-    ;(data.labels || []).forEach(l => {
-      if (l.textSize === 10 && l.textColor === '#000000') { l.textSize = null; l.textColor = null }
-      if (l.iconSize === 24 && l.iconColor === '#000000') { l.iconSize = null; l.iconColor = null }
+    const deck = data.decks.find((d) => d.id === (data.activeDeckId || data.decks[0].id))
+    ;(data.labels || []).forEach((l) => {
+      if (l.textSize === 10 && l.textColor === '#000000') {
+        l.textSize = null
+        l.textColor = null
+      }
+      if (l.iconSize === 24 && l.iconColor === '#000000') {
+        l.iconSize = null
+        l.iconColor = null
+      }
       if (l.deckSlot !== undefined && l.deckSlot !== null && deck) {
         if (!deck.slots) deck.slots = {}
         deck.slots[l.deckSlot] = l.id
@@ -41,7 +47,7 @@ const migrations = [
     // the material presets, and the presets changed; reset both
     data.preview2dLedIntensity = 1
     Object.assign(data, PREVIEW_2D_PRESETS[data.material] ?? PREVIEW_2D_PRESETS.transparent)
-  }
+  },
 ]
 
 /** Upgrades `data` to STATE_VERSION, in place, and returns it. */
@@ -54,7 +60,9 @@ const migrateState = (data) => {
 // A project is an object with a decks or a labels array; anything else
 // (an empty object, an array, a number) would silently reset the project
 export const isProjectObject = (data) =>
-  data !== null && typeof data === 'object' && !Array.isArray(data) &&
+  data !== null &&
+  typeof data === 'object' &&
+  !Array.isArray(data) &&
   (Array.isArray(data.decks) || Array.isArray(data.labels))
 
 /** The project in `text`, the content of a project file; throws if it is no JSON or holds no project. */
@@ -100,20 +108,25 @@ const SETTING_CHECKS = {
   printFormat: 'string',
   printOffsetY: 'number',
   selectedPrintIds: 'array',
-  printGrid: 'array'
+  printGrid: 'array',
 }
 
 const isValidSetting = (check, value) => {
   switch (check) {
     // label sizes divide the paper, so they must be above 0
-    case 'size': return typeof value === 'number' && Number.isFinite(value) && value > 0
-    case 'number': return typeof value === 'number' && Number.isFinite(value)
-    case 'array': return Array.isArray(value)
-    default: return typeof value === check
+    case 'size':
+      return typeof value === 'number' && Number.isFinite(value) && value > 0
+    case 'number':
+      return typeof value === 'number' && Number.isFinite(value)
+    case 'array':
+      return Array.isArray(value)
+    default:
+      return typeof value === check
   }
 }
 
-const isPlainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
+const isPlainObject = (value) =>
+  value !== null && typeof value === 'object' && !Array.isArray(value)
 
 // An id as the app uses it: a non-empty string; numbers of generated files become strings
 const toId = (value) => {
@@ -151,13 +164,15 @@ export const normalizeProject = (data, newId) => {
 
   // Before the migrations, which put labels on keys by their id
   const labelIds = new Set()
-  data.labels.forEach(label => { label.id = uniqueId(label.id, labelIds) })
+  data.labels.forEach((label) => {
+    label.id = uniqueId(label.id, labelIds)
+  })
 
   migrateState(data)
 
   const deckIds = new Set()
   const decks = data.decks?.length ? data.decks : createDefaultDecks()
-  decks.forEach(deck => {
+  decks.forEach((deck) => {
     deck.id = uniqueId(deck.id, deckIds)
     if (typeof deck.name !== 'string') deck.name = 'Deck'
     deck.width = clampDeckSize(deck.width, 6)
@@ -177,10 +192,13 @@ export const normalizeProject = (data, newId) => {
   else data.activeDeckId = toId(data.activeDeckId)
 
   for (const [key, check] of Object.entries(SETTING_CHECKS)) {
-    if (data[key] !== undefined && data[key] !== null && !isValidSetting(check, data[key])) delete data[key]
+    if (data[key] !== undefined && data[key] !== null && !isValidSetting(check, data[key]))
+      delete data[key]
   }
-  if (data.printGrid) data.printGrid = data.printGrid.map(id => (typeof id === 'string' ? id : null))
-  if (data.selectedPrintIds) data.selectedPrintIds = data.selectedPrintIds.filter(id => typeof id === 'string')
+  if (data.printGrid)
+    data.printGrid = data.printGrid.map((id) => (typeof id === 'string' ? id : null))
+  if (data.selectedPrintIds)
+    data.selectedPrintIds = data.selectedPrintIds.filter((id) => typeof id === 'string')
 
   return data
 }

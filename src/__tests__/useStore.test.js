@@ -7,7 +7,7 @@ const createMemoryStorage = () => {
   return {
     getItem: (key) => (data.has(key) ? data.get(key) : null),
     setItem: (key, value) => data.set(key, String(value)),
-    removeItem: (key) => data.delete(key)
+    removeItem: (key) => data.delete(key),
   }
 }
 
@@ -32,7 +32,7 @@ describe('useStore', () => {
     await nextTick()
     saving.flushSave()
     const saved = JSON.parse(storage.getItem('localdeck-labels'))
-    expect(saved.labels.map(l => l.text)).toEqual(['Saved'])
+    expect(saved.labels.map((l) => l.text)).toEqual(['Saved'])
   })
 
   it('adds a new label correctly', () => {
@@ -51,10 +51,10 @@ describe('useStore', () => {
   it('deletes a label and removes it from slots', () => {
     const newId = store.addLabel({ text: 'Delete Me' }, 2)
     expect(store.activeDeck.value.slots[2]).toBe(newId)
-    
+
     store.selectedId.value = newId
     store.removeSelected()
-    
+
     expect(store.labels.value).toHaveLength(0)
     expect(store.activeDeck.value.slots[2]).toBeUndefined()
   })
@@ -63,15 +63,15 @@ describe('useStore', () => {
     store.printOffsetY.value = 18
     store.labelWidth.value = 15
     store.darkRoom.value = false
-    
+
     store.saveState()
-    
+
     store.printOffsetY.value = 0
     store.labelWidth.value = 10
     store.darkRoom.value = true
-    
+
     store.loadState()
-    
+
     expect(store.printOffsetY.value).toBe(18)
     expect(store.labelWidth.value).toBe(15)
     expect(store.darkRoom.value).toBe(false)
@@ -91,7 +91,7 @@ describe('useStore', () => {
   it('handles label duplication correctly', () => {
     const id1 = store.addLabel({ text: 'First' })
     store.selectedId.value = id1
-    
+
     store.duplicateSelected()
     expect(store.labels.value).toHaveLength(2)
     expect(store.labels.value[1].text).toBe('First')
@@ -104,7 +104,7 @@ describe('useStore', () => {
     const id3 = store.addLabel({ text: 'Three' }) // Not in deck
 
     const items = store.printChecklistItems.value
-    expect(items.map(i => i.labelId)).toEqual([id1, id2, id3])
+    expect(items.map((i) => i.labelId)).toEqual([id1, id2, id3])
     expect(items[0].id).toBe('deck-default-slot-0')
     expect(items[0].category).toBe('Main Deck')
     expect(items[2].id).toBe(`unused-${id3}`)
@@ -126,10 +126,23 @@ describe('useStore', () => {
   })
 
   it('resets 2D render values from older saves to the current presets', () => {
-    store.loadStateFromObject({ version: 1, material: 'transparent', preview2dLedIntensity: 0, preview2dTranslucency: 1, preview2dFalloff: 0, labels: [{ id: 'a' }] })
+    store.loadStateFromObject({
+      version: 1,
+      material: 'transparent',
+      preview2dLedIntensity: 0,
+      preview2dTranslucency: 1,
+      preview2dFalloff: 0,
+      labels: [{ id: 'a' }],
+    })
     expect(store.preview2dLedIntensity.value).toBe(1)
 
-    store.loadStateFromObject({ version: 2, material: 'thick-paper', preview2dLedIntensity: 0.3, preview2dTranslucency: 0.02, labels: [{ id: 'a' }] })
+    store.loadStateFromObject({
+      version: 2,
+      material: 'thick-paper',
+      preview2dLedIntensity: 0.3,
+      preview2dTranslucency: 0.02,
+      labels: [{ id: 'a' }],
+    })
     expect(store.preview2dLedIntensity.value).toBe(1)
     expect(store.preview2dTranslucency.value).toBe(0.2)
     expect(store.preview2dFalloff.value).toBe(8)
@@ -154,8 +167,17 @@ describe('useStore', () => {
   it('migrates unversioned saves once', () => {
     const legacy = {
       labels: [
-        { id: 'a', text: 'A', deckSlot: 2, print: true, textSize: 10, textColor: '#000000', iconSize: 24, iconColor: '#000000' }
-      ]
+        {
+          id: 'a',
+          text: 'A',
+          deckSlot: 2,
+          print: true,
+          textSize: 10,
+          textColor: '#000000',
+          iconSize: 24,
+          iconColor: '#000000',
+        },
+      ],
     }
     store.loadStateFromObject(legacy)
     expect(store.decks.value[0].slots[2]).toBe('a')
@@ -177,19 +199,26 @@ describe('useStore', () => {
   it('handles drag and drop logic for labels', () => {
     const id1 = store.addLabel({ text: 'Drag Me' })
     const id2 = store.addLabel({ text: 'Deck Label' }, 0)
-    
+
     // Test drop on deck slot
-    store.onDragStart({ dataTransfer: { setData: () => {}, effectAllowed: '' } }, { id: id1 }, 'library')
-    store.onDropDeckSlot({ dataTransfer: { getData: (k) => k === 'text/plain' ? id1 : 'library' } }, 1)
-    
+    store.onDragStart(
+      { dataTransfer: { setData: () => {}, effectAllowed: '' } },
+      { id: id1 },
+      'library',
+    )
+    store.onDropDeckSlot(
+      { dataTransfer: { getData: (k) => (k === 'text/plain' ? id1 : 'library') } },
+      1,
+    )
+
     // A library label dropped onto a deck slot should duplicate/stamp it
     expect(store.labels.value).toHaveLength(2)
     expect(store.activeDeck.value.slots[1]).toBe(id1)
-    
+
     // Test moving a deck label to another deck slot
     store.onDragStart({ dataTransfer: { setData: () => {}, effectAllowed: '' } }, { id: id2 }, '0')
-    store.onDropDeckSlot({ dataTransfer: { getData: (k) => k === 'text/plain' ? id2 : '0' } }, 3)
-    
+    store.onDropDeckSlot({ dataTransfer: { getData: (k) => (k === 'text/plain' ? id2 : '0') } }, 3)
+
     // It should move, not stamp
     expect(store.labels.value).toHaveLength(2)
     expect(store.activeDeck.value.slots[0]).toBeUndefined()
@@ -199,7 +228,7 @@ describe('useStore', () => {
   it('swaps two deck labels when dropping onto an occupied slot', () => {
     const a = store.addLabel({ text: 'A' }, 0)
     const b = store.addLabel({ text: 'B' }, 1)
-    store.onDropDeckSlot({ dataTransfer: { getData: (k) => k === 'text/plain' ? a : '0' } }, 1)
+    store.onDropDeckSlot({ dataTransfer: { getData: (k) => (k === 'text/plain' ? a : '0') } }, 1)
     expect(store.activeDeck.value.slots[0]).toBe(b)
     expect(store.activeDeck.value.slots[1]).toBe(a)
   })
@@ -228,7 +257,10 @@ describe('useStore', () => {
     store.printGrid.value = []
     store.syncPrintGrid()
     expect(store.printGrid.value).toHaveLength(store.totalPrintSlots.value)
-    expect(store.printGrid.value.slice(0, 2)).toEqual(['deck-default-slot-0', 'deck-default-slot-1'])
+    expect(store.printGrid.value.slice(0, 2)).toEqual([
+      'deck-default-slot-0',
+      'deck-default-slot-1',
+    ])
 
     // Deselected items are cleared, keeping the others in place
     store.selectedPrintIds.value = ['deck-default-slot-1']
@@ -241,7 +273,7 @@ describe('useStore', () => {
     const b = store.addLabel({ text: 'B' })
     const c = store.addLabel({ text: 'C' })
     store.moveLibraryLabel(c, a)
-    expect(store.labels.value.map(l => l.id)).toEqual([c, a, b])
+    expect(store.labels.value.map((l) => l.id)).toEqual([c, a, b])
   })
 
   it('stamps library labels and moves slot labels', () => {
@@ -260,13 +292,13 @@ describe('useStore', () => {
 
     store.renameDeck(first, 'Renamed')
     store.renameDeck(first, '') // ignored
-    expect(store.decks.value.find(d => d.id === first).name).toBe('Renamed')
+    expect(store.decks.value.find((d) => d.id === first).name).toBe('Renamed')
 
     expect(store.removeDeck(second)).toBe(true)
     expect(store.activeDeckId.value).toBe('default')
     expect(store.removeDeck('default')).toBe(true)
     expect(store.removeDeck(first)).toBe(false) // the last deck stays
-    expect(store.decks.value.map(d => d.id)).toEqual([first])
+    expect(store.decks.value.map((d) => d.id)).toEqual([first])
   })
 
   it('trims deck names and ignores blank ones', () => {
@@ -296,7 +328,10 @@ describe('useStore', () => {
     store.addLabel({ text: 'Two' }, 1)
     store.selectedPrintIds.value = ['deck-default-slot-1', 'deck-default-slot-0']
     await nextTick()
-    expect(store.printGrid.value.slice(0, 2)).toEqual(['deck-default-slot-0', 'deck-default-slot-1'])
+    expect(store.printGrid.value.slice(0, 2)).toEqual([
+      'deck-default-slot-0',
+      'deck-default-slot-1',
+    ])
 
     const grid = store.printGrid.value
     store.updateLabel(a, { text: 'Changed' })
@@ -307,7 +342,13 @@ describe('useStore', () => {
   })
 
   it('keeps the saved 2D render values of a material other than film after loading', async () => {
-    store.loadStateFromObject({ version: 3, labels: [], material: 'thin-paper', preview2dTranslucency: 0.9, preview2dFalloff: 1 })
+    store.loadStateFromObject({
+      version: 3,
+      labels: [],
+      material: 'thin-paper',
+      preview2dTranslucency: 0.9,
+      preview2dFalloff: 1,
+    })
     await nextTick()
     expect(store.preview2dTranslucency.value).toBe(0.9)
     expect(store.preview2dFalloff.value).toBe(1)
@@ -322,7 +363,7 @@ describe('useStore', () => {
   it('ignores a drop on a key that comes neither from the library nor from a key', () => {
     const a = store.addLabel({ text: 'A' }, 0)
     const b = store.addLabel({ text: 'B' }, 1)
-    store.onDropDeckSlot({ dataTransfer: { getData: (k) => k === 'text/plain' ? a : '' } }, 1)
+    store.onDropDeckSlot({ dataTransfer: { getData: (k) => (k === 'text/plain' ? a : '') } }, 1)
     expect(store.activeDeck.value.slots).toEqual({ 0: a, 1: b })
   })
 })

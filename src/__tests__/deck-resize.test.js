@@ -7,17 +7,18 @@ const createMemoryStorage = () => {
   return {
     getItem: (key) => (data.has(key) ? data.get(key) : null),
     setItem: (key, value) => data.set(key, String(value)),
-    removeItem: (key) => data.delete(key)
+    removeItem: (key) => data.delete(key),
   }
 }
 
 // Where each label sits, as "column,row"
-const positions = (deck) => Object.fromEntries(
-  Object.entries(deck.slots).map(([slotIdx, id]) => {
-    const { col, row } = slotPosition(slotIdx, deck.width)
-    return [id, `${col},${row}`]
-  })
-)
+const positions = (deck) =>
+  Object.fromEntries(
+    Object.entries(deck.slots).map(([slotIdx, id]) => {
+      const { col, row } = slotPosition(slotIdx, deck.width)
+      return [id, `${col},${row}`]
+    }),
+  )
 
 describe('resizing a deck', () => {
   let store

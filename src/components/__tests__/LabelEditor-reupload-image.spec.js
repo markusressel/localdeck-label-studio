@@ -8,7 +8,14 @@ import { useStore } from '../../composables/useStore.js'
 const makeFileInput = (input) => {
   let value = ''
   let files = []
-  Object.defineProperty(input, 'value', { get: () => value, set: (v) => { value = v; if (v === '') files = [] }, configurable: true })
+  Object.defineProperty(input, 'value', {
+    get: () => value,
+    set: (v) => {
+      value = v
+      if (v === '') files = []
+    },
+    configurable: true,
+  })
   Object.defineProperty(input, 'files', { get: () => files, configurable: true })
   return (file) => {
     const path = `C:\\fakepath\\${file.name}`
@@ -21,7 +28,7 @@ const makeFileInput = (input) => {
 
 const waitForReader = async () => {
   for (let i = 0; i < 20; i++) {
-    await new Promise(resolve => setTimeout(resolve, 5))
+    await new Promise((resolve) => setTimeout(resolve, 5))
     await flushPromises()
   }
 }
@@ -32,13 +39,20 @@ describe('LabelEditor.vue uploading the same picture again', () => {
 
   beforeEach(() => {
     // jsdom loads no images: a small picture, which is kept as it is
-    vi.stubGlobal('Image', class {
-      set src(value) { this.width = 100; this.height = 80; setTimeout(() => this.onload()) }
-    })
+    vi.stubGlobal(
+      'Image',
+      class {
+        set src(value) {
+          this.width = 100
+          this.height = 80
+          setTimeout(() => this.onload())
+        }
+      },
+    )
     store = useStore()
     store.labels.value = []
     const id = store.addLabel({ text: 'Photo', icon: 'mdi:home' })
-    label = store.labels.value.find(l => l.id === id)
+    label = store.labels.value.find((l) => l.id === id)
   })
 
   afterEach(() => vi.unstubAllGlobals())
@@ -52,7 +66,10 @@ describe('LabelEditor.vue uploading the same picture again', () => {
     await waitForReader()
     expect(label.image).toMatch(/^data:image\/png/)
 
-    await wrapper.findAll('a').find(a => a.text() === 'Remove').trigger('click')
+    await wrapper
+      .findAll('a')
+      .find((a) => a.text() === 'Remove')
+      .trigger('click')
     expect(label.image).toBeNull()
 
     chooseFile(file)

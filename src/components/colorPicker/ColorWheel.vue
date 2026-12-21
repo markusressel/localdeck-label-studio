@@ -9,7 +9,7 @@ const { hue, saturation, value, color } = defineProps({
   saturation: { type: Number, required: true },
   value: { type: Number, required: true },
   // CSS color of the pointer: the current color
-  color: { type: String, required: true }
+  color: { type: String, required: true },
 })
 
 const emit = defineEmits(['change'])
@@ -19,11 +19,11 @@ const circleRef = useTemplateRef('circleRef')
 const pointerStyle = computed(() => {
   // Hue 0 (red) is at the top
   const angle = (hue - 90) * (Math.PI / 180)
-  const radiusPercent = saturation / 100 * 50
+  const radiusPercent = (saturation / 100) * 50
   return {
-    left: (50 + radiusPercent * Math.cos(angle)) + '%',
-    top: (50 + radiusPercent * Math.sin(angle)) + '%',
-    backgroundColor: color
+    left: 50 + radiusPercent * Math.cos(angle) + '%',
+    top: 50 + radiusPercent * Math.sin(angle) + '%',
+    backgroundColor: color,
   }
 })
 
@@ -33,7 +33,7 @@ const { start } = usePointerDrag((e) => {
   const x = e.clientX - rect.left - rect.width / 2
   const y = e.clientY - rect.top - rect.height / 2
   const saturation = Math.min(1, Math.hypot(x, y) / (rect.width / 2)) * 100
-  const hue = ((Math.atan2(y, x) * (180 / Math.PI) + 90) % 360 + 360) % 360
+  const hue = (((Math.atan2(y, x) * (180 / Math.PI) + 90) % 360) + 360) % 360
   emit('change', { h: hue, s: saturation })
 })
 </script>
@@ -41,7 +41,7 @@ const { start } = usePointerDrag((e) => {
 <template>
   <div ref="circleRef" class="color-circle" @pointerdown="start">
     <div class="color-circle-saturation"></div>
-    <div class="color-circle-value" :style="{ opacity: 1 - (value / 100) }"></div>
+    <div class="color-circle-value" :style="{ opacity: 1 - value / 100 }"></div>
     <div class="circle-pointer" :style="pointerStyle"></div>
   </div>
 </template>
@@ -55,7 +55,7 @@ const { start } = usePointerDrag((e) => {
   cursor: crosshair;
   touch-action: none;
   background: conic-gradient(from 0deg, red, yellow, lime, cyan, blue, magenta, red);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 .color-circle-saturation {
   position: absolute;
@@ -77,7 +77,7 @@ const { start } = usePointerDrag((e) => {
   height: 14px;
   border-radius: 50%;
   border: 2px solid white;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.6);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
   transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 2;

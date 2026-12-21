@@ -7,21 +7,24 @@ const OPTIONS = [
   { value: null, label: 'Global Default' },
   { value: 'static', label: 'Static' },
   { value: 'breathing', label: 'Breathing' },
-  { value: 'rainbow', label: 'Rainbow' }
+  { value: 'rainbow', label: 'Rainbow' },
 ]
 
-const emitted = (wrapper) => (wrapper.emitted('update:modelValue') || []).map(e => e[0])
+const emitted = (wrapper) => (wrapper.emitted('update:modelValue') || []).map((e) => e[0])
 const lists = () => document.body.querySelectorAll('[role="listbox"]')
 
 const wrappers = []
 const mountSelect = (props = {}) => {
-  const wrapper = mount(CustomSelect, { props: { modelValue: 'static', options: OPTIONS, ...props }, attachTo: document.body })
+  const wrapper = mount(CustomSelect, {
+    props: { modelValue: 'static', options: OPTIONS, ...props },
+    attachTo: document.body,
+  })
   wrappers.push(wrapper)
   return wrapper
 }
 
 afterEach(() => {
-  wrappers.splice(0).forEach(w => w.unmount())
+  wrappers.splice(0).forEach((w) => w.unmount())
 })
 
 describe('CustomSelect.vue', () => {
@@ -46,7 +49,9 @@ describe('CustomSelect.vue', () => {
     await nextTick()
     expect(lists()).toHaveLength(1)
     // Opens on the selected option
-    expect(trigger.attributes('aria-activedescendant')).toBe(document.body.querySelectorAll('[role="option"]')[1].id)
+    expect(trigger.attributes('aria-activedescendant')).toBe(
+      document.body.querySelectorAll('[role="option"]')[1].id,
+    )
     await trigger.trigger('keydown', { key: 'ArrowDown' })
     await trigger.trigger('keydown', { key: 'Enter' })
     expect(emitted(wrapper)).toEqual(['breathing'])

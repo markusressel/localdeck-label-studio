@@ -3,7 +3,16 @@ import { ref, watch, computed, useId, useTemplateRef } from 'vue'
 import NumberStepper from './NumberStepper.vue'
 import ColorWheel from './colorPicker/ColorWheel.vue'
 import ColorSlider from './colorPicker/ColorSlider.vue'
-import { TRANSPARENT, parseHex, toHex, normalizeColor, isSameColor, rgbToHsv, hsvToRgb, cssRgb } from './colorPicker/colorMath.js'
+import {
+  TRANSPARENT,
+  parseHex,
+  toHex,
+  normalizeColor,
+  isSameColor,
+  rgbToHsv,
+  hsvToRgb,
+  cssRgb,
+} from './colorPicker/colorMath.js'
 import { usePopover } from './popover/usePopover.js'
 
 // #RGB, #RGBA, #RRGGBB, #RRGGBBAA or 'transparent'. The picker writes #rrggbbaa,
@@ -11,15 +20,28 @@ import { usePopover } from './popover/usePopover.js'
 const model = defineModel({ type: String, default: '#10b981' })
 
 const SWATCHES = [
-  '#ffffff', '#f8fafc', '#cbd5e1', '#64748b', '#334155', '#0f172a', '#000000',
-  '#ef4444', '#dc2626', '#f59e0b', '#d97706', '#10b981', '#059669', '#3b82f6', '#2563eb'
+  '#ffffff',
+  '#f8fafc',
+  '#cbd5e1',
+  '#64748b',
+  '#334155',
+  '#0f172a',
+  '#000000',
+  '#ef4444',
+  '#dc2626',
+  '#f59e0b',
+  '#d97706',
+  '#10b981',
+  '#059669',
+  '#3b82f6',
+  '#2563eb',
 ]
 
 const CHANNELS = [
   { key: 'r', label: 'R' },
   { key: 'g', label: 'G' },
   { key: 'b', label: 'B' },
-  { key: 'a', label: 'A' }
+  { key: 'a', label: 'A' },
 ]
 
 const hexId = useId()
@@ -36,7 +58,9 @@ const hexInput = ref('')
 
 const alphaByte = computed(() => Math.round(alpha.value * 255))
 // From black to the color at full brightness
-const brightnessGradient = computed(() => `linear-gradient(to right, #000000, ${cssRgb(hsvToRgb({ ...hsv.value, v: 100 }))})`)
+const brightnessGradient = computed(
+  () => `linear-gradient(to right, #000000, ${cssRgb(hsvToRgb({ ...hsv.value, v: 100 }))})`,
+)
 const alphaGradient = computed(() => `linear-gradient(to right, transparent, ${cssRgb(rgb.value)})`)
 
 // How a color reads in the HEX field
@@ -137,12 +161,12 @@ const {
   placedAbove,
   style: dropdownStyle,
   open,
-  close
+  close,
 } = usePopover({
   anchorRef: pickerRef,
   popoverRef: dropdownRef,
   contentRef: bodyRef,
-  focusTarget: () => triggerRef.value
+  focusTarget: () => triggerRef.value,
 })
 
 const toggleDropdown = async () => {
@@ -171,78 +195,102 @@ const toggleDropdown = async () => {
     ></button>
 
     <Teleport to="body">
-    <Transition name="fade-scale">
-      <div
-        v-if="isOpen"
-        ref="dropdownRef"
-        class="picker-dropdown"
-        :class="{ 'is-above': placedAbove }"
-        :style="dropdownStyle"
-        role="dialog"
-        aria-label="Color picker"
-        tabindex="-1"
-      >
-      <div ref="bodyRef" class="picker-body">
-        <div class="color-circle-container">
-          <ColorWheel :hue="hsv.h" :saturation="hsv.s" :value="hsv.v" :color="cssRgb(rgb)" @change="setHueSaturation" />
-        </div>
-
-        <div class="slider-container">
-          <ColorSlider :model-value="hsv.v / 100" :background="brightnessGradient" aria-label="Brightness" @update:model-value="setBrightness" />
-        </div>
-
-        <div class="slider-container mt-2">
-          <ColorSlider :model-value="alpha" :background="alphaGradient" checkered aria-label="Opacity" @update:model-value="setAlpha" />
-        </div>
-
-        <div class="inputs-grid">
-          <div class="input-group">
-            <label :for="hexId">HEX</label>
-            <input :id="hexId" v-model="hexInput" type="text" @change="commitHex" @blur="commitHex" @keydown.enter="commitHex" />
-          </div>
-          <div class="rgb-inputs">
-            <div v-for="channel in CHANNELS" :key="channel.key" class="input-col">
-              <label>{{ channel.label }}</label>
-              <NumberStepper
-                class="channel-stepper"
-                :aria-label="channel.label"
-                :model-value="channel.key === 'a' ? alphaByte : rgb[channel.key]"
-                :min="0"
-                :max="255"
-                :default-val="channel.key === 'a' ? 255 : 0"
-                @update:model-value="setChannel(channel.key, $event)"
+      <Transition name="fade-scale">
+        <div
+          v-if="isOpen"
+          ref="dropdownRef"
+          class="picker-dropdown"
+          :class="{ 'is-above': placedAbove }"
+          :style="dropdownStyle"
+          role="dialog"
+          aria-label="Color picker"
+          tabindex="-1"
+        >
+          <div ref="bodyRef" class="picker-body">
+            <div class="color-circle-container">
+              <ColorWheel
+                :hue="hsv.h"
+                :saturation="hsv.s"
+                :value="hsv.v"
+                :color="cssRgb(rgb)"
+                @change="setHueSaturation"
               />
+            </div>
+
+            <div class="slider-container">
+              <ColorSlider
+                :model-value="hsv.v / 100"
+                :background="brightnessGradient"
+                aria-label="Brightness"
+                @update:model-value="setBrightness"
+              />
+            </div>
+
+            <div class="slider-container mt-2">
+              <ColorSlider
+                :model-value="alpha"
+                :background="alphaGradient"
+                checkered
+                aria-label="Opacity"
+                @update:model-value="setAlpha"
+              />
+            </div>
+
+            <div class="inputs-grid">
+              <div class="input-group">
+                <label :for="hexId">HEX</label>
+                <input
+                  :id="hexId"
+                  v-model="hexInput"
+                  type="text"
+                  @change="commitHex"
+                  @blur="commitHex"
+                  @keydown.enter="commitHex"
+                />
+              </div>
+              <div class="rgb-inputs">
+                <div v-for="channel in CHANNELS" :key="channel.key" class="input-col">
+                  <label>{{ channel.label }}</label>
+                  <NumberStepper
+                    class="channel-stepper"
+                    :aria-label="channel.label"
+                    :model-value="channel.key === 'a' ? alphaByte : rgb[channel.key]"
+                    :min="0"
+                    :max="255"
+                    :default-val="channel.key === 'a' ? 255 : 0"
+                    @update:model-value="setChannel(channel.key, $event)"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="swatches-section">
+              <div class="dropdown-header">Presets</div>
+              <div class="swatches-grid">
+                <button
+                  type="button"
+                  class="swatch is-transparent-swatch"
+                  :class="{ 'is-active': model === TRANSPARENT }"
+                  title="Transparent"
+                  aria-label="Transparent"
+                  @click="selectColor(TRANSPARENT)"
+                ></button>
+                <button
+                  v-for="color in SWATCHES"
+                  :key="color"
+                  type="button"
+                  class="swatch"
+                  :style="{ backgroundColor: color }"
+                  :class="{ 'is-active': isSameColor(model, color) }"
+                  :title="color"
+                  :aria-label="color"
+                  @click="selectColor(color)"
+                ></button>
+              </div>
             </div>
           </div>
         </div>
-
-        <div class="swatches-section">
-          <div class="dropdown-header">Presets</div>
-          <div class="swatches-grid">
-            <button
-              type="button"
-              class="swatch is-transparent-swatch"
-              :class="{ 'is-active': model === TRANSPARENT }"
-              title="Transparent"
-              aria-label="Transparent"
-              @click="selectColor(TRANSPARENT)"
-            ></button>
-            <button
-              v-for="color in SWATCHES"
-              :key="color"
-              type="button"
-              class="swatch"
-              :style="{ backgroundColor: color }"
-              :class="{ 'is-active': isSameColor(model, color) }"
-              :title="color"
-              :aria-label="color"
-              @click="selectColor(color)"
-            ></button>
-          </div>
-        </div>
-      </div>
-      </div>
-    </Transition>
+      </Transition>
     </Teleport>
   </div>
 </template>
@@ -252,13 +300,19 @@ const toggleDropdown = async () => {
   display: inline-block;
 }
 
-.color-picker-wrapper.is-transparent, .swatch.is-transparent-swatch {
-  background-image: linear-gradient(45deg, #ccc 25%, transparent 25%),
-                    linear-gradient(-45deg, #ccc 25%, transparent 25%),
-                    linear-gradient(45deg, transparent 75%, #ccc 75%),
-                    linear-gradient(-45deg, transparent 75%, #ccc 75%);
+.color-picker-wrapper.is-transparent,
+.swatch.is-transparent-swatch {
+  background-image:
+    linear-gradient(45deg, #ccc 25%, transparent 25%),
+    linear-gradient(-45deg, #ccc 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #ccc 75%),
+    linear-gradient(-45deg, transparent 75%, #ccc 75%);
   background-size: 8px 8px;
-  background-position: 0 0, 0 4px, 4px -4px, -4px 0px;
+  background-position:
+    0 0,
+    0 4px,
+    4px -4px,
+    -4px 0px;
   background-color: white !important;
 }
 
@@ -271,14 +325,21 @@ const toggleDropdown = async () => {
   background-color: var(--selected-color);
   border: 2px solid var(--input-border);
   cursor: pointer;
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.2), 0 1px 3px rgba(0,0,0,0.1);
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.2),
+    0 1px 3px rgba(0, 0, 0, 0.1);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    border-color 0.2s;
   flex-shrink: 0;
 }
 
 .color-picker-wrapper:hover {
   transform: scale(1.1);
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.2), 0 4px 8px rgba(0,0,0,0.2);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.2),
+    0 4px 8px rgba(0, 0, 0, 0.2);
   border-color: var(--primary);
 }
 
@@ -293,7 +354,7 @@ const toggleDropdown = async () => {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
   z-index: 99999;
   box-sizing: border-box;
   display: flex;
@@ -346,7 +407,9 @@ const toggleDropdown = async () => {
 .slider-container {
   padding: 0 4px;
 }
-.mt-2 { margin-top: 0.5rem; }
+.mt-2 {
+  margin-top: 0.5rem;
+}
 
 .inputs-grid {
   display: flex;
@@ -400,7 +463,7 @@ const toggleDropdown = async () => {
   font-size: 0.75rem;
   font-weight: 600;
   border-right: 1px solid var(--input-border);
-  background: rgba(0,0,0,0.2);
+  background: rgba(0, 0, 0, 0.2);
 }
 
 .input-group input {
@@ -440,14 +503,16 @@ const toggleDropdown = async () => {
   aspect-ratio: 1;
   border-radius: 4px;
   cursor: pointer;
-  border: 1px solid rgba(255,255,255,0.1);
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
-  transition: transform 0.1s, border-color 0.1s;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+  transition:
+    transform 0.1s,
+    border-color 0.1s;
 }
 
 .swatch:hover {
   transform: scale(1.1);
-  border-color: rgba(255,255,255,0.5);
+  border-color: rgba(255, 255, 255, 0.5);
 }
 
 .swatch.is-active {
@@ -463,7 +528,9 @@ const toggleDropdown = async () => {
 /* Animations */
 .fade-scale-enter-active,
 .fade-scale-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   transform-origin: top center;
 }
 .picker-dropdown.is-above.fade-scale-enter-active,

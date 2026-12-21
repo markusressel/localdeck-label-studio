@@ -14,7 +14,9 @@ export function createLabelsAndDecks() {
   const decks = ref(createDefaultDecks())
   const activeDeckId = ref('default')
 
-  const activeDeck = computed(() => decks.value.find(d => d.id === activeDeckId.value) || decks.value[0])
+  const activeDeck = computed(
+    () => decks.value.find((d) => d.id === activeDeckId.value) || decks.value[0],
+  )
   // The size of the active deck: whole numbers from 1 to 24; no number keeps the size.
   // Labels keep their column and row (see resizeDeck).
   // Listeners called with (deckId, { oldSlot: newSlot }) when keys move to another slot
@@ -24,26 +26,26 @@ export function createLabelsAndDecks() {
     const deck = activeDeck.value
     if (width === deck.width && height === deck.height) return
     const moves = resizeDeck(deck, width, height)
-    if (Object.keys(moves).length) slotMoveListeners.forEach(listener => listener(deck.id, moves))
+    if (Object.keys(moves).length) slotMoveListeners.forEach((listener) => listener(deck.id, moves))
   }
   const matrixWidth = computed({
     get: () => activeDeck.value.width,
-    set: (v) => resizeActiveDeck(clampDeckSize(v, activeDeck.value.width), activeDeck.value.height)
+    set: (v) => resizeActiveDeck(clampDeckSize(v, activeDeck.value.width), activeDeck.value.height),
   })
   const matrixHeight = computed({
     get: () => activeDeck.value.height,
-    set: (v) => resizeActiveDeck(activeDeck.value.width, clampDeckSize(v, activeDeck.value.height))
+    set: (v) => resizeActiveDeck(activeDeck.value.width, clampDeckSize(v, activeDeck.value.height)),
   })
   const totalMatrixSlots = computed(() => matrixWidth.value * matrixHeight.value)
 
   const selectedItemIndex = computed(() => {
     if (!selectedId.value) return null
-    const idx = labels.value.findIndex(l => l.id === selectedId.value)
+    const idx = labels.value.findIndex((l) => l.id === selectedId.value)
     return idx !== -1 ? idx : null
   })
 
   // The labels by id. It reads only the ids, so editing a label doesn't rebuild it
-  const labelsById = computed(() => new Map(labels.value.map(l => [l.id, l])))
+  const labelsById = computed(() => new Map(labels.value.map((l) => [l.id, l])))
 
   const getLabelById = (id) => labelsById.value.get(id)
 
@@ -56,7 +58,8 @@ export function createLabelsAndDecks() {
   }
 
   const addLabel = (overrides = {}, slot = null) => {
-    const newProps = Object.keys(overrides).length > 0 ? overrides : { text: 'New Label', icon: 'mdi:home' }
+    const newProps =
+      Object.keys(overrides).length > 0 ? overrides : { text: 'New Label', icon: 'mdi:home' }
     const newId = generateId(labelsById.value)
     labels.value.push({
       id: newId,
@@ -69,7 +72,7 @@ export function createLabelsAndDecks() {
       image: null,
       lightColor: null,
       lightBrightness: null,
-      lightEffect: null
+      lightEffect: null,
     })
 
     if (slot !== null) {
@@ -90,8 +93,8 @@ export function createLabelsAndDecks() {
     const deck = activeDeck.value
     if (!deck.slots) deck.slots = {}
 
-    const usedLabelIds = new Set(visibleSlotIndexes(deck).map(slotIdx => deck.slots[slotIdx]))
-    const availableLabels = labels.value.filter(l => !usedLabelIds.has(l.id))
+    const usedLabelIds = new Set(visibleSlotIndexes(deck).map((slotIdx) => deck.slots[slotIdx]))
+    const availableLabels = labels.value.filter((l) => !usedLabelIds.has(l.id))
 
     let availableIdx = 0
 
@@ -132,9 +135,9 @@ export function createLabelsAndDecks() {
     if (idx === null) return
     const removedId = labels.value[idx].id
     labels.value.splice(idx, 1)
-    decks.value.forEach(d => {
+    decks.value.forEach((d) => {
       if (d.slots) {
-        Object.keys(d.slots).forEach(key => {
+        Object.keys(d.slots).forEach((key) => {
           if (d.slots[key] === removedId) delete d.slots[key]
         })
       }
@@ -153,14 +156,14 @@ export function createLabelsAndDecks() {
   const cleanName = (name) => (typeof name === 'string' ? name.trim() : '')
 
   const addDeck = (name) => {
-    const id = generateId(new Set(decks.value.map(d => d.id)))
+    const id = generateId(new Set(decks.value.map((d) => d.id)))
     decks.value.push(createDeck(id, cleanName(name) || 'New Deck'))
     activeDeckId.value = id
     return id
   }
 
   const renameDeck = (id, name) => {
-    const deck = decks.value.find(d => d.id === id)
+    const deck = decks.value.find((d) => d.id === id)
     const clean = cleanName(name)
     if (deck && clean) deck.name = clean
   }
@@ -168,7 +171,7 @@ export function createLabelsAndDecks() {
   // The last deck cannot be removed; switches to the first remaining deck
   const removeDeck = (id) => {
     if (decks.value.length <= 1) return false
-    const idx = decks.value.findIndex(d => d.id === id)
+    const idx = decks.value.findIndex((d) => d.id === id)
     if (idx === -1) return false
     decks.value.splice(idx, 1)
     if (activeDeckId.value === id) activeDeckId.value = decks.value[0].id
@@ -201,8 +204,8 @@ export function createLabelsAndDecks() {
 
   // Reorder the library: move a label to another label's position
   const moveLibraryLabel = (labelId, targetLabelId) => {
-    const draggedIndex = labels.value.findIndex(l => l.id === labelId)
-    const targetIndex = labels.value.findIndex(l => l.id === targetLabelId)
+    const draggedIndex = labels.value.findIndex((l) => l.id === labelId)
+    const targetIndex = labels.value.findIndex((l) => l.id === targetLabelId)
     if (draggedIndex === -1 || targetIndex === -1 || draggedIndex === targetIndex) return
     const [draggedLabel] = labels.value.splice(draggedIndex, 1)
     labels.value.splice(targetIndex, 0, draggedLabel)
@@ -273,6 +276,6 @@ export function createLabelsAndDecks() {
     onDragStart,
     onDragEnd,
     onDropDeckSlot,
-    onDropLibrary
+    onDropLibrary,
   }
 }

@@ -7,7 +7,7 @@ const createMemoryStorage = () => {
   return {
     getItem: (key) => (data.has(key) ? data.get(key) : null),
     setItem: (key, value) => data.set(key, String(value)),
-    removeItem: (key) => data.delete(key)
+    removeItem: (key) => data.delete(key),
   }
 }
 
@@ -66,11 +66,17 @@ describe('ticks of entries that are gone', () => {
 
     store.matrixHeight.value = 3 // key 23 is hidden, kept as slot 1077 (column 5, row 3)
     await nextTick()
-    expect(store.selectedPrintIds.value).toEqual([keyTick(), `deck-${store.activeDeckId.value}-slot-1077`])
+    expect(store.selectedPrintIds.value).toEqual([
+      keyTick(),
+      `deck-${store.activeDeckId.value}-slot-1077`,
+    ])
 
     store.matrixHeight.value = 4
     await nextTick()
-    expect(store.explicitlyPrintedLabels.value.map(item => item.labelId)).toEqual([labelId, hidden])
+    expect(store.explicitlyPrintedLabels.value.map((item) => item.labelId)).toEqual([
+      labelId,
+      hidden,
+    ])
   })
 
   it('moves the ticks with their keys when the deck gets fewer columns', async () => {
@@ -82,7 +88,7 @@ describe('ticks of entries that are gone', () => {
     store.matrixWidth.value = 4 // column 1, row 1 is now slot 5
     await nextTick()
     expect(store.selectedPrintIds.value).toEqual([`deck-${deckId}-slot-5`])
-    expect(store.explicitlyPrintedLabels.value.map(item => item.labelId)).toEqual([moved])
+    expect(store.explicitlyPrintedLabels.value.map((item) => item.labelId)).toEqual([moved])
   })
 
   it('drops stale ticks of a loaded project and keeps the others', async () => {
@@ -91,7 +97,13 @@ describe('ticks of entries that are gone', () => {
       decks: [{ id: 'd1', name: 'Hall', width: 6, height: 4, slots: { 0: 'a' } }],
       activeDeckId: 'd1',
       labels: [{ id: 'a' }, { id: 'b' }],
-      selectedPrintIds: ['deck-d1-slot-0', 'deck-d1-slot-5', 'deck-gone-slot-0', 'unused-b', 'unused-gone']
+      selectedPrintIds: [
+        'deck-d1-slot-0',
+        'deck-d1-slot-5',
+        'deck-gone-slot-0',
+        'unused-b',
+        'unused-gone',
+      ],
     })
     await nextTick()
     expect(store.selectedPrintIds.value).toEqual(['deck-d1-slot-0', 'unused-b'])

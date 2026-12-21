@@ -9,9 +9,8 @@ defineProps({
   // CSS background of the bar
   background: { type: String, required: true },
   // A checkerboard under the background, for transparency
-  checkered: { type: Boolean, default: false }
+  checkered: { type: Boolean, default: false },
 })
-
 
 // Arrow keys move by 1%, Page Up / Page Down by 10%
 const KEY_STEP = 0.01
@@ -34,7 +33,14 @@ const onPointerDown = (e) => {
 }
 
 const onKeydown = (e) => {
-  const moves = { ArrowRight: KEY_STEP, ArrowUp: KEY_STEP, ArrowLeft: -KEY_STEP, ArrowDown: -KEY_STEP, PageUp: PAGE_STEP, PageDown: -PAGE_STEP }
+  const moves = {
+    ArrowRight: KEY_STEP,
+    ArrowUp: KEY_STEP,
+    ArrowLeft: -KEY_STEP,
+    ArrowDown: -KEY_STEP,
+    PageUp: PAGE_STEP,
+    PageDown: -PAGE_STEP,
+  }
   let next
   if (e.key in moves) next = model.value + moves[e.key]
   else if (e.key === 'Home') next = 0
@@ -59,7 +65,7 @@ const onKeydown = (e) => {
   >
     <div v-if="checkered" class="slider-bg checkered"></div>
     <div class="slider-bg" :style="{ background }"></div>
-    <div class="slider-pointer" :style="{ left: (model * 100) + '%' }"></div>
+    <div class="slider-pointer" :style="{ left: model * 100 + '%' }"></div>
   </div>
 </template>
 
@@ -71,7 +77,7 @@ const onKeydown = (e) => {
   position: relative;
   cursor: pointer;
   touch-action: none;
-  box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
   overflow: hidden;
 }
 
@@ -80,7 +86,9 @@ const onKeydown = (e) => {
 }
 
 .color-slider:focus-visible {
-  box-shadow: inset 0 1px 3px rgba(0,0,0,0.5), 0 0 0 3px var(--primary-transparent);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.5),
+    0 0 0 3px var(--primary-transparent);
 }
 
 .slider-bg {
@@ -90,12 +98,17 @@ const onKeydown = (e) => {
 }
 
 .checkered {
-  background-image: linear-gradient(45deg, #ccc 25%, transparent 25%),
-                    linear-gradient(-45deg, #ccc 25%, transparent 25%),
-                    linear-gradient(45deg, transparent 75%, #ccc 75%),
-                    linear-gradient(-45deg, transparent 75%, #ccc 75%);
+  background-image:
+    linear-gradient(45deg, #ccc 25%, transparent 25%),
+    linear-gradient(-45deg, #ccc 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #ccc 75%),
+    linear-gradient(-45deg, transparent 75%, #ccc 75%);
   background-size: 8px 8px;
-  background-position: 0 0, 0 4px, 4px -4px, -4px 0px;
+  background-position:
+    0 0,
+    0 4px,
+    4px -4px,
+    -4px 0px;
   background-color: white;
 }
 
@@ -106,7 +119,7 @@ const onKeydown = (e) => {
   height: 16px;
   border-radius: 50%;
   border: 2px solid white;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.5);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
   transform: translateX(-50%);
   pointer-events: none;
 }

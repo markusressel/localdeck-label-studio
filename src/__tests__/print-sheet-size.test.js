@@ -7,7 +7,7 @@ const createMemoryStorage = () => {
   return {
     getItem: (key) => (data.has(key) ? data.get(key) : null),
     setItem: (key, value) => data.set(key, String(value)),
-    removeItem: (key) => data.delete(key)
+    removeItem: (key) => data.delete(key),
   }
 }
 
@@ -25,7 +25,7 @@ describe('places on the print sheet', () => {
   it.each([
     ['A4', 14, 14, { cols: 14, rows: 20 }],
     ['A4-L', 14, 14, { cols: 20, rows: 14 }],
-    ['Letter', 14, 14, { cols: 14, rows: 19 }]
+    ['Letter', 14, 14, { cols: 14, rows: 19 }],
   ])('fits %s with %dx%d mm labels', (format, w, h, expected) => {
     expect(sheet(format, w, h)).toEqual(expected)
   })

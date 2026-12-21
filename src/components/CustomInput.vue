@@ -3,19 +3,18 @@ import { useTemplateRef } from 'vue'
 import { Icon } from '@iconify/vue'
 
 defineOptions({
-  inheritAttrs: false
+  inheritAttrs: false,
 })
 
 const model = defineModel({
   type: /** @type {import('vue').PropType<string | number>} */ ([String, Number]),
-  default: ''
+  default: '',
 })
 
 defineProps({
   multiline: { type: Boolean, default: false },
-  icon: { type: String, default: null }
+  icon: { type: String, default: null },
 })
-
 
 const fieldRef = useTemplateRef('fieldRef')
 
@@ -24,7 +23,7 @@ defineExpose({
   select: () => {
     fieldRef.value?.focus()
     fieldRef.value?.select()
-  }
+  },
 })
 </script>
 
@@ -32,21 +31,14 @@ defineExpose({
 <template>
   <div class="custom-input-wrapper" :class="{ 'has-icon': !!icon }">
     <Icon v-if="icon && !multiline" :icon="icon" class="input-icon" />
-    <textarea 
+    <textarea
       v-if="multiline"
       ref="fieldRef"
       v-model="model"
       class="custom-input"
       v-bind="$attrs"
     ></textarea>
-    <input 
-      v-else
-      ref="fieldRef"
-      v-model="model"
-      type="text"
-      class="custom-input"
-      v-bind="$attrs"
-    />
+    <input v-else ref="fieldRef" v-model="model" type="text" class="custom-input" v-bind="$attrs" />
   </div>
 </template>
 
@@ -73,7 +65,7 @@ defineExpose({
   padding: 0.5rem 0.8rem;
   border-radius: 6px;
   border: 1px solid var(--card-border);
-  background: rgba(0,0,0,0.15);
+  background: rgba(0, 0, 0, 0.15);
   color: white;
   font-family: inherit;
   font-size: 0.9rem;
@@ -85,11 +77,11 @@ defineExpose({
   outline: none;
   border-color: var(--primary);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 20%, transparent);
-  background: rgba(0,0,0,0.25);
+  background: rgba(0, 0, 0, 0.25);
 }
 
 .custom-input::placeholder {
-  color: rgba(255,255,255,0.3);
+  color: rgba(255, 255, 255, 0.3);
 }
 
 .has-icon .custom-input {
@@ -107,11 +99,11 @@ textarea.custom-input::-webkit-scrollbar {
   width: 8px;
 }
 textarea.custom-input::-webkit-scrollbar-track {
-  background: rgba(0,0,0,0.1);
+  background: rgba(0, 0, 0, 0.1);
   border-radius: 4px;
 }
 textarea.custom-input::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.2);
+  background: rgba(255, 255, 255, 0.2);
   border-radius: 4px;
 }
 </style>

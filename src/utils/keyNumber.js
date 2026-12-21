@@ -6,5 +6,5 @@ export const getKeyNumber = (slotIndex, width, height) => {
   if (!Number.isInteger(index) || index < 0 || index >= width * height) return null
   const row = Math.floor(index / width)
   const col = index % width
-  return ((height - 1 - row) * width) + col + 1
+  return (height - 1 - row) * width + col + 1
 }

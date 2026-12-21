@@ -12,14 +12,21 @@ describe('opening the print view', () => {
       version: 3,
       decks: [
         { id: 'ab', name: 'Hall', width: 6, height: 4, slots: { 0: 'x' } },
-        { id: 'abc', name: 'Office', width: 6, height: 4, slots: { 0: 'y' } }
+        { id: 'abc', name: 'Office', width: 6, height: 4, slots: { 0: 'y' } },
       ],
       activeDeckId: 'ab',
       labels: [{ id: 'x' }, { id: 'y' }],
-      selectedPrintIds: []
+      selectedPrintIds: [],
     })
     store.selectedPrintIds.value = []
-    const wrapper = mount(defineComponent({ setup() { usePrintCanvas({ previewContentRef: ref(null), paperSheetRef: ref(null) }); return () => h('div') } }))
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          usePrintCanvas({ previewContentRef: ref(null), paperSheetRef: ref(null) })
+          return () => h('div')
+        },
+      }),
+    )
 
     store.previewMode.value = true
     await nextTick()

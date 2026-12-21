@@ -9,7 +9,7 @@ export const createDefaultDecks = () => [createDeck('default', 'Main Deck')]
 // its hidden keys in `slots`, so they come back when it grows again
 export const visibleSlotIndexes = (deck) => {
   if (!deck.slots) return []
-  return Object.keys(deck.slots).filter(slotIdx => Number(slotIdx) < deck.width * deck.height)
+  return Object.keys(deck.slots).filter((slotIdx) => Number(slotIdx) < deck.width * deck.height)
 }
 
 /*

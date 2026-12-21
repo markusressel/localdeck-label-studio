@@ -2,7 +2,8 @@ const ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz'
 const ID_LENGTH = 9
 
 const randomBytes = (n) => {
-  if (globalThis.crypto?.getRandomValues) return globalThis.crypto.getRandomValues(new Uint8Array(n))
+  if (globalThis.crypto?.getRandomValues)
+    return globalThis.crypto.getRandomValues(new Uint8Array(n))
   // eslint-disable-next-line sonarjs/pseudo-random -- ids are no secrets, they only have to differ
   return Array.from({ length: n }, () => Math.floor(Math.random() * 256))
 }
@@ -15,7 +16,7 @@ const randomBytes = (n) => {
 export const generateId = (taken) => {
   let id
   do {
-    id = Array.from(randomBytes(ID_LENGTH), b => ALPHABET[b % ALPHABET.length]).join('')
+    id = Array.from(randomBytes(ID_LENGTH), (b) => ALPHABET[b % ALPHABET.length]).join('')
   } while (taken?.has(id))
   return id
 }

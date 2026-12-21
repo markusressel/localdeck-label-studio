@@ -23,7 +23,8 @@ If you use [just](https://github.com/casey/just), the same tasks are available a
 | Dev server with hot reload | `npm run dev` | `just dev` |
 | Production build (to `dist/`) | `npm run build` | `just build` |
 | Preview the production build | `npm run preview` | |
-| All static analysis of the code (the six tasks below) | `npm run check` | `just check` |
+| Format the code (Prettier) | `npm run format` | `just format` |
+| Check the format, and all static analysis of the code (the six tasks below) | `npm run check` | `just check` |
 | Lint JavaScript and Vue (ESLint) | `npm run lint` | `just lint` |
 | Lint CSS (stylelint) | `npm run lint:css` | `just lint-css` |
 | Check types (vue-tsc) | `npm run type-check` | `just typecheck` |
@@ -40,12 +41,15 @@ The documentation tasks and `just lint-workflows` need [uv](https://docs.astral.
 [Zensical](https://zensical.org) and the workflow linters).
 How to write the documentation is in the sections "Documentation" and "Writing docs" of [AGENTS.md](AGENTS.md).
 
-Tech stack: Vue 3, Vite, plain JavaScript and CSS, Iconify, Vitest and ESLint.
+Tech stack: Vue 3, Vite, plain JavaScript and CSS, Iconify, Vitest, ESLint and Prettier.
 
 The code is plain JavaScript, but `vue-tsc` checks its types: they come from the JSDoc comments and the props of the
 components. The import rules are in `.dependency-cruiser.js`: components may use composables, and composables may use
 `src/utils`, but never the other way round.
 
+Prettier formats the code with the options of the official Vue template, create-vue; `npm run format` does it before a
+commit, or your editor on saving. The commit that reformatted
+all files is in `.git-blame-ignore-revs`: `git config blame.ignoreRevsFile .git-blame-ignore-revs` makes `git blame` skip it.
 The style of the code is enforced by ESLint and stylelint where a rule can decide it (`npm run lint:fix` corrects much of
 it); the rest is in "Vue style and architecture" of [AGENTS.md](AGENTS.md). The limits on the length of a file or block are
 just above today's longest: when you make that one shorter, lower the limit.
@@ -70,7 +74,7 @@ switch it off for that line and say why in the comment.
 
 - `.github/workflows/ci.yml` lints, tests (with coverage) and builds every push to `main` and every pull request, and
   builds the documentation strictly. Its job "Static analysis" runs the other tools of `npm run check` and lints the
-  workflows; every finding fails it. The `changes` job skips the app checks for a change of only the documentation, and
+  workflows; every finding fails it. The `changes` job skips the app checks for a change of only documentation pages, and
   the documentation build for a change only in `src/`, `public/` or the npm package files.
 - `.github/workflows/codeql.yml` searches the code and the workflows for security problems with CodeQL, on every push to
   `main`, every pull request and once a week.

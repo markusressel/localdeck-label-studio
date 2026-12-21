@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import CustomCheckbox from '../CustomCheckbox.vue'
 import CustomSwitch from '../CustomSwitch.vue'
 
-const emitted = (wrapper) => (wrapper.emitted('update:modelValue') || []).map(e => e[0])
+const emitted = (wrapper) => (wrapper.emitted('update:modelValue') || []).map((e) => e[0])
 
 describe('CustomCheckbox.vue', () => {
   it('is a focusable checkbox that tells its state', async () => {
