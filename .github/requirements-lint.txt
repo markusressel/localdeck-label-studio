@@ -1,0 +1,3 @@
+# The linters of the workflows, for ci.yml and `just lint-workflows`; a file Renovate finds and updates
+actionlint-py==1.7.12.25
+zizmor==1.33.1

@@ -10,10 +10,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-  # deploy-pages reads the uploaded artifact through the Actions API
-  actions: read
 
 # One deployment at a time; let a running one finish
 concurrency:
@@ -23,10 +19,16 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # configure-pages reads the Pages settings
+      pages: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -40,7 +42,7 @@ jobs:
       - run: npm run build
 
       # The documentation, next to the app: dist/docs/
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: 3.x
       - run: pip install zensical==0.1.7
@@ -48,20 +50,26 @@ jobs:
       - run: zensical build --clean --strict
       # the links of docs/javascripts/terms.js, which the strict build cannot see
       - run: python3 scripts/check-terms.py site
-      - run: cp -r site dist/docs
+      - run: cp -R site dist/docs
 
-      - uses: actions/configure-pages@v6
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      # proves to GitHub Pages which workflow deploys
+      id-token: write
+      # deploy-pages reads the uploaded artifact through the Actions API
+      actions: read
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
