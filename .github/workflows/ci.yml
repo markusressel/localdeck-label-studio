@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # What the change touches. The code jobs are skipped for a change of only the docs, the docs job for a change without
+  # What the change touches. The code jobs are skipped for a change of only docs pages, the docs job for a change without
   # docs (a skipped job counts as passed for required checks). Only pull requests and pushes to a branch are filtered:
   # a manual run runs everything.
   changes:
@@ -37,7 +37,8 @@ jobs:
           filters: |
             code:
               - '**'
-              - '!docs/**'
+              - '!docs/**/*.md'
+              - '!docs/images/**'
               - '!*.md'
               - '!zensical.toml'
               - '!scripts/check-terms.py'
@@ -103,6 +104,10 @@ jobs:
 
       - id: install
         run: npm ci
+
+      - name: Format (Prettier)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run format:check
 
       - name: CSS (stylelint)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}

@@ -13,7 +13,11 @@ dev:
 build:
     npm run build
 
-# Run all static analysis of the code: the recipes from lint to duplicates
+# Format the code (Prettier)
+format:
+    npm run format
+
+# Check the format, and run all static analysis of the code: the recipes from lint to duplicates
 check:
     npm run check
 

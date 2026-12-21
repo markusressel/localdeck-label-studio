@@ -10,7 +10,7 @@ A local, web-based tool for designing and printing LocalDeck keycap labels. The 
 - **Styling:** Vanilla CSS (with `@media print` for print optimization)
 - **Icons:** Iconify (for Material Design Icons)
 - **Hosting:** GitHub Pages (fully client-side, no backend); the documentation site (Zensical) under `/docs/`
-- **Static analysis:** `npm run check` runs ESLint, stylelint, vue-tsc (types from JSDoc comments), knip (unused code), dependency-cruiser (import rules) and jscpd (copied code); `just lint-workflows` checks the GitHub workflows. Run `npm run check` and `npm test` before committing: Vite builds code with undefined names without complaint, so only the checks catch them. Fix findings; switch a rule off only for a single line, with the reason in a comment.
+- **Static analysis:** `npm run check` runs Prettier (`npm run format` applies it), ESLint, stylelint, vue-tsc (types from JSDoc comments), knip (unused code), dependency-cruiser (import rules) and jscpd (copied code); `just lint-workflows` checks the GitHub workflows. Run `npm run check` and `npm test` before committing: Vite builds code with undefined names without complaint, so only the checks catch them. Fix findings; switch a rule off only for a single line, with the reason in a comment.
 
 ## Project Structure
 - `index.html`: Main entry point.

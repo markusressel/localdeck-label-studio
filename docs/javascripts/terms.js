@@ -9,6 +9,8 @@
 
 // in a scope of its own: the scripts of the site share the global one
 (() => {
+  // scripts/check-terms.py reads this block as JSON
+  // prettier-ignore
   // TERMS-BEGIN
   const TERMS = {
     "text": {

@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def main() -> int:
     site = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "site")
     script = (ROOT / "docs" / "javascripts" / "terms.js").read_text()
-    block = re.search(r"// TERMS-BEGIN\s+const TERMS = (\{.*?\});\s+// TERMS-END", script, flags=re.S)
+    block = re.search(r"// TERMS-BEGIN\s+const TERMS = (\{.*?\});?\s+// TERMS-END", script, flags=re.S)
     if not block:
         print("terms.js: no TERMS block between // TERMS-BEGIN and // TERMS-END", file=sys.stderr)
         return 1
