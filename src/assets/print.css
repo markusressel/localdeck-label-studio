@@ -1,9 +1,10 @@
 /*
  * Printing: all print rules of the app live here. The print view itself is
- * styled on screen by PrintWorkspace.vue; these rules turn it into one page
- * that holds only the sheet, at its physical size in mm.
+ * styled on screen by PrintWorkspace.vue and the parts of it in
+ * components/printWorkspace/; these rules turn it into one page that holds only
+ * the sheet, at its physical size in mm.
  *
- * The page size (@page size) follows Paper Format: PrintWorkspace.vue sets it.
+ * The page size (@page size) follows Paper Format: usePrintPageSize.js sets it.
  */
 
 /* No browser margins: the sheet brings its own 5 mm margin */

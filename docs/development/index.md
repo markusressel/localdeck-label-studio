@@ -15,8 +15,10 @@ src/
   composables/useStore.js     the store: puts the parts in store/ together
   composables/store/          settings, labels and decks, print layout, persistence (autosave, load, import, export)
   composables/useProjectFile.js  the Import and Export buttons: file input and download
-  composables/usePrintCanvas.js  pan, zoom, box selection and drag and drop on the print sheet
   components/                 the parts of the screen and the shared input components
+  components/deckWorkspace/   the parts of the deck and of the label library, the selected key, drag and drop
+  components/labelEditor/     the sections of Edit Label
+  components/printWorkspace/  the checklist, the sheet (pan, zoom, box selection, drag and drop) and the print settings
   utils/projectFormat.js      the project format: version, migrations, repair of loaded data
   utils/labelStyle.js         the style of a label: its overrides on top of the default styles
 ```
@@ -40,7 +42,7 @@ goes up and a function in `migrations` updates older data, both from `localStora
 
 **Printing.** The print view is a page of the real paper size in millimeters. All print rules are in
 `src/assets/print.css`: it sets a page margin of zero, hides everything but the sheet, and undoes the zoom transform,
-so the sizes in mm reach the paper. `PrintWorkspace.vue` sets the `@page` size of the chosen **Paper Format** with a
+so the sizes in mm reach the paper. `usePrintPageSize.js` sets the `@page` size of the chosen **Paper Format** with a
 `<style>` in the head (the formats are in `PAPER_FORMATS` of `utils/printGrid.js`). The sheet is a CSS grid with as
 many columns as `cols` of the store, so the browser can't wrap a row differently. `rows` leaves out the rows that the
 printer top margin pushes past the bottom margin, and the sheet never grows past the page, so nothing spills onto a

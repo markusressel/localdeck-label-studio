@@ -7,7 +7,7 @@ describe('LabelPreview.vue mousedown on the icon and the text', () => {
   let wrapper
   afterEach(() => wrapper?.unmount())
 
-  // The print sheet listens for mousedown on an ancestor (box select, pan); see usePrintCanvas.js
+  // The print sheet listens for mousedown on an ancestor (box select, pan); see printWorkspace/PrintSheet.vue
   const mountInSheet = (onSheetMouseDown) => {
     wrapper = mount(
       {

@@ -34,9 +34,9 @@ saving, or printing.
 | Path | Holds |
 |---|---|
 | `src/App.vue` | The header, and the parts of the screen below it |
-| `src/components/DeckWorkspace.vue` | The deck with its preview, and the label library |
-| `src/components/Sidebar.vue`, `LabelEditor.vue` | Project Settings, and Edit Label below them |
-| `src/components/PrintWorkspace.vue` | The print view |
+| `src/components/DeckWorkspace.vue` | The deck with its preview, and the label library; its parts are in `deckWorkspace/` |
+| `src/components/Sidebar.vue`, `LabelEditor.vue` | Project Settings, and Edit Label below them, with its sections in `labelEditor/` |
+| `src/components/PrintWorkspace.vue` | The print view; its parts are in `printWorkspace/` |
 | `src/components/LabelPreview.vue` | One label, as the deck, the library and the sheet show it |
 | `src/composables/useStore.js`, `store/` | The one shared store: settings, labels and decks, print layout, saving |
 | `src/utils/` | Functions without state or UI |
@@ -74,7 +74,7 @@ The native form elements don't fit the dark glass look and differ between browse
 | A question or a message | `ConfirmDialog.vue`, `AlertBox.vue` |
 
 - **Grouped checklists** are trees: a checkbox for the group with the state "some of them" (`indeterminate`), its items
-  indented below it with thin connector lines. Example: the labels to print in `PrintWorkspace.vue`.
+  indented below it with thin connector lines. Example: `printWorkspace/PrintChecklist.vue`.
 - **The scrollbar of a sidebar touches the edge of the sidebar.** Put the padding on the sidebar around the scrolling
   element, with little on the side of the scrollbar (`padding: 1.5rem 0.5rem 0.5rem 1.5rem`), not negative margins:
   `overflow: hidden` cuts those off.
@@ -87,18 +87,18 @@ Older code breaks some of these rules: don't copy it, and fix the part you chang
 **Where code goes**
 
 1. **Split a component** when its script holds two groups of state that don't read each other, or when a part of its
-   template has a heading of its own: each part can then be read and tested alone. Example: `ColorPicker.vue` with
-   `colorPicker/ColorWheel.vue`.
+   template has a heading of its own: each part can then be read and tested alone. Example: `LabelEditor.vue` with
+   the sections in `labelEditor/`.
 2. **Extract a composable** when logic owns a listener, timer or observer, or when two components need it. Logic that
    needs no Vue is a plain function in a `.js` file, the cheapest thing to test. Example: `colorPicker/usePointerDrag.js` and
    `colorPicker/colorMath.js`.
 3. **Put a file next to its only user** (`components/colorPicker/`). It moves up to `components/`, `composables/` or
    `utils/` when a second, unrelated part uses it, so the place tells who depends on it.
 4. **State goes into the store** if it is saved with the project, or if two components need it that are not parent and
-   child. All other state stays in its component, where it ends with it. Example: `librarySearch` in `DeckWorkspace.vue`.
+   child. All other state stays in its component, where it ends with it. Example: `search` in `LabelLibrary.vue`.
 5. **Only the parts of the screen call `useStore()`**: `App.vue`, the workspaces, `Sidebar.vue`, `LabelEditor.vue`. A
-   component used in several places gets props and emits events, so it works with any data. Example: `NumberStepper.vue`.
-   `LabelPreview.vue` still reads the store: don't add to it.
+   component used in several places gets props and emits events, so it works with any data. The parts of a
+   workspace get theirs from it the same way. Examples: `LabelPreview.vue`, `deckWorkspace/DeviceGrid.vue`.
 
 **State and effects**
 
@@ -112,7 +112,7 @@ Older code breaks some of these rules: don't copy it, and fix the part you chang
    const setMaterial = (material) => { labelMaterial.value = material; applyPreset(material) } // not watch(labelMaterial, …)
    ```
 9. **`shallowRef` for a value that is only ever replaced** (a `Set`, a search result, a rectangle), `ref` for one that is
-   changed in place: the kind of ref says how to update it. Example: `composables/usePrintCanvas.js`.
+   changed in place: the kind of ref says how to update it. Example: `printWorkspace/useBoxSelection.js`.
 10. **A composable** starts with `use`, takes refs or getters (more than two: one options object), never `props`, `emit` or
     template ref names, and returns one ref or a plain object of refs and functions. So its inputs show in the call, and
     destructuring keeps it reactive. Example: `popover/usePopover.js`.

@@ -1,6 +1,7 @@
 <script setup>
-import { computed, ref, onMounted, onUnmounted, useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { Icon } from '@iconify/vue'
+import { usePanelHeight } from '../composables/usePanelHeight.js'
 import { useStore } from '../composables/useStore.js'
 import ColorPicker from './ColorPicker.vue'
 import CustomSwitch from './CustomSwitch.vue'
@@ -38,39 +39,21 @@ const selectedLabel = computed(
   () => (selectedId.value && labelsById.value.get(selectedId.value)) || null,
 )
 
-// Project Settings keeps at least this much; Edit Label below keeps the rest,
-// at least DETAIL_MIN_SPACE with the gaps and the drag handle
-const MIN_PANEL_HEIGHT = 150
-const DETAIL_MIN_SPACE = 180
-const sidebarRef = useTemplateRef('sidebarRef')
-const sidebarHeight = ref(window.innerHeight)
-const clampPanelHeight = (h) =>
-  Math.max(MIN_PANEL_HEIGHT, Math.min(h, sidebarHeight.value - DETAIL_MIN_SPACE))
-
-// Follows the window: a saved height that no longer fits is shown smaller
-const shownGlobalPanelHeight = computed(() => clampPanelHeight(globalPanelHeight.value))
-
-let sidebarObserver = null
-onMounted(() => {
-  const measure = () => {
-    if (sidebarRef.value) sidebarHeight.value = sidebarRef.value.clientHeight
-  }
-  measure()
-  sidebarObserver = new ResizeObserver(measure)
-  sidebarObserver.observe(sidebarRef.value)
+// Project Settings keeps at least `min`; Edit Label below keeps the rest, at least
+// `reserved` with the gaps and the drag handle
+const { shownHeight, resizeBy } = usePanelHeight({
+  containerRef: useTemplateRef('sidebarRef'),
+  height: globalPanelHeight,
+  min: 150,
+  reserved: 180,
 })
-onUnmounted(() => sidebarObserver?.disconnect())
-
-const onResize = (delta) => {
-  globalPanelHeight.value = clampPanelHeight(shownGlobalPanelHeight.value + delta)
-}
 </script>
 
 <template>
   <aside ref="sidebarRef" class="sidebar-section">
     <div
       class="editor-panel global-panel"
-      :style="{ flex: selectedLabel ? `0 0 ${shownGlobalPanelHeight}px` : '1' }"
+      :style="{ flex: selectedLabel ? `0 0 ${shownHeight}px` : '1' }"
     >
       <div class="panel-header">
         <h2>Project Settings</h2>
@@ -207,7 +190,7 @@ const onResize = (delta) => {
         </div>
       </div>
     </div>
-    <DragHandle v-if="selectedLabel" @resize="onResize" />
+    <DragHandle v-if="selectedLabel" @resize="resizeBy" />
 
     <div v-if="selectedLabel" class="editor-panel detail-panel">
       <div class="panel-header">

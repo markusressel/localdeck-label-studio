@@ -8,6 +8,7 @@ const mountWithText = (text) =>
       label: { id: 'colon-1', text, icon: '' },
       width: 14,
       height: 14,
+      globals: {},
     },
   })
 

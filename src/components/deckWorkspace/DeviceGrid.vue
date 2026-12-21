@@ -1,0 +1,97 @@
+<script setup>
+import { computed } from 'vue'
+import { capSizeStyle } from '../../utils/capSize.js'
+import LabelTile from './LabelTile.vue'
+
+const isDragging = defineModel('isDragging', { type: Boolean, required: true })
+const dropTarget = defineModel('dropTarget', {
+  type: /** @type {import('vue').PropType<string | null>} */ (String),
+  default: null,
+})
+
+const { columns, preview } = defineProps({
+  // The keys row by row; `label` is null for an empty key, `number` is the printed one
+  keys: {
+    type: /** @type {import('vue').PropType<{ index: number, label: any, number: number, isSelected: boolean }[]>} */ (
+      Array
+    ),
+    required: true,
+  },
+  columns: { type: Number, required: true },
+  // See LabelTile.vue
+  preview: {
+    type: /** @type {import('vue').PropType<{ width: number, height: number, globals: Record<string, any> }>} */ (
+      Object
+    ),
+    required: true,
+  },
+})
+
+// select(key), dropLabel({ labelId, fromSlot }, slot). moveContent: see LabelPreview.vue
+const emit = defineEmits(['select', 'dropLabel', 'moveContent'])
+
+const KEY_SCALE = 1.5
+
+const gridStyle = computed(() => ({ gridTemplateColumns: `repeat(${columns}, max-content)` }))
+// A key without a label has nothing that gives it its size
+const emptyKeyStyle = computed(() => capSizeStyle(preview.width, preview.height, KEY_SCALE))
+</script>
+
+<template>
+  <div class="device-grid" :style="gridStyle">
+    <LabelTile
+      v-for="key in keys"
+      :key="'deck-slot-' + key.index"
+      v-model:is-dragging="isDragging"
+      v-model:drop-target="dropTarget"
+      class="device-slot"
+      :class="{ 'empty-slot': !key.label }"
+      :style="key.label ? null : emptyKeyStyle"
+      :label="key.label"
+      :preview="preview"
+      :scale="KEY_SCALE"
+      :is-selected="key.isSelected"
+      :drop-id="'deck-' + key.index"
+      :drag-source="String(key.index)"
+      @click="emit('select', key)"
+      @drop-label="emit('dropLabel', $event, key.index)"
+      @move-content="(labelId, changes) => emit('moveContent', labelId, changes)"
+    >
+      <div class="slot-hardware-index">{{ key.number }}</div>
+    </LabelTile>
+  </div>
+</template>
+
+<style scoped>
+.device-grid {
+  display: grid;
+  gap: 6px;
+}
+
+.slot-hardware-index {
+  position: absolute;
+  top: -12px;
+  left: -8px;
+  background: var(--card-bg);
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  font-weight: bold;
+  font-family: monospace;
+  padding: 1px 4px;
+  border-radius: 4px;
+  border: 1px solid var(--card-border);
+  z-index: 5;
+  pointer-events: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.device-slot.is-selected {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.empty-slot {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+}
+</style>
