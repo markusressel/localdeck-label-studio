@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 import { useStore } from '../composables/useStore.js'
 import { usePrintCanvas } from '../composables/usePrintCanvas.js'
 import { moveLabels } from '../utils/printGrid.js'
@@ -10,7 +10,7 @@ const mountCanvas = () => {
   let canvas
   mount(defineComponent({
     setup() {
-      canvas = usePrintCanvas()
+      canvas = usePrintCanvas({ previewContentRef: ref(null), paperSheetRef: ref(null) })
       return () => h('div')
     }
   }))

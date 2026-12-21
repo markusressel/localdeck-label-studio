@@ -1,3 +1,28 @@
+<script setup>
+import { Icon } from '@iconify/vue'
+import { useCheckedModel } from './formControls/useCheckedModel.js'
+
+const model = defineModel({
+  type: /** @type {import('vue').PropType<boolean | any[]>} */ ([Boolean, Array]),
+  default: false
+})
+
+const { value, indeterminate } = defineProps({
+  value: {
+    type: [String, Number, Boolean, Object],
+    default: null
+  },
+  // Some but not all children checked: shows [-] and reads as "mixed"
+  indeterminate: {
+    type: Boolean,
+    default: false
+  }
+})
+
+
+const { isChecked, toggle } = useCheckedModel(model, () => value)
+</script>
+
 <template>
   <div
     class="custom-checkbox-wrapper"
@@ -12,36 +37,11 @@
       <div v-show="isChecked && !indeterminate" class="icon-wrapper"><Icon icon="mdi:check" /></div>
       <div v-show="indeterminate" class="icon-wrapper"><Icon icon="mdi:minus" /></div>
     </div>
-    <span class="checkbox-label" v-if="$slots.default">
+    <span v-if="$slots.default" class="checkbox-label">
       <slot></slot>
     </span>
   </div>
 </template>
-
-<script setup>
-import { Icon } from '@iconify/vue'
-import { useCheckedModel } from './formControls/useCheckedModel.js'
-
-const props = defineProps({
-  modelValue: {
-    type: [Boolean, Array],
-    default: false
-  },
-  value: {
-    type: [String, Number, Boolean, Object],
-    default: null
-  },
-  // Some but not all children checked: shows [-] and reads as "mixed"
-  indeterminate: {
-    type: Boolean,
-    default: false
-  }
-})
-
-const emit = defineEmits(['update:modelValue'])
-
-const { isChecked, toggle } = useCheckedModel(props, emit)
-</script>
 
 <style scoped>
 .custom-checkbox-wrapper {

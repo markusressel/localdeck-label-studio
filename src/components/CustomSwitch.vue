@@ -1,3 +1,22 @@
+<script setup>
+import { useCheckedModel } from './formControls/useCheckedModel.js'
+
+const model = defineModel({
+  type: /** @type {import('vue').PropType<boolean | any[]>} */ ([Boolean, Array]),
+  default: false
+})
+
+const { value } = defineProps({
+  value: {
+    type: [String, Number, Boolean, Object],
+    default: null
+  }
+})
+
+
+const { isChecked, toggle } = useCheckedModel(model, () => value)
+</script>
+
 <template>
   <div
     class="custom-switch-wrapper"
@@ -12,30 +31,11 @@
     <div class="switch-track">
       <div class="switch-thumb"></div>
     </div>
-    <span class="switch-label" v-if="$slots.default">
+    <span v-if="$slots.default" class="switch-label">
       <slot></slot>
     </span>
   </div>
 </template>
-
-<script setup>
-import { useCheckedModel } from './formControls/useCheckedModel.js'
-
-const props = defineProps({
-  modelValue: {
-    type: [Boolean, Array],
-    default: false
-  },
-  value: {
-    type: [String, Number, Boolean, Object],
-    default: null
-  }
-})
-
-const emit = defineEmits(['update:modelValue'])
-
-const { isChecked, toggle } = useCheckedModel(props, emit)
-</script>
 
 <style scoped>
 .custom-switch-wrapper {

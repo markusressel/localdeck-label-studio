@@ -1,81 +1,38 @@
-<template>
-  <div class="custom-select-wrapper" ref="wrapperRef">
-    <button
-      type="button"
-      class="custom-select-trigger"
-      ref="triggerRef"
-      aria-haspopup="listbox"
-      :aria-expanded="isOpen"
-      :aria-controls="isOpen ? listId : undefined"
-      :aria-activedescendant="isOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined"
-      @click.stop="toggle"
-      @keydown="onKeydown"
-    >
-      <span class="trigger-label">{{ currentLabel }}</span>
-      <Icon icon="mdi:chevron-down" class="chevron" :class="{ 'is-open': isOpen }" />
-    </button>
-    <Teleport to="body">
-      <div
-        v-if="isOpen"
-        class="custom-select-dropdown"
-        ref="dropdownRef"
-        role="listbox"
-        :id="listId"
-        :style="dropdownStyle"
-      >
-        <!-- The focus stays on the button: it handles the keys and names the option with aria-activedescendant -->
-        <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/interactive-supports-focus, vuejs-accessibility/mouse-events-have-key-events -->
-        <div
-          v-for="(opt, index) in options"
-          :key="String(opt.value)"
-          :id="optionId(index)"
-          role="option"
-          class="custom-select-option"
-          :aria-selected="opt.value === selectedValue"
-          :class="{ 'is-active': opt.value === selectedValue, 'is-highlighted': index === activeIndex }"
-          @mousedown.prevent
-          @mouseenter="activeIndex = index"
-          @click.stop="select(opt.value)"
-        >
-          {{ opt.label }}
-        </div>
-      </div>
-    </Teleport>
-  </div>
-</template>
-
 <script setup>
 import { Icon } from '@iconify/vue'
-import { ref, computed, nextTick, useId } from 'vue'
+import { ref, computed, nextTick, useId, useTemplateRef } from 'vue'
 import { usePopover } from './popover/usePopover.js'
 
-const props = defineProps({
-  // any type, as the values of the options
-  modelValue: { type: null, required: false },
+// any type, as the values of the options
+const model = defineModel({
+  type: /** @type {import('vue').PropType<string | number | null>} */ (null),
+  default: null
+})
+
+const { options } = defineProps({
   // [{ value, label }]; a value of null stands for an unset modelValue too
   options: {
     type: /** @type {import('vue').PropType<{ value: string | number | null, label: string }[]>} */ (Array),
     required: true
   }
 })
-const emit = defineEmits(['update:modelValue'])
 
 const LIST_GAP = 4
 
 const listId = useId()
 const optionId = (index) => `${listId}-option-${index}`
 
-const wrapperRef = ref(null)
-const triggerRef = ref(null)
-const dropdownRef = ref(null)
+const wrapperRef = useTemplateRef('wrapperRef')
+const triggerRef = useTemplateRef('triggerRef')
+const dropdownRef = useTemplateRef('dropdownRef')
 // The option the arrow keys are on
 const activeIndex = ref(-1)
 
-const selectedValue = computed(() => props.modelValue === undefined ? null : props.modelValue)
-const selectedIndex = computed(() => props.options.findIndex(o => o.value === selectedValue.value))
+const selectedValue = computed(() => model.value === undefined ? null : model.value)
+const selectedIndex = computed(() => options.findIndex(o => o.value === selectedValue.value))
 
 const currentLabel = computed(() => {
-  const opt = props.options[selectedIndex.value]
+  const opt = options[selectedIndex.value]
   if (opt) return opt.label
   const value = selectedValue.value
   return value === null || value === '' ? 'Select...' : String(value)
@@ -97,13 +54,13 @@ const {
 
 const scrollActiveIntoView = () => {
   if (activeIndex.value < 0) return
-  document.getElementById(optionId(activeIndex.value))?.scrollIntoView?.({ block: 'nearest' })
+  dropdownRef.value?.children[activeIndex.value]?.scrollIntoView?.({ block: 'nearest' })
 }
 
 const open = async () => {
   activeIndex.value = Math.max(0, selectedIndex.value)
   // The list lives in <body>: it takes the font weight of the select, as it did inside it
-  if (wrapperRef.value) dropdownStyle.fontWeight = getComputedStyle(wrapperRef.value).fontWeight
+  if (wrapperRef.value) dropdownStyle.value.fontWeight = getComputedStyle(wrapperRef.value).fontWeight
   await openPopover()
   await nextTick()
   scrollActiveIntoView()
@@ -112,23 +69,23 @@ const open = async () => {
 const toggle = () => (isOpen.value ? close() : open())
 
 const select = (val) => {
-  emit('update:modelValue', val)
+  model.value = val
   close()
   triggerRef.value?.focus()
 }
 
 const moveTo = (index) => {
-  if (props.options.length === 0) return
-  activeIndex.value = Math.max(0, Math.min(props.options.length - 1, index))
+  if (options.length === 0) return
+  activeIndex.value = Math.max(0, Math.min(options.length - 1, index))
   nextTick(scrollActiveIntoView)
 }
 
 // The next option whose label starts with the typed letter, after the current one
 const jumpToLetter = (letter) => {
-  const count = props.options.length
+  const count = options.length
   for (let step = 1; step <= count; step++) {
     const index = (activeIndex.value + step) % count
-    if (String(props.options[index].label).toLowerCase().startsWith(letter)) {
+    if (String(options[index].label).toLowerCase().startsWith(letter)) {
       moveTo(index)
       return true
     }
@@ -149,10 +106,10 @@ const onKeydown = (e) => {
     case 'ArrowDown': moveTo(activeIndex.value + 1); break
     case 'ArrowUp': moveTo(activeIndex.value - 1); break
     case 'Home': moveTo(0); break
-    case 'End': moveTo(props.options.length - 1); break
+    case 'End': moveTo(options.length - 1); break
     case 'Enter':
     case ' ': {
-      const opt = props.options[activeIndex.value]
+      const opt = options[activeIndex.value]
       if (opt) select(opt.value)
       else close()
       break
@@ -165,6 +122,52 @@ const onKeydown = (e) => {
   e.preventDefault()
 }
 </script>
+
+<template>
+  <div ref="wrapperRef" class="custom-select-wrapper">
+    <button
+      ref="triggerRef"
+      type="button"
+      class="custom-select-trigger"
+      aria-haspopup="listbox"
+      :aria-expanded="isOpen"
+      :aria-controls="isOpen ? listId : undefined"
+      :aria-activedescendant="isOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined"
+      @click.stop="toggle"
+      @keydown="onKeydown"
+    >
+      <span class="trigger-label">{{ currentLabel }}</span>
+      <Icon icon="mdi:chevron-down" class="chevron" :class="{ 'is-open': isOpen }" />
+    </button>
+    <Teleport to="body">
+      <div
+        v-if="isOpen"
+        :id="listId"
+        ref="dropdownRef"
+        class="custom-select-dropdown"
+        role="listbox"
+        :style="dropdownStyle"
+      >
+        <!-- The focus stays on the button: it handles the keys and names the option with aria-activedescendant -->
+        <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/interactive-supports-focus, vuejs-accessibility/mouse-events-have-key-events -->
+        <div
+          v-for="(opt, index) in options"
+          :id="optionId(index)"
+          :key="String(opt.value)"
+          role="option"
+          class="custom-select-option"
+          :aria-selected="opt.value === selectedValue"
+          :class="{ 'is-active': opt.value === selectedValue, 'is-highlighted': index === activeIndex }"
+          @mousedown.prevent
+          @mouseenter="activeIndex = index"
+          @click.stop="select(opt.value)"
+        >
+          {{ opt.label }}
+        </div>
+      </div>
+    </Teleport>
+  </div>
+</template>
 
 <style scoped>
 .custom-select-wrapper {

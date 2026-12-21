@@ -1,3 +1,127 @@
+<script setup>
+import { Icon } from '@iconify/vue'
+import { computed, ref } from 'vue'
+
+import { isEmoji, emojify } from '../utils/emojiUtils.js'
+import { isColorTransparent } from '../utils/colorUtils.js'
+import { resolveLabelStyle } from '../utils/labelStyle.js'
+import { useStore } from '../composables/useStore.js'
+import { useCtrlKey } from '../composables/useCtrlKey.js'
+
+const { label, width, height, scale, material, globals, printMode, darkRoom } = defineProps({
+  label: { type: Object, required: true },
+  width: { type: Number, required: true },
+  height: { type: Number, required: true },
+  scale: { type: Number, default: 1 },
+  material: { type: String, default: 'transparent' },
+  // Overrides for the global label settings; defaults to the store's globalStyle
+  globals: { type: Object, default: null },
+  printMode: { type: Boolean, default: false },
+  darkRoom: { type: Boolean, default: false }
+})
+
+const { preview2dLedIntensity, preview2dTranslucency, preview2dFalloff, updateLabel, globalStyle } = useStore()
+
+const style = computed(() => resolveLabelStyle(label, { ...globalStyle.value, ...globals }))
+
+const effectiveLightEffect = computed(() => style.value.lightEffect)
+const effectiveLightColor = computed(() => style.value.lightColor)
+const effectiveLightBrightness = computed(() => style.value.lightBrightness / 100)
+const effectiveTextSize = computed(() => style.value.textSize)
+const effectiveTextColor = computed(() => style.value.textColor)
+const effectiveIconSize = computed(() => style.value.iconSize)
+const effectiveIconColor = computed(() => style.value.iconColor)
+const effectiveBackgroundColor = computed(() => style.value.backgroundColor)
+
+// A transparent text or icon leaves the label unprinted there: it is drawn white,
+// which the printer leaves out and which the multiply blend of the preview turns
+// into a window onto the insert and the light below.
+const CUT_OUT_COLOR = '#ffffff'
+const shownTextColor = computed(() => isColorTransparent(effectiveTextColor.value) ? CUT_OUT_COLOR : effectiveTextColor.value)
+const shownIconColor = computed(() => isColorTransparent(effectiveIconColor.value) ? CUT_OUT_COLOR : effectiveIconColor.value)
+
+// Only emoji short codes are replaced; other text between colons stays as typed
+const formattedLabelText = computed(() => label.text ? emojify(label.text) : '')
+
+const isCtrlPressed = useCtrlKey()
+const currentlyDragging = ref(null)
+const snappedX = ref(false)
+const snappedY = ref(false)
+
+const shouldForceFlatColor = computed(() => style.value.iconFlatten)
+
+const onMouseDown = (e, target) => {
+  if (!e.ctrlKey && !e.metaKey) return
+  e.preventDefault()
+  // Only a positioning drag is kept from the print sheet, which pans and box-selects on mousedown
+  e.stopPropagation()
+
+  const startX = e.clientX
+  const startY = e.clientY
+  const startOffsetX = label[target + 'OffsetX'] || 0
+  const startOffsetY = label[target + 'OffsetY'] || 0
+  
+  currentlyDragging.value = target
+  snappedX.value = startOffsetX === 0
+  snappedY.value = startOffsetY === 0
+
+  const onMouseMove = (moveEvent) => {
+    // The offsets are in unscaled CSS pixels; the preview is drawn `scale` times larger
+    const deltaX = (moveEvent.clientX - startX) / scale
+    const deltaY = (moveEvent.clientY - startY) / scale
+
+    let newX = startOffsetX + deltaX
+    let newY = startOffsetY + deltaY
+
+    // Snapping to center (0, 0)
+    if (Math.abs(newX) < 2) { newX = 0; snappedX.value = true } else snappedX.value = false
+    if (Math.abs(newY) < 2) { newY = 0; snappedY.value = true } else snappedY.value = false
+
+    updateLabel(label.id, { [target + 'OffsetX']: newX, [target + 'OffsetY']: newY })
+  }
+
+  const onMouseUp = () => {
+    currentlyDragging.value = null
+    snappedX.value = false
+    snappedY.value = false
+    window.removeEventListener('mousemove', onMouseMove)
+    window.removeEventListener('mouseup', onMouseUp)
+  }
+
+  window.addEventListener('mousemove', onMouseMove)
+  window.addEventListener('mouseup', onMouseUp)
+}
+
+const wrapperStyle = computed(() => {
+  if (printMode) {
+    return {
+      width: width + 'mm',
+      height: height + 'mm'
+    }
+  }
+  return {
+    width: `calc((${width + 4}mm) * ${scale})`,
+    height: `calc((${height + 4}mm) * ${scale})`,
+    // Set on the wrapper so the LED spill outside the cap can use them too
+    '--led-color': effectiveLightEffect.value === 'rainbow' ? 'hsl(var(--led-hue) 100% 55%)' : effectiveLightColor.value,
+    '--led-brightness': effectiveLightBrightness.value,
+    '--p2d-intensity': preview2dLedIntensity.value,
+    '--p2d-translucency': preview2dTranslucency.value,
+    '--p2d-falloff': preview2dFalloff.value,
+    '--scale': scale
+  }
+})
+
+const innerStyle = computed(() => {
+  return {
+    '--label-width': width + 'mm',
+    '--label-height': height + 'mm',
+    'transform': `scale(${scale})`,
+    'transform-origin': 'top left'
+  }
+})
+</script>
+
 <template>
   <div
     class="scale-wrapper"
@@ -34,35 +158,35 @@
           </div>
           <div 
             v-else-if="label.icon" 
-            class="label-icon-container draggable-content" 
+            :key="label.icon" 
+            class="label-icon-container draggable-content"
             :class="{ 'is-draggable': isCtrlPressed, 'is-dragging': currentlyDragging === 'icon', 'snapped-x': currentlyDragging === 'icon' && snappedX, 'snapped-y': currentlyDragging === 'icon' && snappedY }"
-            :key="label.icon"
-            @mousedown="onMouseDown($event, 'icon')"
             :style="{ 
               fontSize: effectiveIconSize + 'px', 
               color: shownIconColor,
               transform: `translate(${label.iconOffsetX || 0}px, ${label.iconOffsetY || 0}px) scaleX(${label.iconFlipH ? -1 : 1}) scaleY(${label.iconFlipV ? -1 : 1})`
             }"
+            @mousedown="onMouseDown($event, 'icon')"
           >
+            <span v-if="isEmoji(label.icon)" :class="{ 'force-flat-icon': shouldForceFlatColor }">
+              {{ emojify(label.icon) }}
+            </span>
             <Icon 
-              v-if="!isEmoji(label.icon)"
+              v-else
               :class="{ 'force-flat-icon': shouldForceFlatColor }"
               :icon="label.icon"
             />
-            <span v-else :class="{ 'force-flat-icon': shouldForceFlatColor }">
-              {{ emojify(label.icon) }}
-            </span>
           </div>
           <div 
             v-if="label.text" 
             class="label-text draggable-content"
             :class="{ 'is-draggable': isCtrlPressed, 'is-dragging': currentlyDragging === 'text', 'snapped-x': currentlyDragging === 'text' && snappedX, 'snapped-y': currentlyDragging === 'text' && snappedY }"
-            @mousedown="onMouseDown($event, 'text')"
             :style="{ 
               fontSize: effectiveTextSize + 'px', 
               color: shownTextColor,
               transform: `translate(${label.textOffsetX || 0}px, ${label.textOffsetY || 0}px)`
             }"
+            @mousedown="onMouseDown($event, 'text')"
             v-text="formattedLabelText"
           ></div>
         </div>
@@ -71,130 +195,6 @@
     </div>
   </div>
 </template>
-
-<script setup>
-import { Icon } from '@iconify/vue'
-import { computed, ref } from 'vue'
-
-import { isEmoji, emojify } from '../utils/emojiUtils.js'
-import { isColorTransparent } from '../utils/colorUtils.js'
-import { resolveLabelStyle } from '../utils/labelStyle.js'
-import { useStore } from '../composables/useStore.js'
-import { useCtrlKey } from '../composables/useCtrlKey.js'
-
-const { preview2dLedIntensity, preview2dTranslucency, preview2dFalloff, updateLabel, globalStyle } = useStore()
-
-const props = defineProps({
-  label: { type: Object, required: true },
-  width: { type: Number, required: true },
-  height: { type: Number, required: true },
-  scale: { type: Number, default: 1 },
-  material: { type: String, default: 'transparent' },
-  // Overrides for the global label settings; defaults to the store's globalStyle
-  globals: { type: Object, default: null },
-  printMode: { type: Boolean, default: false },
-  darkRoom: { type: Boolean, default: false }
-})
-
-const style = computed(() => resolveLabelStyle(props.label, { ...globalStyle.value, ...props.globals }))
-
-const effectiveLightEffect = computed(() => style.value.lightEffect)
-const effectiveLightColor = computed(() => style.value.lightColor)
-const effectiveLightBrightness = computed(() => style.value.lightBrightness / 100)
-const effectiveTextSize = computed(() => style.value.textSize)
-const effectiveTextColor = computed(() => style.value.textColor)
-const effectiveIconSize = computed(() => style.value.iconSize)
-const effectiveIconColor = computed(() => style.value.iconColor)
-const effectiveBackgroundColor = computed(() => style.value.backgroundColor)
-
-// A transparent text or icon leaves the label unprinted there: it is drawn white,
-// which the printer leaves out and which the multiply blend of the preview turns
-// into a window onto the insert and the light below.
-const CUT_OUT_COLOR = '#ffffff'
-const shownTextColor = computed(() => isColorTransparent(effectiveTextColor.value) ? CUT_OUT_COLOR : effectiveTextColor.value)
-const shownIconColor = computed(() => isColorTransparent(effectiveIconColor.value) ? CUT_OUT_COLOR : effectiveIconColor.value)
-
-// Only emoji short codes are replaced; other text between colons stays as typed
-const formattedLabelText = computed(() => props.label.text ? emojify(props.label.text) : '')
-
-const isCtrlPressed = useCtrlKey()
-const currentlyDragging = ref(null)
-const snappedX = ref(false)
-const snappedY = ref(false)
-
-const shouldForceFlatColor = computed(() => style.value.iconFlatten)
-
-const onMouseDown = (e, target) => {
-  if (!e.ctrlKey && !e.metaKey) return
-  e.preventDefault()
-  // Only a positioning drag is kept from the print sheet, which pans and box-selects on mousedown
-  e.stopPropagation()
-
-  const startX = e.clientX
-  const startY = e.clientY
-  const startOffsetX = props.label[target + 'OffsetX'] || 0
-  const startOffsetY = props.label[target + 'OffsetY'] || 0
-  
-  currentlyDragging.value = target
-  snappedX.value = startOffsetX === 0
-  snappedY.value = startOffsetY === 0
-
-  const onMouseMove = (moveEvent) => {
-    // The offsets are in unscaled CSS pixels; the preview is drawn `scale` times larger
-    const deltaX = (moveEvent.clientX - startX) / props.scale
-    const deltaY = (moveEvent.clientY - startY) / props.scale
-
-    let newX = startOffsetX + deltaX
-    let newY = startOffsetY + deltaY
-
-    // Snapping to center (0, 0)
-    if (Math.abs(newX) < 2) { newX = 0; snappedX.value = true } else snappedX.value = false
-    if (Math.abs(newY) < 2) { newY = 0; snappedY.value = true } else snappedY.value = false
-
-    updateLabel(props.label.id, { [target + 'OffsetX']: newX, [target + 'OffsetY']: newY })
-  }
-
-  const onMouseUp = () => {
-    currentlyDragging.value = null
-    snappedX.value = false
-    snappedY.value = false
-    window.removeEventListener('mousemove', onMouseMove)
-    window.removeEventListener('mouseup', onMouseUp)
-  }
-
-  window.addEventListener('mousemove', onMouseMove)
-  window.addEventListener('mouseup', onMouseUp)
-}
-
-const wrapperStyle = computed(() => {
-  if (props.printMode) {
-    return {
-      width: props.width + 'mm',
-      height: props.height + 'mm'
-    }
-  }
-  return {
-    width: `calc((${props.width + 4}mm) * ${props.scale})`,
-    height: `calc((${props.height + 4}mm) * ${props.scale})`,
-    // Set on the wrapper so the LED spill outside the cap can use them too
-    '--led-color': effectiveLightEffect.value === 'rainbow' ? 'hsl(var(--led-hue) 100% 55%)' : effectiveLightColor.value,
-    '--led-brightness': effectiveLightBrightness.value,
-    '--p2d-intensity': preview2dLedIntensity.value,
-    '--p2d-translucency': preview2dTranslucency.value,
-    '--p2d-falloff': preview2dFalloff.value,
-    '--scale': props.scale
-  }
-})
-
-const innerStyle = computed(() => {
-  return {
-    '--label-width': props.width + 'mm',
-    '--label-height': props.height + 'mm',
-    'transform': `scale(${props.scale})`,
-    'transform-origin': 'top left'
-  }
-})
-</script>
 
 <style scoped>
 /* Animated by the breathing and rainbow effects; every LED layer reads them */
@@ -493,7 +493,7 @@ const innerStyle = computed(() => {
 .draggable-content.is-dragging {
   outline: 1px dashed var(--primary);
   outline-offset: 2px;
-  background: rgba(16, 185, 129, 0.1);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
   border-radius: 0;
 }
 

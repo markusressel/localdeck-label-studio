@@ -1,167 +1,3 @@
-<template>
-  <div id="print-area">
-    <aside class="print-preview-sidebar no-print" v-if="previewMode" aria-labelledby="print-labels-title">
-      <h2 id="print-labels-title">Labels to Print</h2>
-
-      <div class="setting-group-vertical checklist-panel">
-        <div class="labels-checklist">
-          <div v-for="group in groupedChecklistItems" :key="group.id" class="checklist-group">
-            <div class="checklist-group-header">
-              <CustomCheckbox
-                :modelValue="isGroupFullySelected(group)"
-                :indeterminate="isGroupPartiallySelected(group)"
-                @update:modelValue="toggleGroupSelection(group)"
-              >
-                {{ group.category }}
-              </CustomCheckbox>
-            </div>
-
-            <div class="tree-children">
-              <!-- Vertical main branch -->
-              <div class="tree-branch"></div>
-
-              <div v-for="item in group.items" :key="item.id" class="checklist-item">
-                <!-- Horizontal sub-branch -->
-                <div class="tree-twig"></div>
-
-                <CustomCheckbox :value="item.id" v-model="selectedPrintIds" class="checklist-checkbox">
-                  <div class="checklist-row">
-                    <span class="checklist-name">
-                      <Icon v-if="item.label.icon && !isEmoji(item.label.icon)" :icon="item.label.icon" class="checklist-icon" />
-                      <span v-else-if="item.label.icon && isEmoji(item.label.icon)" class="checklist-icon">{{ item.label.icon }}</span>
-                      <span class="checklist-text">{{ item.label.text || 'Unnamed' }}</span>
-                    </span>
-                    <span v-if="item.hint" class="checklist-hint">
-                      {{ item.hint }}
-                    </span>
-                  </div>
-                </CustomCheckbox>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </aside>
-
-    <!-- The mouse moves, zooms and selects on the canvas; Space + drag is handled in usePrintCanvas.js -->
-    <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
-    <div
-      class="print-preview-content"
-      ref="previewContentRef"
-      role="region"
-      aria-label="Print sheet"
-      @wheel.prevent="handleZoom"
-      @mousedown="startPanOrSelect"
-    >
-      <div class="canvas-infinite-space">
-        <div
-          class="paper-zoom-wrapper"
-          :style="{
-            width: `calc(${paperDimensions.w}mm * ${printZoom})`,
-            height: `calc(${paperDimensions.h}mm * ${printZoom})`
-          }"
-        >
-          <div
-            class="paper-sheet"
-            ref="paperSheetRef"
-            :class="['format-' + printFormat, 'sheet-material-' + labelMaterial]"
-            :style="{
-              transform: `scale(${printZoom})`,
-              backgroundSize: `${labelWidth}mm ${labelHeight}mm`,
-              backgroundPosition: `5mm calc(5mm + ${printOffsetY}mm)`
-            }"
-          >
-            <div
-              v-if="printSelectionBox"
-              class="print-selection-box no-print"
-              :style="{
-                left: printSelectionBox.x + 'px',
-                top: printSelectionBox.y + 'px',
-                width: printSelectionBox.w + 'px',
-                height: printSelectionBox.h + 'px'
-              }"
-            ></div>
-
-            <div
-              class="label-grid"
-              :style="{
-                marginTop: printOffsetY + 'mm',
-                gridTemplateColumns: `repeat(${cols}, ${labelWidth}mm)`,
-                gridAutoRows: `${labelHeight}mm`
-              }"
-            >
-              <!-- A place only takes a label that is dropped on it -->
-              <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
-              <div
-                v-for="(labelId, index) in printGrid.slice(0, totalPrintSlots)"
-                :key="'slot-' + index"
-                class="print-grid-slot"
-                :class="{ 'is-drag-over': printDragTarget === index, 'is-selected': selectedPrintSlots.has(index) }"
-                :style="{ width: labelWidth + 'mm', height: labelHeight + 'mm' }"
-                @dragover.prevent="printDragTarget = index"
-                @dragleave.prevent="printDragTarget = null"
-                @drop="onPrintDrop($event, index)"
-              >
-                <div class="print-border-overlay" :style="getSlotBorderStyle(index)"></div>
-                <!-- A place can name an entry that is gone until syncPrintGrid clears it -->
-                <LabelPreview
-                  v-if="hasLabelAt(index)"
-                  :label="getLabelByOccurrenceId(labelId)"
-                  :width="labelWidth"
-                  :height="labelHeight"
-                  :scale="printZoom"
-                  :material="labelMaterial"
-                  :printMode="true"
-                  :darkRoom="darkRoom"
-                  draggable="true"
-                  @dragstart="onPrintDragStart($event, labelId, index)"
-                  @dragend="onPrintDragEnd"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <aside class="print-preview-sidebar right-sidebar no-print" v-if="previewMode" aria-labelledby="print-settings-title">
-      <div class="print-settings">
-        <h2 id="print-settings-title">Print Settings</h2>
-
-        <div class="setting-group-vertical">
-          <label>Paper Format</label>
-          <CustomSelect
-            v-model="printFormat"
-            :options="paperFormatOptions"
-          />
-        </div>
-
-        <div class="setting-group-vertical">
-          <label>Printer Hardware Top Margin (mm)</label>
-          <small>Shift labels down if your printer cuts them off.</small>
-          <NumberStepper aria-label="Printer Hardware Top Margin (mm)" v-model="printOffsetY" :min="0" :max="50" :defaultVal="0" />
-        </div>
-      </div>
-
-      <div class="print-actions-bottom">
-        <AlertBox v-if="unplacedPrintCount > 0" type="error" class="print-overflow-warning">
-          {{ unplacedText }} fit on the sheet and won't be printed.
-          Untick labels, or choose a bigger <strong>Paper Format</strong>.
-        </AlertBox>
-        <AlertBox type="warning" class="paper-format-reminder">
-          Please ensure your browser's print dialog is manually set to <strong>{{ printFormatName }}</strong> to match your preview.
-        </AlertBox>
-        <button type="button" @click="printLabels" class="primary print-now-btn">
-          <Icon icon="mdi:printer" /> Print
-        </button>
-        <button type="button" @click="previewMode = false" class="secondary exit-preview-btn">
-          Cancel
-        </button>
-      </div>
-    </aside>
-  </div>
-</template>
-
 <script setup>
 import { Icon } from '@iconify/vue'
 import { useStore } from '../composables/useStore.js'
@@ -171,7 +7,7 @@ import CustomSelect from './CustomSelect.vue'
 import NumberStepper from './NumberStepper.vue'
 import CustomCheckbox from './CustomCheckbox.vue'
 import AlertBox from './AlertBox.vue'
-import { computed, watchEffect, onMounted, onUnmounted } from 'vue'
+import { computed, watchEffect, onMounted, onUnmounted, useTemplateRef } from 'vue'
 import { paperFormat } from '../utils/printGrid.js'
 
 import { isEmoji } from '../utils/emojiUtils.js'
@@ -196,9 +32,10 @@ const {
   printLabels
 } = useStore()
 
+const previewContentRef = useTemplateRef('previewContentRef')
+const paperSheetRef = useTemplateRef('paperSheetRef')
+
 const {
-  previewContentRef,
-  paperSheetRef,
   printDragTarget,
   selectedPrintSlots,
   printSelectionBox,
@@ -207,7 +44,7 @@ const {
   onPrintDragEnd,
   startPanOrSelect,
   handleZoom
-} = usePrintCanvas()
+} = usePrintCanvas({ previewContentRef, paperSheetRef })
 
 const paperFormatOptions = [
   { value: 'A4', label: 'A4 (Portrait)' },
@@ -309,6 +146,170 @@ const toggleGroupSelection = (group) => {
 }
 </script>
 
+<template>
+  <div id="print-area">
+    <aside v-if="previewMode" class="print-preview-sidebar no-print" aria-labelledby="print-labels-title">
+      <h2 id="print-labels-title">Labels to Print</h2>
+
+      <div class="setting-group-vertical checklist-panel">
+        <div class="labels-checklist">
+          <div v-for="group in groupedChecklistItems" :key="group.id" class="checklist-group">
+            <div class="checklist-group-header">
+              <CustomCheckbox
+                :model-value="isGroupFullySelected(group)"
+                :indeterminate="isGroupPartiallySelected(group)"
+                @update:model-value="toggleGroupSelection(group)"
+              >
+                {{ group.category }}
+              </CustomCheckbox>
+            </div>
+
+            <div class="tree-children">
+              <!-- Vertical main branch -->
+              <div class="tree-branch"></div>
+
+              <div v-for="item in group.items" :key="item.id" class="checklist-item">
+                <!-- Horizontal sub-branch -->
+                <div class="tree-twig"></div>
+
+                <CustomCheckbox v-model="selectedPrintIds" :value="item.id" class="checklist-checkbox">
+                  <div class="checklist-row">
+                    <span class="checklist-name">
+                      <Icon v-if="item.label.icon && !isEmoji(item.label.icon)" :icon="item.label.icon" class="checklist-icon" />
+                      <span v-else-if="item.label.icon && isEmoji(item.label.icon)" class="checklist-icon">{{ item.label.icon }}</span>
+                      <span class="checklist-text">{{ item.label.text || 'Unnamed' }}</span>
+                    </span>
+                    <span v-if="item.hint" class="checklist-hint">
+                      {{ item.hint }}
+                    </span>
+                  </div>
+                </CustomCheckbox>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- The mouse moves, zooms and selects on the canvas; Space + drag is handled in usePrintCanvas.js -->
+    <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
+    <div
+      ref="previewContentRef"
+      class="print-preview-content"
+      role="region"
+      aria-label="Print sheet"
+      @wheel.prevent="handleZoom"
+      @mousedown="startPanOrSelect"
+    >
+      <div class="canvas-infinite-space">
+        <div
+          class="paper-zoom-wrapper"
+          :style="{
+            width: `calc(${paperDimensions.w}mm * ${printZoom})`,
+            height: `calc(${paperDimensions.h}mm * ${printZoom})`
+          }"
+        >
+          <div
+            ref="paperSheetRef"
+            class="paper-sheet"
+            :class="['format-' + printFormat, 'sheet-material-' + labelMaterial]"
+            :style="{
+              transform: `scale(${printZoom})`,
+              backgroundSize: `${labelWidth}mm ${labelHeight}mm`,
+              backgroundPosition: `5mm calc(5mm + ${printOffsetY}mm)`
+            }"
+          >
+            <div
+              v-if="printSelectionBox"
+              class="print-selection-box no-print"
+              :style="{
+                left: printSelectionBox.x + 'px',
+                top: printSelectionBox.y + 'px',
+                width: printSelectionBox.w + 'px',
+                height: printSelectionBox.h + 'px'
+              }"
+            ></div>
+
+            <div
+              class="label-grid"
+              :style="{
+                marginTop: printOffsetY + 'mm',
+                gridTemplateColumns: `repeat(${cols}, ${labelWidth}mm)`,
+                gridAutoRows: `${labelHeight}mm`
+              }"
+            >
+              <!-- A place only takes a label that is dropped on it -->
+              <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
+              <div
+                v-for="(labelId, index) in printGrid.slice(0, totalPrintSlots)"
+                :key="'slot-' + index"
+                class="print-grid-slot"
+                :class="{ 'is-drag-over': printDragTarget === index, 'is-selected': selectedPrintSlots.has(index) }"
+                :style="{ width: labelWidth + 'mm', height: labelHeight + 'mm' }"
+                @dragover.prevent="printDragTarget = index"
+                @dragleave.prevent="printDragTarget = null"
+                @drop="onPrintDrop($event, index)"
+              >
+                <div class="print-border-overlay" :style="getSlotBorderStyle(index)"></div>
+                <!-- A place can name an entry that is gone until syncPrintGrid clears it -->
+                <LabelPreview
+                  v-if="hasLabelAt(index)"
+                  :label="getLabelByOccurrenceId(labelId)"
+                  :width="labelWidth"
+                  :height="labelHeight"
+                  :scale="printZoom"
+                  :material="labelMaterial"
+                  print-mode
+                  :dark-room="darkRoom"
+                  draggable="true"
+                  @dragstart="onPrintDragStart($event, labelId, index)"
+                  @dragend="onPrintDragEnd"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside v-if="previewMode" class="print-preview-sidebar right-sidebar no-print" aria-labelledby="print-settings-title">
+      <div class="print-settings">
+        <h2 id="print-settings-title">Print Settings</h2>
+
+        <div class="setting-group-vertical">
+          <label>Paper Format</label>
+          <CustomSelect
+            v-model="printFormat"
+            :options="paperFormatOptions"
+          />
+        </div>
+
+        <div class="setting-group-vertical">
+          <label>Printer Hardware Top Margin (mm)</label>
+          <small>Shift labels down if your printer cuts them off.</small>
+          <NumberStepper v-model="printOffsetY" aria-label="Printer Hardware Top Margin (mm)" :min="0" :max="50" :default-val="0" />
+        </div>
+      </div>
+
+      <div class="print-actions-bottom">
+        <AlertBox v-if="unplacedPrintCount > 0" type="error" class="print-overflow-warning">
+          {{ unplacedText }} fit on the sheet and won't be printed.
+          Untick labels, or choose a bigger <strong>Paper Format</strong>.
+        </AlertBox>
+        <AlertBox type="warning" class="paper-format-reminder">
+          Please ensure your browser's print dialog is manually set to <strong>{{ printFormatName }}</strong> to match your preview.
+        </AlertBox>
+        <button type="button" class="primary print-now-btn" @click="printLabels">
+          <Icon icon="mdi:printer" /> Print
+        </button>
+        <button type="button" class="secondary exit-preview-btn" @click="previewMode = false">
+          Cancel
+        </button>
+      </div>
+    </aside>
+  </div>
+</template>
+
 <!-- Unscoped on purpose: these rules also style child components.
      The rules for printing are in src/assets/print.css. -->
 <style>
@@ -320,7 +321,7 @@ const toggleGroupSelection = (group) => {
   left: 0;
   width: 100%;
   height: calc(100vh - 76px);
-  background: rgba(15, 23, 42, 0.98);
+  background: color-mix(in srgb, var(--slate-900) 98%, transparent);
   z-index: 40;
   transform: translateY(-120%);
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
@@ -583,15 +584,15 @@ const toggleGroupSelection = (group) => {
   break-inside: avoid;
 }
 .print-grid-slot.is-drag-over {
-  background: rgba(16, 185, 129, 0.2);
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
   outline: 2px solid var(--primary);
   outline-offset: -2px;
 }
 
 .print-grid-slot.is-selected {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid var(--blue-500);
   outline-offset: -2px;
-  background: rgba(59, 130, 246, 0.15);
+  background: color-mix(in srgb, var(--blue-500) 15%, transparent);
 }
 
 /* The cut lines of a label (borders set per place in PrintWorkspace.vue) */
@@ -605,8 +606,8 @@ const toggleGroupSelection = (group) => {
 
 .print-selection-box {
   position: absolute;
-  background: rgba(59, 130, 246, 0.2);
-  border: 1px solid #3b82f6;
+  background: color-mix(in srgb, var(--blue-500) 20%, transparent);
+  border: 1px solid var(--blue-500);
   pointer-events: none;
   z-index: 100;
 }

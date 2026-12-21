@@ -1,22 +1,23 @@
-import { computed } from 'vue'
+import { computed, toValue } from 'vue'
 
-// The v-model of CustomCheckbox and CustomSwitch: a boolean, or an array that holds `value` while checked
-export function useCheckedModel(props, emit) {
-  const isChecked = computed(() => {
-    if (Array.isArray(props.modelValue)) {
-      return props.modelValue.includes(props.value)
-    }
-    return !!props.modelValue
-  })
+/**
+ * The checked state of CustomCheckbox and CustomSwitch, whose v-model is a boolean, or an array that holds `value`
+ * while checked.
+ *
+ * @param {import('vue').Ref<boolean | any[]>} model
+ * @param {import('vue').MaybeRefOrGetter<any>} value
+ */
+export function useCheckedModel(model, value) {
+  const isChecked = computed(() => (Array.isArray(model.value) ? model.value.includes(toValue(value)) : !!model.value))
 
   const toggle = () => {
     const checked = !isChecked.value
-    if (!Array.isArray(props.modelValue)) {
-      emit('update:modelValue', checked)
+    if (!Array.isArray(model.value)) {
+      model.value = checked
       return
     }
-    const others = props.modelValue.filter(v => v !== props.value)
-    emit('update:modelValue', checked ? [...others, props.value] : others)
+    const others = model.value.filter(v => v !== toValue(value))
+    model.value = checked ? [...others, toValue(value)] : others
   }
 
   return { isChecked, toggle }

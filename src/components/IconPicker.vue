@@ -1,87 +1,12 @@
-<template>
-  <div class="icon-picker-container" ref="pickerRef">
-    <CustomInput
-      v-model="searchQuery"
-      @focus="onFocus"
-      @click="open"
-      @keydown="onInputKeydown"
-      placeholder="Search icon (e.g. mdi:home or 🚀)"
-      icon="mdi:magnify"
-      aria-label="Search icon"
-      aria-haspopup="dialog"
-      :aria-expanded="String(isOpen)"
-    />
-
-    <Teleport to="body">
-    <div
-      class="picker-dropdown"
-      v-if="isOpen"
-      ref="dropdownRef"
-      :style="dropdownStyle"
-      role="dialog"
-      aria-label="Icon library"
-    >
-      <div class="dropdown-header">
-        <div class="dropdown-title">
-          <span class="header-label">Icon Library</span>
-          <Icon v-if="isSearching" icon="mdi:loading" class="spin-animation searching-icon" />
-        </div>
-        <button type="button" class="close-btn" aria-label="Close" title="Close" @click.prevent="close()">
-          <Icon icon="mdi:close" />
-        </button>
-      </div>
-      <div class="dropdown-content" ref="contentRef">
-        <div v-if="displayedEmojis.length > 0">
-          <div class="section-headline">{{ searchQuery && searchQuery.length > 1 ? 'Matching Emojis' : 'Emojis' }}</div>
-          <div class="icon-grid emoji-grid">
-            <button
-              v-for="emoji in displayedEmojis"
-              :key="emoji"
-              type="button"
-              class="icon-cell emoji-cell"
-              :aria-label="emoji"
-              @click.prevent="selectIcon(emoji)"
-            >
-              {{ emoji }}
-            </button>
-          </div>
-        </div>
-
-        <div class="section-headline mt-3">Iconify Icons</div>
-        <div v-if="iconifyResults.length === 0 && !isSearching" class="empty-state">
-          Type to search icons (e.g. 'home', 'arrow', 'user')...
-        </div>
-        <div v-else class="icon-grid">
-          <button
-            v-for="icon in iconifyResults"
-            :key="icon"
-            type="button"
-            class="icon-cell"
-            :title="icon"
-            :aria-label="icon"
-            @click.prevent="selectIcon(icon)"
-          >
-            <Icon :icon="icon" />
-          </button>
-        </div>
-      </div>
-    </div>
-    </Teleport>
-  </div>
-</template>
-
 <script setup>
 import { Icon } from '@iconify/vue'
 import CustomInput from './CustomInput.vue'
-import { ref, watch, onBeforeUnmount } from 'vue'
+import { ref, shallowRef, watch, onBeforeUnmount, useTemplateRef } from 'vue'
 import Fuse from 'fuse.js'
 import { isEmoji, emojify, searchEmojis } from '../utils/emojiUtils.js'
 import { usePopover } from './popover/usePopover.js'
 
-const props = defineProps({
-  modelValue: { type: String, default: '' }
-})
-const emit = defineEmits(['update:modelValue'])
+const model = defineModel({ type: String, default: '' })
 
 // Waits this long after the last key before it searches
 const SEARCH_DELAY_MS = 500
@@ -93,19 +18,19 @@ const ICONIFY_LIMIT = 100
 const DROPDOWN_MAX_HEIGHT = 440
 const DROPDOWN_GAP = 4
 
-const pickerRef = ref(null)
-const dropdownRef = ref(null)
-const contentRef = ref(null)
+const pickerRef = useTemplateRef('pickerRef')
+const dropdownRef = useTemplateRef('dropdownRef')
+const contentRef = useTemplateRef('contentRef')
 // The first icon; a watcher below takes over later ones
-// eslint-disable-next-line vue/no-setup-props-reactivity-loss
-const searchQuery = ref(props.modelValue ?? '')
+// eslint-disable-next-line vue/no-ref-object-reactivity-loss
+const searchQuery = ref(model.value ?? '')
 const isSearching = ref(false)
 const popularIcons = [
   'mdi:home', 'mdi:lock', 'mdi:settings', 'mdi:account', 'mdi:camera',
   'mdi:heart', 'mdi:star', 'mdi:check', 'mdi:close', 'mdi:menu',
   'mdi:magnify', 'mdi:power', 'mdi:play', 'mdi:pause', 'mdi:stop', 'mdi:lightbulb'
 ]
-const iconifyResults = ref([...popularIcons])
+const iconifyResults = shallowRef([...popularIcons])
 
 const popularIconsFuse = new Fuse(popularIcons, {
   threshold: 0.4,
@@ -117,7 +42,7 @@ const popularEmojis = [
   '❤️','💔','💯','✅','❌','🛑','⚠️','🚀','🛸','🚗','🏠','💻','📱','⌨️','🖱️','🎧',
   '🎮','🎵','🍔','🍕','☕','🍺','🎉','🎁','📅','⏰','💡','🔋','⚙️','🔧','🔒','🔓'
 ]
-const displayedEmojis = ref([...popularEmojis])
+const displayedEmojis = shallowRef([...popularEmojis])
 
 const emojiFuse = new Fuse(searchEmojis(''), {
   keys: ['name'],
@@ -153,7 +78,7 @@ const {
     focusFromClose = false
     cancelSearch()
     resetResults()
-    setQuerySilently(props.modelValue)
+    setQuerySilently(model.value)
   }
 })
 
@@ -230,7 +155,7 @@ const setQuerySilently = (value) => {
   searchQuery.value = value
 }
 
-watch(() => props.modelValue, (newVal) => {
+watch(model, (newVal) => {
   // Another label was selected, or undo: show its icon without opening the list
   if ((newVal ?? '') !== searchQuery.value) setQuerySilently(newVal)
 })
@@ -245,7 +170,7 @@ watch(searchQuery, (newVal) => {
   cancelSearch()
 
   if (!newVal) {
-    emit('update:modelValue', '')
+    model.value = ''
     resetResults()
     return
   }
@@ -253,7 +178,7 @@ watch(searchQuery, (newVal) => {
   // Auto-resolve emoji shortcodes like :traffic_light:
   const emojified = emojify(newVal)
   if (emojified !== newVal && isEmoji(emojified)) {
-    emit('update:modelValue', emojified)
+    model.value = emojified
     setQuerySilently(emojified)
     return
   }
@@ -262,8 +187,8 @@ watch(searchQuery, (newVal) => {
   const cleanVal = newVal.replace(/^:/, '').replace(/:$/, '')
 
   // Only a full icon name (mdi:lock) or an emoji becomes the icon; a search text like "lamp" doesn't.
-  if (isEmoji(newVal)) emit('update:modelValue', newVal)
-  else if (isIconName(cleanVal)) emit('update:modelValue', cleanVal)
+  if (isEmoji(newVal)) model.value = newVal
+  else if (isIconName(cleanVal)) model.value = cleanVal
 
   if (cleanVal.length > 1 && !isEmoji(cleanVal)) {
     searchTimeout = setTimeout(() => searchIconify(cleanVal), SEARCH_DELAY_MS)
@@ -275,7 +200,7 @@ watch(searchQuery, (newVal) => {
 const selectIcon = (iconStr) => {
   close()
   setQuerySilently(iconStr)
-  emit('update:modelValue', iconStr)
+  model.value = iconStr
 }
 
 // Arrow Down goes from the field into the list, where Tab moves on
@@ -286,11 +211,83 @@ const onInputKeydown = (e) => {
     open()
     return
   }
-  dropdownRef.value?.querySelector('.icon-cell')?.focus()
+  /** @type {HTMLElement} */ (dropdownRef.value?.querySelector('.icon-cell'))?.focus()
 }
 
 onBeforeUnmount(cancelSearch)
 </script>
+
+<template>
+  <div ref="pickerRef" class="icon-picker-container">
+    <CustomInput
+      v-model="searchQuery"
+      placeholder="Search icon (e.g. mdi:home or 🚀)"
+      icon="mdi:magnify"
+      aria-label="Search icon"
+      aria-haspopup="dialog"
+      :aria-expanded="String(isOpen)"
+      @focus="onFocus"
+      @click="open"
+      @keydown="onInputKeydown"
+    />
+
+    <Teleport to="body">
+    <div
+      v-if="isOpen"
+      ref="dropdownRef"
+      class="picker-dropdown"
+      :style="dropdownStyle"
+      role="dialog"
+      aria-label="Icon library"
+    >
+      <div class="dropdown-header">
+        <div class="dropdown-title">
+          <span class="header-label">Icon Library</span>
+          <Icon v-if="isSearching" icon="mdi:loading" class="spin-animation searching-icon" />
+        </div>
+        <button type="button" class="close-btn" aria-label="Close" title="Close" @click.prevent="close()">
+          <Icon icon="mdi:close" />
+        </button>
+      </div>
+      <div ref="contentRef" class="dropdown-content">
+        <div v-if="displayedEmojis.length > 0">
+          <div class="section-headline">{{ searchQuery && searchQuery.length > 1 ? 'Matching Emojis' : 'Emojis' }}</div>
+          <div class="icon-grid emoji-grid">
+            <button
+              v-for="emoji in displayedEmojis"
+              :key="emoji"
+              type="button"
+              class="icon-cell emoji-cell"
+              :aria-label="emoji"
+              @click.prevent="selectIcon(emoji)"
+            >
+              {{ emoji }}
+            </button>
+          </div>
+        </div>
+
+        <div class="section-headline mt-3">Iconify Icons</div>
+        <div v-if="iconifyResults.length === 0 && !isSearching" class="empty-state">
+          Type to search icons (e.g. 'home', 'arrow', 'user')...
+        </div>
+        <div v-else class="icon-grid">
+          <button
+            v-for="icon in iconifyResults"
+            :key="icon"
+            type="button"
+            class="icon-cell"
+            :title="icon"
+            :aria-label="icon"
+            @click.prevent="selectIcon(icon)"
+          >
+            <Icon :icon="icon" />
+          </button>
+        </div>
+      </div>
+    </div>
+    </Teleport>
+  </div>
+</template>
 
 <style scoped>
 .icon-picker-container {

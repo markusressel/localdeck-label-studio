@@ -1,5 +1,68 @@
+<script setup>
+import { computed, ref, onMounted, onUnmounted, useTemplateRef } from 'vue'
+import { Icon } from '@iconify/vue'
+import { useStore } from '../composables/useStore.js'
+import ColorPicker from './ColorPicker.vue'
+import CustomSwitch from './CustomSwitch.vue'
+import DragHandle from './DragHandle.vue'
+import LabelEditor from './LabelEditor.vue'
+import NumberStepper from './NumberStepper.vue'
+import CustomSelect from './CustomSelect.vue'
+
+const {
+  globalTextSize,
+  globalTextColor,
+  globalIconSize,
+  globalIconColor,
+  globalIconFlatten,
+  globalBackgroundColor,
+  labelWidth,
+  labelHeight,
+  labelMaterial,
+  matrixWidth,
+  matrixHeight,
+  selectedId,
+  labelsById,
+  duplicateSelected,
+  removeSelected,
+  globalPanelHeight
+} = useStore()
+
+const MATERIAL_OPTIONS = [
+  { value: 'transparent', label: 'Transparent Film' },
+  { value: 'thin-paper', label: 'Thin Paper' },
+  { value: 'thick-paper', label: 'Thick Paper' }
+]
+
+const selectedLabel = computed(() => (selectedId.value && labelsById.value.get(selectedId.value)) || null)
+
+// Project Settings keeps at least this much; Edit Label below keeps the rest,
+// at least DETAIL_MIN_SPACE with the gaps and the drag handle
+const MIN_PANEL_HEIGHT = 150
+const DETAIL_MIN_SPACE = 180
+const sidebarRef = useTemplateRef('sidebarRef')
+const sidebarHeight = ref(window.innerHeight)
+const clampPanelHeight = (h) => Math.max(MIN_PANEL_HEIGHT, Math.min(h, sidebarHeight.value - DETAIL_MIN_SPACE))
+
+// Follows the window: a saved height that no longer fits is shown smaller
+const shownGlobalPanelHeight = computed(() => clampPanelHeight(globalPanelHeight.value))
+
+let sidebarObserver = null
+onMounted(() => {
+  const measure = () => { if (sidebarRef.value) sidebarHeight.value = sidebarRef.value.clientHeight }
+  measure()
+  sidebarObserver = new ResizeObserver(measure)
+  sidebarObserver.observe(sidebarRef.value)
+})
+onUnmounted(() => sidebarObserver?.disconnect())
+
+const onResize = (delta) => {
+  globalPanelHeight.value = clampPanelHeight(shownGlobalPanelHeight.value + delta)
+}
+</script>
+
 <template>
-  <aside class="sidebar-section" ref="sidebarRef">
+  <aside ref="sidebarRef" class="sidebar-section">
     <div class="editor-panel global-panel" :style="{ flex: selectedLabel ? `0 0 ${shownGlobalPanelHeight}px` : '1' }">
       <div class="panel-header">
         <h2>Project Settings</h2>
@@ -16,11 +79,11 @@
             <div class="control-row">
               <div class="control-group half">
                 <label>Width (mm)</label>
-                <NumberStepper aria-label="Width (mm)" v-model="labelWidth" :min="1" :max="100" :step="0.1" />
+                <NumberStepper v-model="labelWidth" aria-label="Width (mm)" :min="1" :max="100" :step="0.1" />
               </div>
               <div class="control-group half">
                 <label>Height (mm)</label>
-                <NumberStepper aria-label="Height (mm)" v-model="labelHeight" :min="1" :max="100" :step="0.1" />
+                <NumberStepper v-model="labelHeight" aria-label="Height (mm)" :min="1" :max="100" :step="0.1" />
               </div>
             </div>
             <div class="control-row mt-2">
@@ -28,11 +91,7 @@
                 <label>Material</label>
                 <CustomSelect 
                   v-model="labelMaterial" 
-                  :options="[
-                    { value: 'transparent', label: 'Transparent Film' },
-                    { value: 'thin-paper', label: 'Thin Paper' },
-                    { value: 'thick-paper', label: 'Thick Paper' }
-                  ]"
+                  :options="MATERIAL_OPTIONS"
                 />
               </div>
             </div>
@@ -48,7 +107,7 @@
             <div class="control-row mt-2">
               <div class="control-group half">
                 <label>Text Size (px)</label>
-                <NumberStepper aria-label="Text Size (px)" v-model="globalTextSize" :min="6" :max="32" :step="1" :defaultVal="10" />
+                <NumberStepper v-model="globalTextSize" aria-label="Text Size (px)" :min="6" :max="32" :step="1" :default-val="10" />
               </div>
               <div class="control-group half">
                 <label>Text Color</label>
@@ -59,7 +118,7 @@
             <div class="control-row mt-2">
               <div class="control-group half">
                 <label>Icon Size (px)</label>
-                <NumberStepper aria-label="Icon Size (px)" v-model="globalIconSize" :min="10" :max="64" :step="1" :defaultVal="24" />
+                <NumberStepper v-model="globalIconSize" aria-label="Icon Size (px)" :min="10" :max="64" :step="1" :default-val="24" />
               </div>
               <div class="control-group half">
                 <label>Icon Color</label>
@@ -92,11 +151,11 @@
             <div class="control-row">
               <div class="control-group half">
                 <label>Grid Columns</label>
-                <NumberStepper aria-label="Grid Columns" v-model="matrixWidth" :min="1" :max="24" :step="1" />
+                <NumberStepper v-model="matrixWidth" aria-label="Grid Columns" :min="1" :max="24" :step="1" />
               </div>
               <div class="control-group half">
                 <label>Grid Rows</label>
-                <NumberStepper aria-label="Grid Rows" v-model="matrixHeight" :min="1" :max="24" :step="1" />
+                <NumberStepper v-model="matrixHeight" aria-label="Grid Rows" :min="1" :max="24" :step="1" />
               </div>
             </div>
             
@@ -107,11 +166,11 @@
     </div>
     <DragHandle v-if="selectedLabel" @resize="onResize" />
 
-    <div class="editor-panel detail-panel" v-if="selectedLabel">
+    <div v-if="selectedLabel" class="editor-panel detail-panel">
       <div class="panel-header">
         <h2>Edit Label</h2>
         <div class="panel-actions">
-          <button type="button" class="icon-btn" @click="duplicateSelected" title="Duplicate Label" aria-label="Duplicate Label">
+          <button type="button" class="icon-btn" title="Duplicate Label" aria-label="Duplicate Label" @click="duplicateSelected">
             <Icon icon="mdi:content-copy" />
           </button>
         </div>
@@ -119,7 +178,7 @@
       
       <div class="panel-content">
         <div class="panel-body">
-          <LabelEditor :label="selectedLabel" :key="selectedLabel.id" />
+          <LabelEditor :key="selectedLabel.id" :label="selectedLabel" />
           
           <div class="delete-row">
             <button type="button" class="primary delete-label-btn" @click="removeSelected">
@@ -130,69 +189,12 @@
       </div>
     </div>
     
-    <div class="empty-state detail-panel" v-else>
+    <div v-else class="empty-state detail-panel">
       <Icon icon="mdi:cursor-default-click-outline" />
       <p>Select a label to edit its properties.</p>
     </div>
   </aside>
 </template>
-
-<script setup>
-import { computed, ref, onMounted, onUnmounted } from 'vue'
-import { Icon } from '@iconify/vue'
-import { useStore } from '../composables/useStore.js'
-import ColorPicker from './ColorPicker.vue'
-import CustomSwitch from './CustomSwitch.vue'
-import DragHandle from './DragHandle.vue'
-import LabelEditor from './LabelEditor.vue'
-import NumberStepper from './NumberStepper.vue'
-import CustomSelect from './CustomSelect.vue'
-
-const {
-  globalTextSize,
-  globalTextColor,
-  globalIconSize,
-  globalIconColor,
-  globalIconFlatten,
-  globalBackgroundColor,
-  labelWidth,
-  labelHeight,
-  labelMaterial,
-  matrixWidth,
-  matrixHeight,
-  selectedId,
-  labelsById,
-  duplicateSelected,
-  removeSelected,
-  globalPanelHeight
-} = useStore()
-
-const selectedLabel = computed(() => (selectedId.value && labelsById.value.get(selectedId.value)) || null)
-
-// Project Settings keeps at least this much; Edit Label below keeps the rest,
-// at least DETAIL_MIN_SPACE with the gaps and the drag handle
-const MIN_PANEL_HEIGHT = 150
-const DETAIL_MIN_SPACE = 180
-const sidebarRef = ref(null)
-const sidebarHeight = ref(window.innerHeight)
-const clampPanelHeight = (h) => Math.max(MIN_PANEL_HEIGHT, Math.min(h, sidebarHeight.value - DETAIL_MIN_SPACE))
-
-// Follows the window: a saved height that no longer fits is shown smaller
-const shownGlobalPanelHeight = computed(() => clampPanelHeight(globalPanelHeight.value))
-
-let sidebarObserver = null
-onMounted(() => {
-  const measure = () => { if (sidebarRef.value) sidebarHeight.value = sidebarRef.value.clientHeight }
-  measure()
-  sidebarObserver = new ResizeObserver(measure)
-  sidebarObserver.observe(sidebarRef.value)
-})
-onUnmounted(() => sidebarObserver?.disconnect())
-
-const onResize = (delta) => {
-  globalPanelHeight.value = clampPanelHeight(shownGlobalPanelHeight.value + delta)
-}
-</script>
 
 <style scoped>
 .sidebar-section {

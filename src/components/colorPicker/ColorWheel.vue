@@ -1,18 +1,10 @@
-<template>
-  <div class="color-circle" ref="circleRef" @pointerdown="start">
-    <div class="color-circle-saturation"></div>
-    <div class="color-circle-value" :style="{ opacity: 1 - (value / 100) }"></div>
-    <div class="circle-pointer" :style="pointerStyle"></div>
-  </div>
-</template>
-
 <script setup>
-import { ref, computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { usePointerDrag } from './usePointerDrag.js'
 
 // The hue/saturation circle of the ColorPicker: the angle is the hue, the distance from the
 // middle the saturation. It is drawn at the current value (brightness).
-const props = defineProps({
+const { hue, saturation, value, color } = defineProps({
   hue: { type: Number, required: true },
   saturation: { type: Number, required: true },
   value: { type: Number, required: true },
@@ -22,16 +14,16 @@ const props = defineProps({
 
 const emit = defineEmits(['change'])
 
-const circleRef = ref(null)
+const circleRef = useTemplateRef('circleRef')
 
 const pointerStyle = computed(() => {
   // Hue 0 (red) is at the top
-  const angle = (props.hue - 90) * (Math.PI / 180)
-  const radiusPercent = props.saturation / 100 * 50
+  const angle = (hue - 90) * (Math.PI / 180)
+  const radiusPercent = saturation / 100 * 50
   return {
     left: (50 + radiusPercent * Math.cos(angle)) + '%',
     top: (50 + radiusPercent * Math.sin(angle)) + '%',
-    backgroundColor: props.color
+    backgroundColor: color
   }
 })
 
@@ -45,6 +37,14 @@ const { start } = usePointerDrag((e) => {
   emit('change', { h: hue, s: saturation })
 })
 </script>
+
+<template>
+  <div ref="circleRef" class="color-circle" @pointerdown="start">
+    <div class="color-circle-saturation"></div>
+    <div class="color-circle-value" :style="{ opacity: 1 - (value / 100) }"></div>
+    <div class="circle-pointer" :style="pointerStyle"></div>
+  </div>
+</template>
 
 <style scoped>
 .color-circle {

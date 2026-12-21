@@ -1,42 +1,54 @@
-<!-- eslint-disable vuejs-accessibility/form-control-has-label -- the label comes from the parent, in $attrs; eslint.config.js checks it there -->
-<template>
-  <div class="custom-input-wrapper" :class="{ 'has-icon': !!icon }">
-    <Icon v-if="icon && !multiline" :icon="icon" class="input-icon" />
-    <textarea 
-      v-if="multiline"
-      class="custom-input"
-      :value="modelValue"
-      @input="onInput"
-      v-bind="$attrs"
-    ></textarea>
-    <input 
-      v-else
-      type="text"
-      class="custom-input"
-      :value="modelValue"
-      @input="onInput"
-      v-bind="$attrs"
-    />
-  </div>
-</template>
-
 <script setup>
+import { useTemplateRef } from 'vue'
 import { Icon } from '@iconify/vue'
 
 defineOptions({
   inheritAttrs: false
 })
 
+const model = defineModel({
+  type: /** @type {import('vue').PropType<string | number>} */ ([String, Number]),
+  default: ''
+})
+
 defineProps({
-  modelValue: { type: [String, Number], default: '' },
   multiline: { type: Boolean, default: false },
   icon: { type: String, default: null }
 })
 
-const emit = defineEmits(['update:modelValue'])
 
-const onInput = (e) => emit('update:modelValue', e.target.value)
+const fieldRef = useTemplateRef('fieldRef')
+
+defineExpose({
+  /** Puts the cursor into the field and selects its text. */
+  select: () => {
+    fieldRef.value?.focus()
+    fieldRef.value?.select()
+  }
+})
 </script>
+
+<!-- eslint-disable vuejs-accessibility/form-control-has-label -- the label comes from the parent, in $attrs; eslint.config.js checks it there -->
+<template>
+  <div class="custom-input-wrapper" :class="{ 'has-icon': !!icon }">
+    <Icon v-if="icon && !multiline" :icon="icon" class="input-icon" />
+    <textarea 
+      v-if="multiline"
+      ref="fieldRef"
+      v-model="model"
+      class="custom-input"
+      v-bind="$attrs"
+    ></textarea>
+    <input 
+      v-else
+      ref="fieldRef"
+      v-model="model"
+      type="text"
+      class="custom-input"
+      v-bind="$attrs"
+    />
+  </div>
+</template>
 
 <style scoped>
 .custom-input-wrapper {
@@ -72,7 +84,7 @@ const onInput = (e) => emit('update:modelValue', e.target.value)
 .custom-input:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 20%, transparent);
   background: rgba(0,0,0,0.25);
 }
 

@@ -1,19 +1,3 @@
-<!-- eslint-disable vuejs-accessibility/no-static-element-interactions -- a separator that takes the focus is a control, which the rule doesn't know -->
-<template>
-  <div
-    class="sidebar-resizer"
-    :class="{ 'is-resizing': isResizing }"
-    role="separator"
-    aria-orientation="horizontal"
-    tabindex="0"
-    @mousedown.prevent="startResize"
-    @dblclick="emit('reset')"
-    @keydown="onKeydown"
-  >
-    <div class="resizer-line"></div>
-  </div>
-</template>
-
 <script setup>
 import { ref, onUnmounted } from 'vue'
 
@@ -63,6 +47,22 @@ const onKeydown = (e) => {
 // Removed in the middle of a drag: also give the page its cursor back
 onUnmounted(stopResize)
 </script>
+
+<!-- eslint-disable vuejs-accessibility/no-static-element-interactions -- a separator that takes the focus is a control, which the rule doesn't know -->
+<template>
+  <div
+    class="sidebar-resizer"
+    :class="{ 'is-resizing': isResizing }"
+    role="separator"
+    aria-orientation="horizontal"
+    tabindex="0"
+    @mousedown.prevent="startResize"
+    @dblclick="emit('reset')"
+    @keydown="onKeydown"
+  >
+    <div class="resizer-line"></div>
+  </div>
+</template>
 
 <style scoped>
 .sidebar-resizer {

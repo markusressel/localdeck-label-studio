@@ -1,4 +1,4 @@
-import { ref, reactive, nextTick, onBeforeUnmount } from 'vue'
+import { ref, nextTick, onBeforeUnmount } from 'vue'
 
 // Space kept free between a popover and the window edge
 const VIEWPORT_MARGIN = 8
@@ -38,8 +38,8 @@ export function usePopover({
   const isOpen = ref(false)
   const placedAbove = ref(false)
   // --arrow-x points an arrow of the popover at the middle of the anchor
-  /** @type {import('vue').CSSProperties & { '--arrow-x': string }} */
-  const style = reactive({ top: '0px', left: '0px', maxHeight: 'none', '--arrow-x': '50%' })
+  /** @type {import('vue').Ref<import('vue').CSSProperties & { '--arrow-x': string }>} */
+  const style = ref({ top: '0px', left: '0px', maxHeight: 'none', '--arrow-x': '50%' })
 
   const updatePosition = () => {
     const anchorEl = anchorRef.value
@@ -50,7 +50,7 @@ export function usePopover({
     // The full height: what is shown plus what the scrolling part hides
     const height = Math.min(maxHeight, popover.offsetHeight + content.scrollHeight - content.clientHeight)
     const width = matchWidth ? anchor.width : popover.offsetWidth
-    if (matchWidth) style.width = width + 'px'
+    if (matchWidth) style.value.width = width + 'px'
 
     const spaceBelow = window.innerHeight - anchor.bottom - gap - VIEWPORT_MARGIN
     const spaceAbove = anchor.top - gap - VIEWPORT_MARGIN
@@ -58,14 +58,14 @@ export function usePopover({
     const space = Math.max(0, placedAbove.value ? spaceAbove : spaceBelow)
     const shownHeight = Math.min(height, space)
 
-    style.maxHeight = Math.min(space, maxHeight) + 'px'
-    style.top = (placedAbove.value ? anchor.top - gap - shownHeight : anchor.bottom + gap) + 'px'
+    style.value.maxHeight = Math.min(space, maxHeight) + 'px'
+    style.value.top = (placedAbove.value ? anchor.top - gap - shownHeight : anchor.bottom + gap) + 'px'
 
     const center = anchor.left + anchor.width / 2
     const preferredLeft = align === 'center' ? center - width / 2 : anchor.left
     const left = Math.max(VIEWPORT_MARGIN, Math.min(preferredLeft, window.innerWidth - VIEWPORT_MARGIN - width))
-    style.left = left + 'px'
-    style['--arrow-x'] = (center - left) + 'px'
+    style.value.left = left + 'px'
+    style.value['--arrow-x'] = (center - left) + 'px'
   }
 
   const isInside = (target) =>
