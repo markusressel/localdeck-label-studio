@@ -14,6 +14,11 @@ const ICONIFY_LIMIT = 100
 
 const FUZZY = { threshold: 0.4, distance: 100 }
 
+/**
+ * @param {string} query
+ * @param {AbortSignal} signal
+ * @returns {Promise<string[]>}
+ */
 const fetchIconNames = async (query, signal) => {
   const res = await fetch(
     `https://api.iconify.design/search?query=${encodeURIComponent(query)}&limit=${ICONIFY_LIMIT}`,
@@ -41,8 +46,13 @@ export function useIconSearch() {
   const popularIconsFuse = new Fuse(popularIcons, FUZZY)
   const emojiFuse = new Fuse(searchEmojis(''), { ...FUZZY, keys: ['name'] })
 
-  let timer = null
-  // The running request; an answer to an older one is dropped
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let timer
+  /**
+   * The running request; an answer to an older one is dropped.
+   *
+   * @type {AbortController | null}
+   */
   let controller = null
 
   const cancel = () => {
@@ -58,7 +68,7 @@ export function useIconSearch() {
     icons.value = popularIcons
   }
 
-  const findIcons = async (query) => {
+  const findIcons = async (/** @type {string} */ query) => {
     const request = new AbortController()
     controller = request
     isSearching.value = true
@@ -75,7 +85,7 @@ export function useIconSearch() {
     }
   }
 
-  const run = (query) => {
+  const run = (/** @type {string} */ query) => {
     emojis.value = emojiFuse
       .search(query)
       .map((result) => result.item.emoji)
@@ -90,7 +100,7 @@ export function useIconSearch() {
     findIcons(query)
   }
 
-  const search = (query) => {
+  const search = (/** @type {string} */ query) => {
     if (query.length < MIN_QUERY || isEmoji(query)) {
       reset()
       return

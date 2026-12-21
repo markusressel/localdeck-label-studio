@@ -1,4 +1,5 @@
 <script setup>
+/** @import { Label, LabelStyle } from '../../types.js' */
 import { Icon } from '@iconify/vue'
 import { computed } from 'vue'
 import ColorPicker from '../ColorPicker.vue'
@@ -8,9 +9,9 @@ import ResetOverrideButton from './ResetOverrideButton.vue'
 
 // The label's own icon size, color and shape, or the button that starts them
 const { label, defaults } = defineProps({
-  label: { type: Object, required: true },
+  label: { type: /** @type {import('vue').PropType<Label>} */ (Object), required: true },
   // The project's default style (globalStyle of the store)
-  defaults: { type: Object, required: true },
+  defaults: { type: /** @type {import('vue').PropType<LabelStyle>} */ (Object), required: true },
 })
 
 // A patch with the changed fields of the label

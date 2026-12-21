@@ -1,4 +1,5 @@
 <script setup>
+/** @import { Deck } from '../../types.js' */
 import { computed, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import ConfirmDialog from '../ConfirmDialog.vue'
@@ -8,10 +9,10 @@ const activeDeckId = defineModel('activeDeckId', { type: String, required: true 
 
 const { decks, activeDeck } = defineProps({
   decks: {
-    type: /** @type {import('vue').PropType<{ id: string, name: string }[]>} */ (Array),
+    type: /** @type {import('vue').PropType<Deck[]>} */ (Array),
     required: true,
   },
-  activeDeck: { type: Object, required: true },
+  activeDeck: { type: /** @type {import('vue').PropType<Deck>} */ (Object), required: true },
 })
 
 // add(name), and rename(name) and remove() for the active deck
@@ -20,15 +21,16 @@ const emit = defineEmits(['add', 'rename', 'remove'])
 const deckOptions = computed(() => decks.map((d) => ({ value: d.id, label: d.name })))
 const isLastDeck = computed(() => decks.length <= 1)
 
-// The open dialog: 'add', 'rename', 'delete' or null
+// The open dialog
+/** @type {import('vue').Ref<'add' | 'rename' | 'delete' | null>} */
 const openDialog = ref(null)
 
-const addDeck = (name) => {
+const addDeck = (/** @type {string} */ name) => {
   emit('add', name)
   openDialog.value = null
 }
 
-const renameDeck = (name) => {
+const renameDeck = (/** @type {string} */ name) => {
   emit('rename', name)
   openDialog.value = null
 }

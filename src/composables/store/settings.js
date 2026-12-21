@@ -1,3 +1,5 @@
+/** @import { LabelStyle } from '../../types.js' */
+
 import { ref, computed, watch } from 'vue'
 import { PREVIEW_2D_PRESETS } from '../../utils/projectFormat.js'
 
@@ -20,7 +22,11 @@ export function createSettings() {
   const globalBackgroundColor = ref('transparent')
 
   const zoomLevel = ref(2)
-  // Height of the deck preview panel in px; null fits it to the deck
+  /**
+   * Height of the deck preview panel in px; null fits it to the deck.
+   *
+   * @type {import('vue').Ref<number | null>}
+   */
   const deckPanelHeight = ref(null)
   // Height of the sidebar's Project Settings panel in px, while a label is being edited
   const globalPanelHeight = ref(400)
@@ -45,6 +51,7 @@ export function createSettings() {
   )
 
   // Global defaults that labels inherit from; see utils/labelStyle.js
+  /** @type {import('vue').ComputedRef<LabelStyle>} */
   const globalStyle = computed(() => ({
     textSize: globalTextSize.value,
     textColor: globalTextColor.value,

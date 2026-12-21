@@ -1,4 +1,5 @@
 <script setup>
+/** @import { Rgba } from './colorPicker/colorMath.js' */
 import { ref, watch, computed, useId, useTemplateRef } from 'vue'
 import NumberStepper from './NumberStepper.vue'
 import ColorWheel from './colorPicker/ColorWheel.vue'
@@ -13,30 +14,17 @@ import {
   hsvToRgb,
   cssRgb,
 } from './colorPicker/colorMath.js'
+import { SWATCHES } from './colorPicker/swatches.js'
 import { usePopover } from './popover/usePopover.js'
 
 // #RGB, #RGBA, #RRGGBB, #RRGGBBAA or 'transparent'. The picker writes #rrggbbaa,
 // a preset as it is listed below, or 'transparent'.
-const model = defineModel({ type: String, default: '#10b981' })
+const model = defineModel({
+  type: /** @type {import('vue').PropType<string | null>} */ (String),
+  default: '#10b981',
+})
 
-const SWATCHES = [
-  '#ffffff',
-  '#f8fafc',
-  '#cbd5e1',
-  '#64748b',
-  '#334155',
-  '#0f172a',
-  '#000000',
-  '#ef4444',
-  '#dc2626',
-  '#f59e0b',
-  '#d97706',
-  '#10b981',
-  '#059669',
-  '#3b82f6',
-  '#2563eb',
-]
-
+/** @type {{ key: keyof Rgba, label: string }[]} */
 const CHANNELS = [
   { key: 'r', label: 'R' },
   { key: 'g', label: 'G' },
@@ -64,10 +52,10 @@ const brightnessGradient = computed(
 const alphaGradient = computed(() => `linear-gradient(to right, transparent, ${cssRgb(rgb.value)})`)
 
 // How a color reads in the HEX field
-const displayText = (color) => normalizeColor(color) ?? (color || '')
+const displayText = (/** @type {string | null} */ color) => normalizeColor(color) ?? (color || '')
 
 // Takes over a color from outside; 'transparent' and what isn't a color keep the channels
-const syncFrom = (color) => {
+const syncFrom = (/** @type {string | null} */ color) => {
   hexInput.value = displayText(color)
   const rgba = parseHex(color)
   if (!rgba) return
@@ -82,6 +70,7 @@ syncFrom(model.value)
 
 // The value last sent to the parent: when it comes back as modelValue, the state already has it
 // (and still knows the hue of a gray). Any other new value, e.g. undo or another label, is taken over.
+/** @type {string | null} */
 let lastEmitted = null
 watch(model, (color) => {
   if (color === lastEmitted) return
@@ -92,7 +81,7 @@ watch(model, (color) => {
 // What the parent has, or will have once it took the value just sent
 const currentValue = () => lastEmitted ?? model.value
 
-const emitColor = (color) => {
+const emitColor = (/** @type {string} */ color) => {
   lastEmitted = color
   hexInput.value = displayText(color)
   model.value = color
@@ -105,22 +94,22 @@ const applyHsv = () => {
   emitCurrent()
 }
 
-const setHueSaturation = ({ h, s }) => {
+const setHueSaturation = (/** @type {{ h: number, s: number }} */ { h, s }) => {
   hsv.value = { ...hsv.value, h, s }
   applyHsv()
 }
 
-const setBrightness = (value) => {
+const setBrightness = (/** @type {number} */ value) => {
   hsv.value.v = value * 100
   applyHsv()
 }
 
-const setAlpha = (value) => {
+const setAlpha = (/** @type {number} */ value) => {
   alpha.value = value
   emitCurrent()
 }
 
-const setChannel = (key, value) => {
+const setChannel = (/** @type {keyof Rgba} */ key, /** @type {number} */ value) => {
   if (key === 'a') {
     setAlpha(value / 255)
     return
@@ -130,7 +119,7 @@ const setChannel = (key, value) => {
   emitCurrent()
 }
 
-const selectColor = (color) => {
+const selectColor = (/** @type {string} */ color) => {
   syncFrom(color)
   emitColor(color)
 }
@@ -187,7 +176,7 @@ const toggleDropdown = async () => {
       type="button"
       class="color-picker-wrapper"
       :class="{ 'is-transparent': model === TRANSPARENT }"
-      :style="{ '--selected-color': model }"
+      :style="{ '--selected-color': model ?? undefined }"
       :aria-label="String($attrs.title || 'Choose color')"
       aria-haspopup="dialog"
       :aria-expanded="isOpen"

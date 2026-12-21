@@ -128,7 +128,7 @@ export default [
       // Target: 150 for each
       'vue/max-lines-per-block': [
         'error',
-        { template: 170, script: 160, style: 220, skipBlankLines: true },
+        { template: 170, script: 150, style: 220, skipBlankLines: true },
       ],
       'vue/block-order': ['error', { order: ['script', 'template', 'style'] }],
       'vue/component-api-style': ['error', ['script-setup']],

@@ -1,6 +1,10 @@
+/** @import { MovedLabel, PrintPlaces } from '../types.js' */
+
 /**
  * The paper formats of the print view: size of the sheet in mm, and the page
  * size the print asks the browser for (CSS @page size).
+ *
+ * @type {Record<string, { w: number, h: number, pageSize: string }>}
  */
 const PAPER_FORMATS = {
   A4: { w: 210, h: 297, pageSize: 'A4 portrait' },
@@ -8,13 +12,20 @@ const PAPER_FORMATS = {
   Letter: { w: 215.9, h: 279.4, pageSize: 'Letter portrait' },
 }
 
-// An unknown format (from a damaged project file) prints as Letter, as it always did
+/**
+ * An unknown format (from a damaged project file) prints as Letter, as it always did.
+ *
+ * @param {string} format
+ */
 export const paperFormat = (format) => PAPER_FORMATS[format] ?? PAPER_FORMATS.Letter
 
 /**
  * How many labels of `size` mm fit side by side into `space` mm. The tolerance
  * keeps a label that fits exactly (Letter: 279.4 - 10 = 20 × 13.47 mm) from
  * being lost to floating point rounding.
+ *
+ * @param {number} space
+ * @param {number} size
  */
 export const fitCount = (space, size) =>
   size > 0 ? Math.max(0, Math.floor(space / size + 1e-9)) : 0
@@ -31,6 +42,12 @@ export const fitCount = (space, size) =>
  * not moved (or two labels on the same place), nothing moves, so no label is lost.
  *
  * Returns a new grid; the given one is not changed.
+ *
+ * @param {PrintPlaces} grid
+ * @param {MovedLabel[]} moved
+ * @param {number} targetIndex
+ * @param {number} cols
+ * @param {number} rows
  */
 export const moveLabels = (grid, moved, targetIndex, cols, rows) => {
   const newGrid = [...grid]
@@ -70,6 +87,10 @@ export const moveLabels = (grid, moved, targetIndex, cols, rows) => {
  * onPrintDragStart (JSON text), or null if it is not a move of labels that
  * are on `grid` right now: a drag from elsewhere, another window of the app or
  * a stale drag must not put unknown ids on the sheet.
+ *
+ * @param {string} text
+ * @param {PrintPlaces} grid
+ * @returns {MovedLabel[] | null}
  */
 export const parseMovePayload = (text, grid) => {
   let moved

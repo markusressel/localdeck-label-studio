@@ -3,7 +3,10 @@ import { ref, computed, onBeforeUnmount, useTemplateRef } from 'vue'
 import { clamp, decimalsOf, roundToStep, snapToStep } from './formControls/numbers.js'
 
 // Shown as min while unset
-const model = defineModel({ type: Number, default: null })
+const model = defineModel({
+  type: /** @type {import('vue').PropType<number | null>} */ (Number),
+  default: null,
+})
 
 const { min, max, step, showValue, unit } = defineProps({
   min: { type: Number, default: 0 },
@@ -19,7 +22,9 @@ const PAGE_FRACTION = 10
 const trackRef = useTemplateRef('trackRef')
 const isDragging = ref(false)
 
-const value = computed(() => (Number.isFinite(model.value) ? model.value : min))
+const value = computed(() =>
+  typeof model.value === 'number' && Number.isFinite(model.value) ? model.value : min,
+)
 
 // As many decimals as the step has (0.05 shows 0.05, not 0.1), at least one for a value off the steps
 const formattedValue = computed(() => {
@@ -34,12 +39,12 @@ const fillPercentage = computed(() => {
   return ((clamp(value.value, min, max) - min) / range) * 100
 })
 
-const setValue = (raw) => {
+const setValue = (/** @type {number} */ raw) => {
   const next = clamp(snapToStep(raw, min, step), min, max)
   if (next !== model.value) model.value = next
 }
 
-const updateValueFromEvent = (clientX) => {
+const updateValueFromEvent = (/** @type {number} */ clientX) => {
   if (!trackRef.value) return
   const rect = trackRef.value.getBoundingClientRect()
   if (rect.width <= 0) return
@@ -47,15 +52,16 @@ const updateValueFromEvent = (clientX) => {
   setValue(min + (x / rect.width) * (max - min))
 }
 
-const clientXOf = (e) => (e.touches ? e.touches[0].clientX : e.clientX)
+const clientXOf = (/** @type {MouseEvent | TouchEvent} */ e) =>
+  'touches' in e ? e.touches[0].clientX : e.clientX
 
-const onMouseDown = (e) => {
+const onMouseDown = (/** @type {MouseEvent} */ e) => {
   // Only the main button drags; a right click opens the context menu as usual
   if (e.button !== 0) return
   startDrag(e)
 }
 
-const startDrag = (e) => {
+const startDrag = (/** @type {MouseEvent | TouchEvent} */ e) => {
   isDragging.value = true
   updateValueFromEvent(clientXOf(e))
 
@@ -65,7 +71,7 @@ const startDrag = (e) => {
   document.addEventListener('touchend', stopDrag)
 }
 
-const onDrag = (e) => {
+const onDrag = (/** @type {MouseEvent | TouchEvent} */ e) => {
   if (!isDragging.value) return
   updateValueFromEvent(clientXOf(e))
 }
@@ -78,8 +84,9 @@ const stopDrag = () => {
   document.removeEventListener('touchend', stopDrag)
 }
 
-const onKeydown = (e) => {
+const onKeydown = (/** @type {KeyboardEvent} */ e) => {
   const page = Math.max(step, roundToStep((max - min) / PAGE_FRACTION, step))
+  /** @type {Record<string, number>} */
   const moves = {
     ArrowRight: step,
     ArrowUp: step,

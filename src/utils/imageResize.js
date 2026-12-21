@@ -3,7 +3,12 @@
 // 900 dpi there, so larger pictures are scaled down before they are saved.
 export const MAX_IMAGE_SIZE = 512
 
-// The size that fits into maxSize x maxSize, keeping the proportions; never larger
+/**
+ * The size that fits into maxSize x maxSize, keeping the proportions; never larger.
+ *
+ * @param {number} width
+ * @param {number} height
+ */
 export function fitWithin(width, height, maxSize = MAX_IMAGE_SIZE) {
   const factor = Math.min(1, maxSize / Math.max(width, height))
   return {
@@ -12,14 +17,22 @@ export function fitWithin(width, height, maxSize = MAX_IMAGE_SIZE) {
   }
 }
 
+/**
+ * @param {Blob} file
+ * @returns {Promise<string>}
+ */
 const readAsDataUrl = (file) =>
   new Promise((resolve, reject) => {
     const reader = new FileReader()
-    reader.onload = () => resolve(reader.result)
+    reader.onload = () => resolve(/** @type {string} */ (reader.result))
     reader.onerror = () => reject(reader.error)
     reader.readAsDataURL(file)
   })
 
+/**
+ * @param {string} src
+ * @returns {Promise<HTMLImageElement>}
+ */
 const loadImage = (src) =>
   new Promise((resolve, reject) => {
     const img = new Image()
@@ -35,6 +48,8 @@ const KEPT_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
  * Read an image file as a data URL, scaled down to MAX_IMAGE_SIZE when larger.
  * SVG pictures are kept: they are drawings, sharp at any size. A JPEG stays a
  * JPEG; everything else becomes a PNG, which keeps transparent backgrounds.
+ *
+ * @param {Blob} file
  */
 export async function readImageFile(file, maxSize = MAX_IMAGE_SIZE) {
   const original = await readAsDataUrl(file)

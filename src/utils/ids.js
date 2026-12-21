@@ -1,6 +1,7 @@
 const ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz'
 const ID_LENGTH = 9
 
+/** @param {number} n */
 const randomBytes = (n) => {
   if (globalThis.crypto?.getRandomValues)
     return globalThis.crypto.getRandomValues(new Uint8Array(n))
@@ -12,6 +13,8 @@ const randomBytes = (n) => {
  * A new id for a label or a deck: 9 characters from 0-9 and a-z, as the app
  * has always made them (ids of older projects keep working, they are only
  * compared). `taken` (a Set or Map of ids in use) is never returned.
+ *
+ * @param {{ has: (id: string) => boolean }} [taken]
  */
 export const generateId = (taken) => {
   let id

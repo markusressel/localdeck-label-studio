@@ -1,4 +1,5 @@
 <script setup>
+/** @import { DeckKey, PreviewSettings } from '../types.js' */
 import { computed, ref, useTemplateRef } from 'vue'
 import { Icon } from '@iconify/vue'
 import { usePanelHeight } from '../composables/usePanelHeight.js'
@@ -67,6 +68,7 @@ const panelStyle = computed(() => ({ flex: `0 0 ${shownHeight.value}px` }))
 const roomIcon = computed(() => (darkRoom.value ? 'mdi:weather-night' : 'mdi:weather-sunny'))
 
 // What all labels on this screen are drawn with: props of LabelPreview.vue
+/** @type {import('vue').ComputedRef<PreviewSettings>} */
 const preview = computed(() => ({
   width: labelWidth.value,
   height: labelHeight.value,
@@ -91,6 +93,7 @@ const { selectKey, selectLibraryLabel, isKeySelected } = useKeySelection({
 })
 
 // The keys of the active deck, row by row: their slot index, label (or null) and printed key number
+/** @type {import('vue').ComputedRef<DeckKey[]>} */
 const deckKeys = computed(() =>
   Array.from({ length: totalMatrixSlots.value }, (_, index) => {
     const label = getLabelAtSlot(index)
@@ -105,7 +108,7 @@ const deckKeys = computed(() =>
 
 // The labels on the visible keys of the active deck, marked in the library
 const labelIdsOnKeys = computed(
-  () => new Set(deckKeys.value.filter((k) => k.label).map((k) => k.label.id)),
+  () => new Set(deckKeys.value.flatMap(({ label }) => (label ? [label.id] : []))),
 )
 
 // The key or library entry under a dragged label; one for both lists, so only one is highlighted

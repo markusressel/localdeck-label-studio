@@ -1,3 +1,5 @@
+/** @import { ElementRef } from '../../types.js' */
+
 import { useEventListener } from '../../composables/useEventListener.js'
 import { useMouseDrag } from './useMouseDrag.js'
 
@@ -6,7 +8,7 @@ import { useMouseDrag } from './useMouseDrag.js'
  * button. For a print it scrolls to the origin, and back afterwards.
  *
  * @param {object} options
- * @param {import('vue').Ref<HTMLElement>} options.canvasRef - the scrolling element
+ * @param {ElementRef} options.canvasRef - the scrolling element
  * @param {() => boolean} options.isOpen - whether the print view is open
  */
 export function useCanvasPan({ canvasRef, isOpen }) {
@@ -23,13 +25,17 @@ export function useCanvasPan({ canvasRef, isOpen }) {
     },
   })
 
-  /** Starts to pan if the press asks for it, and tells whether it did. */
+  /**
+   * Starts to pan if the press asks for it, and tells whether it did.
+   *
+   * @param {MouseEvent} e
+   */
   const startPan = (e) => {
     const asksForPan = e.button === 1 || (e.button === 0 && spacePressed)
-    if (!asksForPan) return false
+    const canvas = canvasRef.value
+    if (!asksForPan || !canvas) return false
     e.preventDefault() // no autoscroll (middle button), no text selection
-    const { scrollLeft, scrollTop } = canvasRef.value
-    panFrom = { x: e.clientX, y: e.clientY, left: scrollLeft, top: scrollTop }
+    panFrom = { x: e.clientX, y: e.clientY, left: canvas.scrollLeft, top: canvas.scrollTop }
     start()
     return true
   }
@@ -39,7 +45,7 @@ export function useCanvasPan({ canvasRef, isOpen }) {
   // field keeps its Space
   useEventListener(window, 'keydown', (e) => {
     if (e.code !== 'Space' || !isOpen()) return
-    const target = e.target
+    const target = /** @type {Node | null} */ (e.target)
     const onCanvas =
       target === document.body ||
       target === document.documentElement ||
@@ -57,6 +63,7 @@ export function useCanvasPan({ canvasRef, isOpen }) {
   })
 
   // Printing needs the sheet scrolled to the origin; restore the view afterwards
+  /** @type {{ left: number, top: number } | null} */
   let scrollBeforePrint = null
   useEventListener(window, 'beforeprint', () => {
     const canvas = canvasRef.value

@@ -5,6 +5,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 const ctrlPressed = ref(false)
 let users = 0
 
+/** @param {KeyboardEvent} e */
 const onKey = (e) => {
   ctrlPressed.value = e.ctrlKey || e.metaKey
 }

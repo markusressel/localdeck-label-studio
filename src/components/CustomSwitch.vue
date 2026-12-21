@@ -2,7 +2,7 @@
 import { useCheckedModel } from './formControls/useCheckedModel.js'
 
 const model = defineModel({
-  type: /** @type {import('vue').PropType<boolean | any[]>} */ ([Boolean, Array]),
+  type: /** @type {import('vue').PropType<boolean | unknown[] | null>} */ ([Boolean, Array]),
   default: false,
 })
 

@@ -7,7 +7,12 @@ export const IMPORT_CONFIRMATION =
   'The imported file replaces your project: its labels, decks and settings. ' +
   'Export your project first if you want to keep it.\n\nReplace your project?'
 
-/** Offers `text` as a download named `fileName`. */
+/**
+ * Offers `text` as a download named `fileName`.
+ *
+ * @param {string} text
+ * @param {string} fileName
+ */
 const downloadTextFile = (text, fileName, type = 'application/json') => {
   const url = URL.createObjectURL(new Blob([text], { type }))
   const anchor = document.createElement('a')
@@ -25,16 +30,20 @@ const downloadTextFile = (text, fileName, type = 'application/json') => {
  * chosen file, asking before it replaces the project, and downloading the
  * project file. The store does the rest (loadStateFromObject, exportProject).
  *
- * @param {import('vue').Ref<HTMLInputElement>} [fileInputRef] - the hidden <input type="file"> that Import opens
+ * @param {Readonly<import('vue').ShallowRef<HTMLInputElement | null>>} [fileInputRef] - the hidden <input type="file"> that Import opens
  */
 export function useProjectFile(fileInputRef) {
   const { loadStateFromObject, exportProject } = useStore()
 
   const triggerImport = () => fileInputRef?.value?.click()
 
-  // change handler of the file input
+  /**
+   * The change handler of the file input.
+   *
+   * @param {Event} event
+   */
   const importData = async (event) => {
-    const input = event.target
+    const input = /** @type {HTMLInputElement} */ (event.target)
     const file = input.files?.[0]
     if (!file) return
     try {

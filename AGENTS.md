@@ -19,6 +19,8 @@ just lint-workflows  # after a change in .github/
 ```
 
 - Vite builds code with undefined names without complaint: only the checks catch them.
+- `vue-tsc` checks the types in strict mode. A parameter gets its type in JSDoc, a shape that several files use comes from
+  `src/types.js` (`/** @import { Label } from '../types.js' */`). No `any`, no `@ts-ignore`: narrow the type instead.
 - Fix a finding. Where a rule is wrong, switch it off for that line only, with the reason in the comment.
 - The size limits in `eslint.config.js` sit just above today's longest file. Never raise one: split the file. Lower the
   limit when that file gets shorter.
@@ -41,6 +43,7 @@ saving, or printing.
 | `src/components/LabelPreview.vue` | One label, as the deck, the library and the sheet show it |
 | `src/composables/useStore.js`, `store/` | The one shared store: settings, labels and decks, print layout, saving |
 | `src/utils/` | Functions without state or UI |
+| `src/types.js` | The shapes that several files share, as JSDoc types: label, deck, project, print entry |
 | `src/assets/print.css` | All rules for the printed page |
 | `e2e/` | The browser tests: only for what jsdom can't show (layout, drag and drop, printing); see [CONTRIBUTING.md](CONTRIBUTING.md) |
 | `docs/`, `zensical.toml` | The documentation site |

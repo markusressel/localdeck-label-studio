@@ -1,4 +1,5 @@
 <script setup>
+/** @import { Label, PreviewSettings } from '../../types.js' */
 import { computed } from 'vue'
 import { Icon } from '@iconify/vue'
 import LabelPreview from '../LabelPreview.vue'
@@ -17,12 +18,10 @@ const dropTarget = defineModel('dropTarget', {
 
 const { label, dropId, dragSource } = defineProps({
   // null for an empty key
-  label: { type: Object, default: null },
+  label: { type: /** @type {import('vue').PropType<Label | null>} */ (Object), default: null },
   // The settings that are the same for all labels: props of LabelPreview.vue
   preview: {
-    type: /** @type {import('vue').PropType<{ width: number, height: number, globals: Record<string, any> }>} */ (
-      Object
-    ),
+    type: /** @type {import('vue').PropType<PreviewSettings>} */ (Object),
     required: true,
   },
   scale: { type: Number, required: true },
@@ -37,8 +36,8 @@ const emit = defineEmits(['dropLabel', 'moveContent'])
 
 const isDropTarget = computed(() => dropTarget.value === dropId)
 
-const startDrag = (e) => {
-  if (!label) return
+const startDrag = (/** @type {DragEvent} */ e) => {
+  if (!label || !e.dataTransfer) return
   isDragging.value = true
   writeLabelDrag(e.dataTransfer, label.id, dragSource)
   setDragGhost(e, label.text)
@@ -54,9 +53,9 @@ const leave = () => {
   if (isDropTarget.value) dropTarget.value = null
 }
 
-const drop = (e) => {
+const drop = (/** @type {DragEvent} */ e) => {
   dropTarget.value = null
-  const dragged = readLabelDrag(e.dataTransfer)
+  const dragged = e.dataTransfer && readLabelDrag(e.dataTransfer)
   if (dragged) emit('dropLabel', dragged)
 }
 </script>

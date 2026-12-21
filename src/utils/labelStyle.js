@@ -1,6 +1,16 @@
+/** @import { Label, LabelStyle } from '../types.js' */
+
 import { isColorTransparent } from './colorUtils.js'
 
-// null/undefined on a label means "inherit the global setting"
+/** @typedef {LabelStyle & { lightEnabled: boolean }} ResolvedStyle */
+
+/**
+ * null/undefined on a label means "inherit the global setting".
+ *
+ * @template T
+ * @param {T | null | undefined} value
+ * @param {T} fallback
+ */
 const inherit = (value, fallback) => (value === null || value === undefined ? fallback : value)
 
 /**
@@ -8,9 +18,9 @@ const inherit = (value, fallback) => (value === null || value === undefined ? fa
  * on top of the global settings. Single source of truth for the label
  * preview and the label editor.
  *
- * @param {object} label
- * @param {object} globals - { textSize, textColor, iconSize, iconColor, iconFlatten,
- *                             backgroundColor, lightColor, lightBrightness, lightEffect }
+ * @param {Label} label
+ * @param {LabelStyle} globals - the default styles: globalStyle of the store
+ * @returns {ResolvedStyle}
  */
 export function resolveLabelStyle(label, globals) {
   const lightEnabled = label.lightEnabled !== false

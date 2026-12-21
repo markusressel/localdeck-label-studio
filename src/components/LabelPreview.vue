@@ -1,4 +1,5 @@
 <script setup>
+/** @import { Label, LabelStyle, LightPreview } from '../types.js' */
 import { computed } from 'vue'
 import { resolveLabelStyle } from '../utils/labelStyle.js'
 import { capSizeStyle } from '../utils/capSize.js'
@@ -6,18 +7,16 @@ import KeycapLayers from './labelPreview/KeycapLayers.vue'
 import LabelInsert from './labelPreview/LabelInsert.vue'
 
 const { label, width, height, scale, material, globals, light, printMode, darkRoom } = defineProps({
-  label: { type: Object, required: true },
+  label: { type: /** @type {import('vue').PropType<Label>} */ (Object), required: true },
   width: { type: Number, required: true },
   height: { type: Number, required: true },
   scale: { type: Number, default: 1 },
   material: { type: String, default: 'transparent' },
   // The default styles, for what the label doesn't set itself: globalStyle of the store
-  globals: { type: Object, required: true },
+  globals: { type: /** @type {import('vue').PropType<LabelStyle>} */ (Object), required: true },
   // How the LED light is drawn: the 2D Render Settings. Print mode shows no light
   light: {
-    type: /** @type {import('vue').PropType<{ intensity: number, translucency: number, falloff: number }>} */ (
-      Object
-    ),
+    type: /** @type {import('vue').PropType<LightPreview>} */ (Object),
     default: () => ({ intensity: 1, translucency: 1, falloff: 0 }),
   },
   printMode: { type: Boolean, default: false },

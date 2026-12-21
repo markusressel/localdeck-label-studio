@@ -1,4 +1,5 @@
 <script setup>
+/** @import { Label, StyleOverrides } from '../../types.js' */
 import { computed, shallowRef } from 'vue'
 import ColorPicker from '../ColorPicker.vue'
 import CustomCheckbox from '../CustomCheckbox.vue'
@@ -11,7 +12,7 @@ import SlideDown from './SlideDown.vue'
 import { LIGHT_EFFECT_OPTIONS } from '../../utils/lightEffects.js'
 
 const { label } = defineProps({
-  label: { type: Object, required: true },
+  label: { type: /** @type {import('vue').PropType<Label>} */ (Object), required: true },
 })
 
 // A patch with the changed fields of the label
@@ -28,6 +29,7 @@ const isEnabled = computed({
 
 // The override as it was when it was switched off, for switching it on again. It is kept as long
 // as this component: until another label is selected
+/** @type {import('vue').ShallowRef<StyleOverrides>} */
 const rememberedLight = shallowRef(DEFAULT_LIGHT)
 
 const isOverridden = computed({

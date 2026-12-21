@@ -1,4 +1,5 @@
 <script setup>
+/** @import { Label } from '../types.js' */
 import { computed, watch } from 'vue'
 import { useStore } from '../composables/useStore.js'
 import LabelPreview from './LabelPreview.vue'
@@ -42,6 +43,9 @@ const shownPlaces = computed(() =>
     .map((id) => (getLabelByOccurrenceId(id) ? id : null)),
 )
 
+// PrintSheet draws only the places with a label, which shownPlaces names
+const labelOnSheet = (/** @type {string} */ id) => /** @type {Label} */ (getLabelByOccurrenceId(id))
+
 // Opening the print view: prints the shown deck unless labels are ticked already
 watch(previewMode, (isOpen) => {
   if (!isOpen) return
@@ -74,7 +78,7 @@ watch(previewMode, (isOpen) => {
       @move="movePrintLabels"
     >
       <LabelPreview
-        :label="getLabelByOccurrenceId(labelId)"
+        :label="labelOnSheet(labelId)"
         :width="labelWidth"
         :height="labelHeight"
         :scale="printZoom"

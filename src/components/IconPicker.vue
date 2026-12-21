@@ -19,6 +19,7 @@ const contentRef = useTemplateRef('contentRef')
 const { emojis, icons, isSearching, search, cancel, reset } = useIconSearch()
 
 // What was typed since the icon last changed or the list closed; null: the field shows the icon
+/** @type {import('vue').ShallowRef<string | null>} */
 const typedText = shallowRef(null)
 const fieldText = computed(() => typedText.value ?? model.value ?? '')
 
@@ -65,7 +66,7 @@ const onFocus = () => {
   open()
 }
 
-const onType = (text) => {
+const onType = (/** @type {string} */ text) => {
   typedText.value = text
   open()
 
@@ -82,13 +83,13 @@ const onType = (text) => {
   search(withoutOuterColons(text))
 }
 
-const selectIcon = (icon) => {
+const selectIcon = (/** @type {string} */ icon) => {
   close()
   model.value = icon
 }
 
 // Arrow Down goes from the field into the list, where Tab moves on
-const onInputKeydown = (e) => {
+const onInputKeydown = (/** @type {KeyboardEvent} */ e) => {
   if (e.key !== 'ArrowDown') return
   e.preventDefault()
   if (!isOpen.value) {

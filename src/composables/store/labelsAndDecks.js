@@ -1,3 +1,5 @@
+/** @import { Label } from '../../types.js' */
+
 import { ref, computed } from 'vue'
 import { generateId } from '../../utils/ids.js'
 import { createDeck, createDefaultDecks, visibleSlotIndexes, resizeDeck } from '../../utils/deck.js'
@@ -9,7 +11,9 @@ import { clampDeckSize } from '../../utils/projectFormat.js'
  * the moves of labels between the label library and the keys.
  */
 export function createLabelsAndDecks() {
+  /** @type {import('vue').Ref<Label[]>} */
   const labels = ref([])
+  /** @type {import('vue').Ref<string | null>} */
   const selectedId = ref(null)
   const decks = ref(createDefaultDecks())
   const activeDeckId = ref('default')
@@ -17,11 +21,22 @@ export function createLabelsAndDecks() {
   const activeDeck = computed(
     () => decks.value.find((d) => d.id === activeDeckId.value) || decks.value[0],
   )
-  // The size of the active deck: whole numbers from 1 to 24; no number keeps the size.
-  // Labels keep their column and row (see resizeDeck).
-  // Listeners called with (deckId, { oldSlot: newSlot }) when keys move to another slot
+  /** @typedef {(deckId: string, moves: Record<string, string>) => void} SlotMoveListener */
+  /**
+   * Called with { oldSlot: newSlot } when keys move to another slot.
+   *
+   * @type {SlotMoveListener[]}
+   */
   const slotMoveListeners = []
-  const onSlotsMoved = (listener) => slotMoveListeners.push(listener)
+  const onSlotsMoved = (/** @type {SlotMoveListener} */ listener) =>
+    slotMoveListeners.push(listener)
+  /**
+   * The size of the active deck: whole numbers from 1 to 24; no number keeps the size.
+   * Labels keep their column and row (see resizeDeck).
+   *
+   * @param {number} width
+   * @param {number} height
+   */
   const resizeActiveDeck = (width, height) => {
     const deck = activeDeck.value
     if (width === deck.width && height === deck.height) return
@@ -47,16 +62,20 @@ export function createLabelsAndDecks() {
   // The labels by id. It reads only the ids, so editing a label doesn't rebuild it
   const labelsById = computed(() => new Map(labels.value.map((l) => [l.id, l])))
 
-  const getLabelById = (id) => labelsById.value.get(id)
+  const getLabelById = (/** @type {string} */ id) => labelsById.value.get(id)
 
   // The label on a key of the active deck, or null. Called while rendering, so
   // it only reads: decks get their slots when they are created or loaded.
-  const getLabelAtSlot = (slotIndex) => {
+  const getLabelAtSlot = (/** @type {number} */ slotIndex) => {
     const labelId = activeDeck.value.slots?.[slotIndex]
     if (!labelId) return null
     return labelsById.value.get(labelId) || null
   }
 
+  /**
+   * @param {{ text?: string, icon?: string }} [overrides] - empty for a new label with a text and an icon
+   * @param {number | null} [slot] - the key of the active deck to put it on, null for none
+   */
   const addLabel = (overrides = {}, slot = null) => {
     const newProps =
       Object.keys(overrides).length > 0 ? overrides : { text: 'New Label', icon: 'mdi:home' }
@@ -82,7 +101,12 @@ export function createLabelsAndDecks() {
     return newId
   }
 
-  // Apply changes to a label in place, keeping its identity for everything that references it
+  /**
+   * Applies changes to a label in place, keeping its identity for everything that references it.
+   *
+   * @param {string} id
+   * @param {Partial<Label>} patch
+   */
   const updateLabel = (id, patch) => {
     const label = labelsById.value.get(id)
     if (label) Object.assign(label, patch)
@@ -152,9 +176,14 @@ export function createLabelsAndDecks() {
     }
   }
 
-  // Deck names are trimmed; a blank name is not a name
+  /**
+   * Deck names are trimmed; a blank name is not a name.
+   *
+   * @param {string} [name]
+   */
   const cleanName = (name) => (typeof name === 'string' ? name.trim() : '')
 
+  /** @param {string} [name] */
   const addDeck = (name) => {
     const id = generateId(new Set(decks.value.map((d) => d.id)))
     decks.value.push(createDeck(id, cleanName(name) || 'New Deck'))
@@ -162,6 +191,10 @@ export function createLabelsAndDecks() {
     return id
   }
 
+  /**
+   * @param {string} id
+   * @param {string} name
+   */
   const renameDeck = (id, name) => {
     const deck = decks.value.find((d) => d.id === id)
     const clean = cleanName(name)
@@ -169,7 +202,7 @@ export function createLabelsAndDecks() {
   }
 
   // The last deck cannot be removed; switches to the first remaining deck
-  const removeDeck = (id) => {
+  const removeDeck = (/** @type {string} */ id) => {
     if (decks.value.length <= 1) return false
     const idx = decks.value.findIndex((d) => d.id === id)
     if (idx === -1) return false
@@ -178,8 +211,14 @@ export function createLabelsAndDecks() {
     return true
   }
 
-  // Library labels are stamped onto the slot (they can be on several slots);
-  // labels from another slot (fromSlot = its index) move there, swapping with any occupant
+  /**
+   * Library labels are stamped onto the slot (they can be on several slots); labels from another slot (fromSlot =
+   * its index) move there, swapping with any occupant.
+   *
+   * @param {string} labelId
+   * @param {number} targetSlotIndex
+   * @param {number | null} [fromSlot]
+   */
   const placeLabelInSlot = (labelId, targetSlotIndex, fromSlot = null) => {
     if (!labelsById.value.has(labelId)) return
     const deck = activeDeck.value
@@ -198,11 +237,16 @@ export function createLabelsAndDecks() {
   }
 
   // Empty a key of the active deck; its label stays in the library
-  const clearSlot = (slotIndex) => {
+  const clearSlot = (/** @type {number} */ slotIndex) => {
     if (activeDeck.value.slots) delete activeDeck.value.slots[slotIndex]
   }
 
-  // Reorder the library: move a label to another label's position
+  /**
+   * Reorders the library: moves a label to another label's position.
+   *
+   * @param {string} labelId
+   * @param {string} targetLabelId
+   */
   const moveLibraryLabel = (labelId, targetLabelId) => {
     const draggedIndex = labels.value.findIndex((l) => l.id === labelId)
     const targetIndex = labels.value.findIndex((l) => l.id === targetLabelId)

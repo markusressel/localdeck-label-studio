@@ -1,3 +1,5 @@
+/** @import { Deck, DeckKey, Label } from '../../types.js' */
+
 import { computed, ref, watch } from 'vue'
 import { useEventListener } from '../../composables/useEventListener.js'
 
@@ -5,7 +7,7 @@ import { useEventListener } from '../../composables/useEventListener.js'
 const INTERACTIVE =
   'input, textarea, select, button, a[href], [contenteditable], [tabindex], [role="dialog"]'
 
-/** @param {any} target */
+/** @param {EventTarget | null} target */
 const isInControl = (target) =>
   target instanceof Element &&
   (('isContentEditable' in target && !!target.isContentEditable) || !!target.closest(INTERACTIVE))
@@ -17,7 +19,7 @@ const isInControl = (target) =>
  * @param {object} options
  * @param {import('vue').Ref<string | null>} options.selectedId - the id of the selected label
  * @param {import('vue').Ref<string>} options.activeDeckId
- * @param {import('vue').Ref<{ slots?: Record<string, string> }>} options.activeDeck
+ * @param {import('vue').Ref<Deck>} options.activeDeck
  * @param {import('vue').Ref<number>} options.keyCount - the number of visible keys of the deck
  * @param {() => boolean} options.canClear - whether Delete may empty a key now
  * @param {(slot: number) => void} options.clearSlot
@@ -32,6 +34,7 @@ export function useKeySelection({
 }) {
   // The key the user clicked, so Delete empties that key and not another one with
   // the same label. Null when the label was selected in the library.
+  /** @type {import('vue').Ref<number | null>} */
   const clickedSlot = ref(null)
   const selectedSlot = computed(() => {
     const slot = clickedSlot.value
@@ -43,18 +46,23 @@ export function useKeySelection({
     clickedSlot.value = null
   })
 
-  const selectKey = ({ label, index }) => {
+  const selectKey = (/** @type {DeckKey} */ { label, index }) => {
     if (!label) return
     selectedId.value = label.id
     clickedSlot.value = index
   }
 
-  const selectLibraryLabel = (label) => {
+  const selectLibraryLabel = (/** @type {Label} */ label) => {
     selectedId.value = label.id
     clickedSlot.value = null
   }
 
-  // A clicked key is the selected one; a label selected in the library marks every key it is on
+  /**
+   * A clicked key is the selected one; a label selected in the library marks every key it is on.
+   *
+   * @param {number} slot
+   * @param {Label | null} label
+   */
   const isKeySelected = (slot, label) => {
     if (selectedSlot.value !== null) return slot === selectedSlot.value
     return !!label && selectedId.value === label.id

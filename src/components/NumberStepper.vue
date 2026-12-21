@@ -2,7 +2,10 @@
 import { Icon } from '@iconify/vue'
 import { clamp, roundToStep } from './formControls/numbers.js'
 
-const model = defineModel({ type: Number, default: undefined })
+const model = defineModel({
+  type: /** @type {import('vue').PropType<number | null>} */ (Number),
+  default: undefined,
+})
 
 const { min, max, defaultVal, step, ariaLabel } = defineProps({
   min: { type: Number, default: 0 },
@@ -21,7 +24,7 @@ const currentVal = () => {
 }
 
 // Rounded to the decimals of the step, so 0.1 + 0.2 gives 0.3 and not 0.30000000000000004
-const stepBy = (direction) => {
+const stepBy = (/** @type {1 | -1} */ direction) => {
   const next = roundToStep(currentVal() + direction * step, step)
   model.value = clamp(next, min, max)
 }
@@ -29,34 +32,37 @@ const stepBy = (direction) => {
 const increment = () => stepBy(1)
 const decrement = () => stepBy(-1)
 
-const handleWheel = (e) => {
+const handleWheel = (/** @type {WheelEvent} */ e) => {
   if (e.deltaY < 0) increment()
   else if (e.deltaY > 0) decrement()
 }
 
-const onInput = (e) => {
-  let val = parseFloat(e.target.value)
+const fieldOf = (/** @type {Event} */ e) => /** @type {HTMLInputElement} */ (e.target)
+
+const onInput = (/** @type {Event} */ e) => {
+  const val = parseFloat(fieldOf(e).value)
   // Out-of-range values (e.g. a 0 typed on the way to 0.5) wait for the blur, which clamps them.
   if (!isNaN(val) && val >= min && val <= max) {
     model.value = val
   }
 }
 
-const onBlur = (e) => {
-  let val = parseFloat(e.target.value)
+const onBlur = (/** @type {FocusEvent} */ e) => {
+  const field = fieldOf(e)
+  let val = parseFloat(field.value)
   if (isNaN(val)) {
     if (defaultVal !== undefined) {
       if (model.value !== defaultVal) model.value = defaultVal
-      e.target.value = defaultVal
+      field.value = String(defaultVal)
     } else {
-      e.target.value = currentVal()
+      field.value = String(currentVal())
     }
     return
   }
   val = clamp(val, min, max)
   // Leaving the field without a change is no change
   if (val !== model.value) model.value = val
-  e.target.value = val
+  field.value = String(val)
 }
 </script>
 

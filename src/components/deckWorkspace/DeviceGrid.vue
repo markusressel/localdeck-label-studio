@@ -1,4 +1,5 @@
 <script setup>
+/** @import { DeckKey, PreviewSettings } from '../../types.js' */
 import { computed } from 'vue'
 import { capSizeStyle } from '../../utils/capSize.js'
 import LabelTile from './LabelTile.vue'
@@ -12,17 +13,13 @@ const dropTarget = defineModel('dropTarget', {
 const { columns, preview } = defineProps({
   // The keys row by row; `label` is null for an empty key, `number` is the printed one
   keys: {
-    type: /** @type {import('vue').PropType<{ index: number, label: any, number: number, isSelected: boolean }[]>} */ (
-      Array
-    ),
+    type: /** @type {import('vue').PropType<DeckKey[]>} */ (Array),
     required: true,
   },
   columns: { type: Number, required: true },
   // See LabelTile.vue
   preview: {
-    type: /** @type {import('vue').PropType<{ width: number, height: number, globals: Record<string, any> }>} */ (
-      Object
-    ),
+    type: /** @type {import('vue').PropType<PreviewSettings>} */ (Object),
     required: true,
   },
 })
