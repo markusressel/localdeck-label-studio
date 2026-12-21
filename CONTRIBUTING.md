@@ -48,7 +48,9 @@ components. The import rules are in `.dependency-cruiser.js`: components may use
 `src/utils`, but never the other way round.
 
 Prettier formats the code with the options of the official Vue template, create-vue; `npm run format` does it before a
-commit, or your editor on saving. The style of the code is enforced by ESLint and stylelint where a rule can decide it (`npm run lint:fix` corrects much of
+commit, or your editor on saving. The commit that reformatted
+all files is in `.git-blame-ignore-revs`: `git config blame.ignoreRevsFile .git-blame-ignore-revs` makes `git blame` skip it.
+The style of the code is enforced by ESLint and stylelint where a rule can decide it (`npm run lint:fix` corrects much of
 it); the rest is in "Vue style and architecture" of [AGENTS.md](AGENTS.md). The limits on the length of a file or block are
 just above today's longest: when you make that one shorter, lower the limit.
 
