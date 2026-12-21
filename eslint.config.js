@@ -68,8 +68,7 @@ export default [
     files: ['src/**/*.{js,vue}'],
     ignores: ['**/__tests__/**'],
     rules: {
-      // A ratchet just above the longest file: lower it whenever that one shrinks. Target: 200
-      'max-lines': ['error', { max: 245, skipBlankLines: true, skipComments: true }],
+      'max-lines': ['error', { max: 200, skipBlankLines: true, skipComments: true }],
       // ConfirmDialog.vue and AlertBox.vue look like the app and don't block it
       'no-alert': 'error',
       'no-restricted-imports': [
@@ -118,7 +117,7 @@ export default [
       // Target: 150 for each
       'vue/max-lines-per-block': [
         'error',
-        { template: 315, script: 250, style: 395, skipBlankLines: true },
+        { template: 170, script: 160, style: 220, skipBlankLines: true },
       ],
       'vue/block-order': ['error', { order: ['script', 'template', 'style'] }],
       'vue/component-api-style': ['error', ['script-setup']],
@@ -169,8 +168,8 @@ export default [
     rules: { 'vue/no-restricted-syntax': 'off' },
   },
   {
-    // App.vue styles the frame of the page. PrintWorkspace.vue also styles its child components: to be scoped
-    files: ['src/App.vue', 'src/components/PrintWorkspace.vue'],
+    // App.vue styles the frame of the page
+    files: ['src/App.vue'],
     rules: { 'vue/enforce-style-attribute': 'off' },
   },
   {
