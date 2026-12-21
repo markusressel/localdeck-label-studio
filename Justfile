@@ -55,6 +55,11 @@ lint-workflows:
 # Run tests (if configured)
 test:
     npm run test:unit
+
+# Run the browser tests in e2e/ against the production build (once before: npx playwright install --only-shell chromium)
+test-e2e:
+    npm run test:e2e
+
 coverage:
     npm run test:coverage
 

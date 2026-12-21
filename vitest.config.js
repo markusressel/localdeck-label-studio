@@ -7,6 +7,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     // .claude holds the worktrees of coding agents: other checkouts of this project
-    exclude: [...configDefaults.exclude, '.claude/**'],
+    // and e2e the browser tests of Playwright
+    exclude: [...configDefaults.exclude, '.claude/**', 'e2e/**'],
   },
 })

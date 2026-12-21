@@ -1,5 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["docs/javascripts/*.js"],
-  "project": ["src/**/*.{js,vue}", "docs/**/*.js", "*.js"]
+  "project": ["src/**/*.{js,vue}", "docs/**/*.js", "e2e/**/*.js", "*.js"]
 }

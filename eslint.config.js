@@ -1,6 +1,8 @@
 import js from '@eslint/js'
 import pluginVue from 'eslint-plugin-vue'
 import pluginVueA11y from 'eslint-plugin-vuejs-accessibility'
+import vitest from '@vitest/eslint-plugin'
+import playwright from 'eslint-plugin-playwright'
 import sonarjs from 'eslint-plugin-sonarjs'
 import skipFormatting from 'eslint-config-prettier/flat'
 import globals from 'globals'
@@ -8,7 +10,16 @@ import globals from 'globals'
 export default [
   // .claude holds the worktrees of coding agents: other checkouts of this project
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
-  { ignores: ['dist/**', 'coverage/**', 'site/**', '.claude/**'] },
+  {
+    ignores: [
+      'dist/**',
+      'coverage/**',
+      'site/**',
+      'test-results/**',
+      'playwright-report/**',
+      '.claude/**',
+    ],
+  },
   js.configs.recommended,
   sonarjs.configs.recommended,
   // Every rule of the official style guide; the ones about layout are switched off again: that is Prettier's work
@@ -174,10 +185,24 @@ export default [
   },
   {
     files: ['**/__tests__/**'],
+    ...vitest.configs.recommended,
+  },
+  {
+    files: ['**/__tests__/**'],
     rules: {
       // Tests compare values that are stored and loaded again, not calculated ones
       'sonarjs/no-floating-point-equality': 'off',
     },
+  },
+  {
+    // Finds a missing await, which makes a browser test pass without checking anything
+    files: ['e2e/**'],
+    ...playwright.configs['flat/recommended'],
+  },
+  {
+    // Doesn't know expect.poll(); playwright/expect-expect does the same and knows it
+    files: ['e2e/**'],
+    rules: { 'sonarjs/assertions-in-tests': 'off' },
   },
   {
     // the scripts of the documentation site; document$ is the page observable of its theme (Zensical)
@@ -185,7 +210,7 @@ export default [
     languageOptions: { sourceType: 'script', globals: { document$: 'readonly' } },
   },
   {
-    files: ['*.config.js'],
+    files: ['*.config.js', 'e2e/**'],
     languageOptions: { globals: { ...globals.node } },
   },
 ]
