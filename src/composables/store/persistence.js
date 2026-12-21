@@ -2,7 +2,7 @@ import { ref, watch } from 'vue'
 import { STATE_VERSION, isProjectObject, normalizeProject, parseProject } from '../../utils/projectFormat.js'
 import { generateId } from '../../utils/ids.js'
 
-export const STORAGE_KEY = 'localdeck-labels'
+const STORAGE_KEY = 'localdeck-labels'
 export const AUTOSAVE_DELAY = 500
 
 /**
@@ -12,10 +12,12 @@ export const AUTOSAVE_DELAY = 500
  *
  * @param {object} deps
  * @param {Storage} deps.storage - where autosave reads and writes
- * @param {object} deps.persistedSettings - the saved settings by their key in the saved JSON: { key: ref }
- * @param {object} deps.decks, deps.activeDeckId, deps.labels - refs of the project
+ * @param {Record<string, import('vue').Ref<unknown>>} deps.persistedSettings - the saved settings by their key in the saved JSON: { key: ref }
+ * @param {import('vue').Ref<object[]>} deps.decks
+ * @param {import('vue').Ref<string>} deps.activeDeckId
+ * @param {import('vue').Ref<object[]>} deps.labels
  * @param {number} [deps.saveDelay] - ms from a change to its autosave; 0 saves at once
- * @param {Window} [deps.lifecycleTarget] - saves a scheduled autosave when this window hides or unloads
+ * @param {Window | null} [deps.lifecycleTarget] - saves a scheduled autosave when this window hides or unloads
  */
 export function createPersistence({
   storage, persistedSettings, decks, activeDeckId, labels,

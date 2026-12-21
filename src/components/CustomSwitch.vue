@@ -3,7 +3,7 @@
     class="custom-switch-wrapper"
     role="switch"
     tabindex="0"
-    :aria-checked="String(isChecked)"
+    :aria-checked="isChecked"
     :class="{ 'is-checked': isChecked }"
     @keydown.space.prevent="toggle"
     @keydown.enter.prevent="toggle"

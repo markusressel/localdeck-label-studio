@@ -7,6 +7,7 @@
       @keydown="onInputKeydown"
       placeholder="Search icon (e.g. mdi:home or 🚀)"
       icon="mdi:magnify"
+      aria-label="Search icon"
       aria-haspopup="dialog"
       :aria-expanded="String(isOpen)"
     />
@@ -95,6 +96,8 @@ const DROPDOWN_GAP = 4
 const pickerRef = ref(null)
 const dropdownRef = ref(null)
 const contentRef = ref(null)
+// The first icon; a watcher below takes over later ones
+// eslint-disable-next-line vue/no-setup-props-reactivity-loss
 const searchQuery = ref(props.modelValue ?? '')
 const isSearching = ref(false)
 const popularIcons = [

@@ -36,7 +36,7 @@ describe('CustomSelect.vue', () => {
     options[2].click()
     await nextTick()
     expect(emitted(wrapper)).toEqual(['breathing'])
-    expect(lists().length).toBe(0)
+    expect(lists()).toHaveLength(0)
   })
 
   it('is used with the keyboard: arrows, Enter, Home, End', async () => {
@@ -44,7 +44,7 @@ describe('CustomSelect.vue', () => {
     const trigger = wrapper.find('button')
     await trigger.trigger('keydown', { key: 'ArrowDown' })
     await nextTick()
-    expect(lists().length).toBe(1)
+    expect(lists()).toHaveLength(1)
     // Opens on the selected option
     expect(trigger.attributes('aria-activedescendant')).toBe(document.body.querySelectorAll('[role="option"]')[1].id)
     await trigger.trigger('keydown', { key: 'ArrowDown' })
@@ -78,7 +78,7 @@ describe('CustomSelect.vue', () => {
     await trigger.trigger('click')
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await nextTick()
-    expect(lists().length).toBe(0)
+    expect(lists()).toHaveLength(0)
     expect(emitted(wrapper)).toEqual([])
     expect(document.activeElement).toBe(trigger.element)
   })
@@ -92,7 +92,7 @@ describe('CustomSelect.vue', () => {
     await nextTick()
     expect(first.find('button').attributes('aria-expanded')).toBe('false')
     expect(second.find('button').attributes('aria-expanded')).toBe('true')
-    expect(lists().length).toBe(1)
+    expect(lists()).toHaveLength(1)
   })
 
   it('treats an unset value as the null option', () => {

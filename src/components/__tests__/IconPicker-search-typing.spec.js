@@ -46,18 +46,15 @@ describe('IconPicker.vue search typing', () => {
     expect(input.element.value).toBe('mdi:home')
   })
 
-  it('uses a full icon name typed in prefix:name form', async () => {
-    await wrapper.find('input').setValue('mdi:lock')
+  it.each([
+    ['uses a full icon name typed in prefix:name form', 'mdi:lock'],
+    ['uses a pasted emoji', '🚀'],
+    ['removes the icon when the field is emptied', '']
+  ])('%s', async (_, typed) => {
+    await wrapper.find('input').setValue(typed)
     await nextTick()
 
-    expect(emittedValues(wrapper)).toEqual(['mdi:lock'])
-  })
-
-  it('uses a pasted emoji', async () => {
-    await wrapper.find('input').setValue('🚀')
-    await nextTick()
-
-    expect(emittedValues(wrapper)).toEqual(['🚀'])
+    expect(emittedValues(wrapper)).toEqual([typed])
   })
 
   it('turns an emoji short code into the emoji', async () => {
@@ -78,12 +75,5 @@ describe('IconPicker.vue search typing', () => {
     await nextTick()
 
     expect(emittedValues(wrapper)).toEqual(['mdi:lightbulb'])
-  })
-
-  it('removes the icon when the field is emptied', async () => {
-    await wrapper.find('input').setValue('')
-    await nextTick()
-
-    expect(emittedValues(wrapper)).toEqual([''])
   })
 })

@@ -9,7 +9,7 @@ export const IMPORT_CONFIRMATION =
   'Export your project first if you want to keep it.\n\nReplace your project?'
 
 /** Offers `text` as a download named `fileName`. */
-export const downloadTextFile = (text, fileName, type = 'application/json') => {
+const downloadTextFile = (text, fileName, type = 'application/json') => {
   const url = URL.createObjectURL(new Blob([text], { type }))
   const anchor = document.createElement('a')
   anchor.href = url

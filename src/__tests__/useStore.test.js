@@ -21,8 +21,8 @@ describe('useStore', () => {
   it('creates independent instances', () => {
     const other = createStore({ storage: createMemoryStorage() })
     store.addLabel({ text: 'Only here' })
-    expect(store.labels.value.length).toBe(1)
-    expect(other.labels.value.length).toBe(0)
+    expect(store.labels.value).toHaveLength(1)
+    expect(other.labels.value).toHaveLength(0)
   })
 
   it('autosaves to its own storage', async () => {
@@ -38,13 +38,13 @@ describe('useStore', () => {
   it('adds a new label correctly', () => {
     const newId = store.addLabel({ text: 'Test Label' })
     expect(newId).toBeDefined()
-    expect(store.labels.value.length).toBe(1)
+    expect(store.labels.value).toHaveLength(1)
     expect(store.labels.value[0].text).toBe('Test Label')
   })
 
   it('adds a new label to a specific slot', () => {
     const newId = store.addLabel({ text: 'Slot Label' }, 5)
-    expect(store.labels.value.length).toBe(1)
+    expect(store.labels.value).toHaveLength(1)
     expect(store.activeDeck.value.slots[5]).toBe(newId)
   })
 
@@ -55,7 +55,7 @@ describe('useStore', () => {
     store.selectedId.value = newId
     store.removeSelected()
     
-    expect(store.labels.value.length).toBe(0)
+    expect(store.labels.value).toHaveLength(0)
     expect(store.activeDeck.value.slots[2]).toBeUndefined()
   })
 
@@ -84,7 +84,7 @@ describe('useStore', () => {
   it('seeds every empty deck slot with a starter label', () => {
     store.seedDefaultLabels()
     const total = store.totalMatrixSlots.value
-    expect(store.labels.value.length).toBe(total)
+    expect(store.labels.value).toHaveLength(total)
     for (let i = 0; i < total; i++) expect(store.getLabelAtSlot(i)).not.toBeNull()
   })
 
@@ -93,7 +93,7 @@ describe('useStore', () => {
     store.selectedId.value = id1
     
     store.duplicateSelected()
-    expect(store.labels.value.length).toBe(2)
+    expect(store.labels.value).toHaveLength(2)
     expect(store.labels.value[1].text).toBe('First')
     expect(store.labels.value[1].id).not.toBe(id1)
   })
@@ -183,7 +183,7 @@ describe('useStore', () => {
     store.onDropDeckSlot({ dataTransfer: { getData: (k) => k === 'text/plain' ? id1 : 'library' } }, 1)
     
     // A library label dropped onto a deck slot should duplicate/stamp it
-    expect(store.labels.value.length).toBe(2)
+    expect(store.labels.value).toHaveLength(2)
     expect(store.activeDeck.value.slots[1]).toBe(id1)
     
     // Test moving a deck label to another deck slot
@@ -191,7 +191,7 @@ describe('useStore', () => {
     store.onDropDeckSlot({ dataTransfer: { getData: (k) => k === 'text/plain' ? id2 : '0' } }, 3)
     
     // It should move, not stamp
-    expect(store.labels.value.length).toBe(2)
+    expect(store.labels.value).toHaveLength(2)
     expect(store.activeDeck.value.slots[0]).toBeUndefined()
     expect(store.activeDeck.value.slots[3]).toBe(id2)
   })
@@ -227,7 +227,7 @@ describe('useStore', () => {
     store.selectedPrintIds.value = ['deck-default-slot-0', 'deck-default-slot-1']
     store.printGrid.value = []
     store.syncPrintGrid()
-    expect(store.printGrid.value.length).toBe(store.totalPrintSlots.value)
+    expect(store.printGrid.value).toHaveLength(store.totalPrintSlots.value)
     expect(store.printGrid.value.slice(0, 2)).toEqual(['deck-default-slot-0', 'deck-default-slot-1'])
 
     // Deselected items are cleared, keeping the others in place

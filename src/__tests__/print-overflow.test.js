@@ -33,7 +33,7 @@ describe('a sheet that gets smaller', () => {
   it('moves the labels of the rows that are gone to free places', async () => {
     const last = store.printGrid.value.length - 1
     const id = store.printGrid.value[0]
-    store.printGrid.value = store.printGrid.value.map((v, i) => (i === 0 ? null : i === last ? id : v))
+    store.printGrid.value = store.printGrid.value.with(0, null).with(last, id)
 
     store.printFormat.value = 'A4-L' // 20 × 14 = 280 places, same count
     store.printOffsetY.value = 8 // 13 rows: the last row is gone

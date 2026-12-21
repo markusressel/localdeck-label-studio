@@ -2,7 +2,7 @@
  * The paper formats of the print view: size of the sheet in mm, and the page
  * size the print asks the browser for (CSS @page size).
  */
-export const PAPER_FORMATS = {
+const PAPER_FORMATS = {
   A4: { w: 210, h: 297, pageSize: 'A4 portrait' },
   'A4-L': { w: 297, h: 210, pageSize: 'A4 landscape' },
   Letter: { w: 215.9, h: 279.4, pageSize: 'Letter portrait' }

@@ -51,15 +51,8 @@
     return a;
   }
 
-  function linkPage() {
-    const article = document.querySelector(".md-content article");
-    if (!article) return;
-    const root = siteRoot();
-    const page = (path) => path.replace(/index\.html$/, "");
-    const here = page(location.pathname);
-    const onThisPage = (target) => page(new URL(target, root).pathname) === here;
-
-    // names in code, by their exact text
+  // names in code, by their exact text
+  function linkCode(article, root, onThisPage) {
     const linkedCode = new Set();
     for (const code of article.querySelectorAll("code")) {
       if (code.closest(SKIP)) continue;
@@ -69,8 +62,10 @@
       linkedCode.add(key);
       code.replaceWith(link(root, target, code.cloneNode(true)));
     }
+  }
 
-    // words and phrases of the text, longest first, case-insensitive, whole words
+  // words and phrases of the text, longest first, case-insensitive, whole words
+  function linkPhrases(article, root, onThisPage) {
     const lookup = Object.fromEntries(Object.entries(TERMS.text).map(([k, v]) => [k.toLowerCase(), v]));
     const phrases = Object.keys(lookup).sort((a, b) => b.length - a.length);
     const pattern = new RegExp(`\\b(${phrases.map(escape).join("|")})\\b`, "i");
@@ -99,6 +94,17 @@
         node = rest;
       }
     }
+  }
+
+  function linkPage() {
+    const article = document.querySelector(".md-content article");
+    if (!article) return;
+    const root = siteRoot();
+    const page = (path) => path.replace(/index\.html$/, "");
+    const here = page(location.pathname);
+    const onThisPage = (target) => page(new URL(target, root).pathname) === here;
+    linkCode(article, root, onThisPage);
+    linkPhrases(article, root, onThisPage);
   }
 
   if (typeof document$ !== "undefined") {

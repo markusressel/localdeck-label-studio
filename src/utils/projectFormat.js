@@ -45,7 +45,7 @@ const migrations = [
 ]
 
 /** Upgrades `data` to STATE_VERSION, in place, and returns it. */
-export const migrateState = (data) => {
+const migrateState = (data) => {
   for (let v = data.version || 0; v < STATE_VERSION; v++) migrations[v](data)
   data.version = STATE_VERSION
   return data
@@ -64,8 +64,8 @@ export const parseProject = (text) => {
   return data
 }
 
-export const MIN_DECK_SIZE = 1
-export const MAX_DECK_SIZE = 24
+const MIN_DECK_SIZE = 1
+const MAX_DECK_SIZE = 24
 
 /** A deck width or height: a whole number from MIN_DECK_SIZE to MAX_DECK_SIZE, or `fallback` for no number. */
 export const clampDeckSize = (value, fallback) => {

@@ -4,6 +4,7 @@
     <input
       class="stepper-value"
       type="number"
+      :aria-label="ariaLabel"
       :min="min"
       :max="max"
       :step="step"
@@ -26,7 +27,9 @@ const props = defineProps({
   // Shown and stepped from while modelValue is unset, and emitted when the field is emptied.
   // Without one, an emptied field goes back to its value.
   defaultVal: { type: Number, default: undefined },
-  step: { type: Number, default: 1 }
+  step: { type: Number, default: 1 },
+  // The name of the field for screen readers
+  ariaLabel: { type: String, default: undefined }
 })
 
 const emit = defineEmits(['update:modelValue'])

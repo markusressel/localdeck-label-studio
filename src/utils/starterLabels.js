@@ -1,6 +1,6 @@
 // Labels for a first run: the store fills the keys of the first deck with
 // random ones (seedDefaultLabels)
-export const STARTER_LABELS = [
+const STARTER_LABELS = [
   { text: 'Living Room', icon: 'mdi:sofa' },
   { text: 'Kitchen', icon: 'mdi:stove' },
   { text: 'Bedroom', icon: 'mdi:bed-empty' },

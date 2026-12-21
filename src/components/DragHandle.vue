@@ -1,3 +1,4 @@
+<!-- eslint-disable vuejs-accessibility/no-static-element-interactions -- a separator that takes the focus is a control, which the rule doesn't know -->
 <template>
   <div
     class="sidebar-resizer"

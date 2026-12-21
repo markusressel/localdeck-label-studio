@@ -1,3 +1,4 @@
+<!-- eslint-disable vuejs-accessibility/form-control-has-label -- the label comes from the parent, in $attrs; eslint.config.js checks it there -->
 <template>
   <div class="custom-input-wrapper" :class="{ 'has-icon': !!icon }">
     <Icon v-if="icon && !multiline" :icon="icon" class="input-icon" />
@@ -5,7 +6,7 @@
       v-if="multiline"
       class="custom-input"
       :value="modelValue"
-      @input="$emit('update:modelValue', $event.target.value)"
+      @input="onInput"
       v-bind="$attrs"
     ></textarea>
     <input 
@@ -13,7 +14,7 @@
       type="text"
       class="custom-input"
       :value="modelValue"
-      @input="$emit('update:modelValue', $event.target.value)"
+      @input="onInput"
       v-bind="$attrs"
     />
   </div>
@@ -32,7 +33,9 @@ defineProps({
   icon: { type: String, default: null }
 })
 
-defineEmits(['update:modelValue'])
+const emit = defineEmits(['update:modelValue'])
+
+const onInput = (e) => emit('update:modelValue', e.target.value)
 </script>
 
 <style scoped>

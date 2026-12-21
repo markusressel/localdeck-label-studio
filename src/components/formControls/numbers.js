@@ -14,6 +14,5 @@ export const roundToStep = (value, step) => Number(value.toFixed(Math.min(decima
 
 // Snaps a value to the nearest step counted from min, e.g. steps of 0.5 from 1: 1, 1.5, 2, ...
 export const snapToStep = (value, min, step) => {
-  if (!(step > 0)) return value
-  return roundToStep(min + Math.round((value - min) / step) * step, step)
+  return step > 0 ? roundToStep(min + Math.round((value - min) / step) * step, step) : value
 }
