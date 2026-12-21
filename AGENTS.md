@@ -13,6 +13,7 @@ Pinia, no router, no CSS framework: don't add one without asking.
 npm run format     # Prettier, writes the files
 npm run check      # format, ESLint, stylelint, types, unused code, import rules, copied code
 npm test
+npm run test:e2e   # browser tests of the built app: dragging, saving, printing
 just docs          # after a change in docs/ or zensical.toml
 just lint-workflows  # after a change in .github/
 ```
@@ -41,6 +42,7 @@ saving, or printing.
 | `src/composables/useStore.js`, `store/` | The one shared store: settings, labels and decks, print layout, saving |
 | `src/utils/` | Functions without state or UI |
 | `src/assets/print.css` | All rules for the printed page |
+| `e2e/` | The browser tests: only for what jsdom can't show (layout, drag and drop, printing); see [CONTRIBUTING.md](CONTRIBUTING.md) |
 | `docs/`, `zensical.toml` | The documentation site |
 
 Components may import composables, and both may import `utils`, never the other way round (`.dependency-cruiser.js`).
