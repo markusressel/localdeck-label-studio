@@ -22,6 +22,7 @@ const {
   labelWidth,
   labelHeight,
   labelMaterial,
+  globalStyle,
   darkRoom,
   paperDimensions,
   totalPrintSlots,
@@ -29,6 +30,7 @@ const {
   printChecklistItems,
   unplacedPrintCount,
   getLabelByOccurrenceId,
+  updateLabel,
   printLabels,
 } = useStore()
 
@@ -287,11 +289,13 @@ const toggleGroupSelection = (group) => {
                   :height="labelHeight"
                   :scale="printZoom"
                   :material="labelMaterial"
+                  :globals="globalStyle"
                   print-mode
                   :dark-room="darkRoom"
                   draggable="true"
                   @dragstart="onPrintDragStart($event, labelId, index)"
                   @dragend="onPrintDragEnd"
+                  @move-content="updateLabel"
                 />
               </div>
             </div>
