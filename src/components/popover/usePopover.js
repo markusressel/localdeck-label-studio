@@ -1,3 +1,5 @@
+/** @import { ElementRef } from '../../types.js' */
+
 import { ref, nextTick, onBeforeUnmount } from 'vue'
 
 // Space kept free between a popover and the window edge
@@ -13,16 +15,16 @@ const VIEWPORT_MARGIN = 8
  * All listeners are removed on close and on unmount.
  *
  * @param {object} options
- * @param {import('vue').Ref<HTMLElement>} options.anchorRef - the element the popover belongs to
- * @param {import('vue').Ref<HTMLElement>} options.popoverRef - the teleported popover element
- * @param {import('vue').Ref<HTMLElement>} [options.contentRef] - the part that scrolls when the
+ * @param {ElementRef} options.anchorRef - the element the popover belongs to
+ * @param {ElementRef} options.popoverRef - the teleported popover element
+ * @param {ElementRef | null} [options.contentRef] - the part that scrolls when the
  *   popover is too high, if it is not the popover itself
  * @param {number} [options.gap] - space between anchor and popover
  * @param {'center'|'start'} [options.align] - centered on the anchor, or at its left edge
  * @param {boolean} [options.matchWidth] - as wide as the anchor
  * @param {number} [options.maxHeight] - never higher than this, in px, even with room for more
- * @param {() => HTMLElement} [options.focusTarget] - what gets the focus back on Escape
- * @param {() => void} [options.onClose] - called whenever the popover closes
+ * @param {(() => HTMLElement | null | undefined) | null} [options.focusTarget] - what gets the focus back on Escape
+ * @param {(() => void) | null} [options.onClose] - called whenever the popover closes
  */
 export function usePopover({
   anchorRef,
@@ -75,14 +77,14 @@ export function usePopover({
     style.value['--arrow-x'] = center - left + 'px'
   }
 
-  const isInside = (target) =>
+  const isInside = (/** @type {Node | null} */ target) =>
     !!target && (anchorRef.value?.contains(target) || popoverRef.value?.contains(target))
 
-  const onOutside = (e) => {
-    if (!isInside(e.target)) close()
+  const onOutside = (/** @type {Event} */ e) => {
+    if (!isInside(/** @type {Node | null} */ (e.target))) close()
   }
 
-  const onKeydown = (e) => {
+  const onKeydown = (/** @type {KeyboardEvent} */ e) => {
     if (e.key !== 'Escape') return
     e.preventDefault()
     e.stopPropagation()

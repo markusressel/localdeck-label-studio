@@ -1,4 +1,5 @@
 <script setup>
+/** @import { Label, LabelStyle } from '../../types.js' */
 import { computed } from 'vue'
 import IconPicker from '../IconPicker.vue'
 import EditorSection from './EditorSection.vue'
@@ -9,9 +10,9 @@ import ResetPositionButton from './ResetPositionButton.vue'
 import { resolveLabelStyle } from '../../utils/labelStyle.js'
 
 const { label, defaults } = defineProps({
-  label: { type: Object, required: true },
+  label: { type: /** @type {import('vue').PropType<Label>} */ (Object), required: true },
   // The project's default style (globalStyle of the store)
-  defaults: { type: Object, required: true },
+  defaults: { type: /** @type {import('vue').PropType<LabelStyle>} */ (Object), required: true },
 })
 
 const emit = defineEmits([

@@ -1,4 +1,6 @@
 <script setup>
+/** @import { PrintEntry } from '../../types.js' */
+/** @import { PrintGroup } from './checklistGroups.js' */
 import { Icon } from '@iconify/vue'
 import { computed } from 'vue'
 import CustomCheckbox from '../CustomCheckbox.vue'
@@ -6,24 +8,27 @@ import { isEmoji } from '../../utils/emojiUtils.js'
 import { groupChecklistItems } from './checklistGroups.js'
 
 // The ids of the ticked entries
-const selectedIds = defineModel('selectedIds', { type: Array, required: true })
+const selectedIds = defineModel('selectedIds', {
+  type: /** @type {import('vue').PropType<string[]>} */ (Array),
+  required: true,
+})
 
 const { items } = defineProps({
   // The entries that can be printed: printChecklistItems of the store
-  items: { type: Array, required: true },
+  items: { type: /** @type {import('vue').PropType<PrintEntry[]>} */ (Array), required: true },
 })
 
 const groups = computed(() => groupChecklistItems(items))
 
 const selectedSet = computed(() => new Set(selectedIds.value))
-const isSelected = (item) => selectedSet.value.has(item.id)
+const isSelected = (/** @type {PrintEntry} */ item) => selectedSet.value.has(item.id)
 // A group has at least one entry
-const isGroupFullySelected = (group) => group.items.every(isSelected)
-const isGroupPartiallySelected = (group) =>
+const isGroupFullySelected = (/** @type {PrintGroup} */ group) => group.items.every(isSelected)
+const isGroupPartiallySelected = (/** @type {PrintGroup} */ group) =>
   group.items.some(isSelected) && !isGroupFullySelected(group)
 
 // Ticks or unticks all entries of a group; the order of the other ticks stays
-const toggleGroupSelection = (group) => {
+const toggleGroupSelection = (/** @type {PrintGroup} */ group) => {
   if (isGroupFullySelected(group)) {
     const groupIds = new Set(group.items.map((item) => item.id))
     selectedIds.value = selectedIds.value.filter((id) => !groupIds.has(id))

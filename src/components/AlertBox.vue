@@ -5,7 +5,7 @@ import { computed } from 'vue'
 const { type } = defineProps({
   // warning, info, error or success; an error is read out at once (role=alert)
   type: {
-    type: String,
+    type: /** @type {import('vue').PropType<'warning' | 'info' | 'error' | 'success'>} */ (String),
     default: 'warning',
   },
 })

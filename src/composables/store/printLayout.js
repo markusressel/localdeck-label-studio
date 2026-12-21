@@ -1,3 +1,6 @@
+/** @import { Ref } from 'vue' */
+/** @import { Deck, Label, MovedLabel, PrintEntry, PrintPlaces } from '../../types.js' */
+
 import { ref, computed, watch, nextTick } from 'vue'
 import { getKeyNumber } from '../../utils/keyNumber.js'
 import { visibleSlotIndexes } from '../../utils/deck.js'
@@ -7,7 +10,13 @@ import { paperFormat, fitCount, moveLabels } from '../../utils/printGrid.js'
  * The print view: paper, the places on the sheet, the list of labels that can
  * be printed (one entry per key) and which of them are on the sheet.
  *
- * @param {object} deps - of the other store parts: labelWidth, labelHeight, decks, labels, labelsById, selectedId
+ * @param {object} deps - of the other store parts
+ * @param {Ref<number>} deps.labelWidth
+ * @param {Ref<number>} deps.labelHeight
+ * @param {Ref<Deck[]>} deps.decks
+ * @param {Ref<Label[]>} deps.labels
+ * @param {Readonly<Ref<Map<string, Label>>>} deps.labelsById
+ * @param {Ref<string | null>} deps.selectedId
  */
 export function createPrintLayout({
   labelWidth,
@@ -21,7 +30,9 @@ export function createPrintLayout({
   const printFormat = ref('A4')
   const printZoom = ref(1)
   const printOffsetY = ref(0)
+  /** @type {Ref<string[]>} */
   const selectedPrintIds = ref([])
+  /** @type {Ref<PrintPlaces>} */
   const printGrid = ref([])
 
   const paperDimensions = computed(() => {
@@ -40,6 +51,7 @@ export function createPrintLayout({
   const totalPrintSlots = computed(() => cols.value * rows.value)
 
   const printChecklistItems = computed(() => {
+    /** @type {PrintEntry[]} */
     const items = []
     const usedLabelIds = new Set()
 
@@ -89,7 +101,7 @@ export function createPrintLayout({
   //   label was removed or moved away). A key hidden by making its deck
   //   smaller keeps its label, and its tick, for when the deck grows again.
   // - a library entry whose label was removed or is now on a visible key.
-  const isStaleTick = (id) => {
+  const isStaleTick = (/** @type {string} */ id) => {
     const key = /^deck-(.+)-slot-(\d+)$/.exec(id)
     if (key) {
       const deck = decks.value.find((d) => d.id === key[1])
@@ -100,17 +112,22 @@ export function createPrintLayout({
     if (unused) return !labelsById.value.has(unused[1]) || !checklistItemsById.value.has(id)
     return false
   }
-  // Keys of a deck moved to other slots (a resized deck, see resizeDeck): their
-  // ticks and places on the sheet follow them, so a hidden key keeps its tick
+  /**
+   * Keys of a deck moved to other slots (a resized deck, see resizeDeck): their
+   * ticks and places on the sheet follow them, so a hidden key keeps its tick.
+   *
+   * @param {string} deckId
+   * @param {Record<string, string>} moves - { oldSlot: newSlot }
+   */
   const moveKeyTicks = (deckId, moves) => {
-    const rename = (id) => {
-      const key = /^deck-(.+)-slot-(\d+)$/.exec(id ?? '')
+    const rename = (/** @type {string} */ id) => {
+      const key = /^deck-(.+)-slot-(\d+)$/.exec(id)
       return key && key[1] === deckId && moves[key[2]] !== undefined
         ? `deck-${deckId}-slot-${moves[key[2]]}`
         : id
     }
     selectedPrintIds.value = selectedPrintIds.value.map(rename)
-    printGrid.value = printGrid.value.map(rename)
+    printGrid.value = printGrid.value.map((id) => id && rename(id))
   }
   const staleTicks = computed(() => selectedPrintIds.value.filter(isStaleTick))
   watch(staleTicks, (stale) => {
@@ -120,7 +137,7 @@ export function createPrintLayout({
   })
 
   /** Ticks every visible key of a deck, and nothing else. */
-  const tickDeck = (deckId) => {
+  const tickDeck = (/** @type {string} */ deckId) => {
     selectedPrintIds.value = printChecklistItems.value
       .filter((item) => item.groupId === `deck-${deckId}`)
       .map((item) => item.id)
@@ -131,8 +148,12 @@ export function createPrintLayout({
     return printChecklistItems.value.filter((item) => selected.has(item.id))
   })
 
-  // The label of a print entry (a printGrid place), or null
-  const getLabelByOccurrenceId = (id) => checklistItemsById.value.get(id)?.label ?? null
+  /**
+   * The label of a print entry (a printGrid place), or null.
+   *
+   * @param {string | null} id
+   */
+  const getLabelByOccurrenceId = (id) => (id && checklistItemsById.value.get(id)?.label) || null
 
   // Fit printGrid to the sheet, clear places of entries that are no longer
   // printed (or that are there twice), and put newly ticked entries on the
@@ -140,6 +161,7 @@ export function createPrintLayout({
   // smaller count as new, so they move to a free place if there is one
   const syncPrintGrid = () => {
     if (printGrid.value.length !== totalPrintSlots.value) {
+      /** @type {PrintPlaces} */
       const newGrid = new Array(totalPrintSlots.value).fill(null)
       for (let i = 0; i < Math.min(printGrid.value.length, totalPrintSlots.value); i++)
         newGrid[i] = printGrid.value[i]
@@ -164,7 +186,12 @@ export function createPrintLayout({
     })
   }
 
-  /** Moves labels to other places on the sheet; `moved` and `targetIndex` as in moveLabels(). */
+  /**
+   * Moves labels to other places on the sheet, as moveLabels() does.
+   *
+   * @param {MovedLabel[]} moved
+   * @param {number} targetIndex
+   */
   const movePrintLabels = (moved, targetIndex) => {
     printGrid.value = moveLabels(printGrid.value, moved, targetIndex, cols.value, rows.value)
   }

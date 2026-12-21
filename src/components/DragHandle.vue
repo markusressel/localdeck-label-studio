@@ -10,7 +10,7 @@ const KEY_STEP_PX = 10
 const isResizing = ref(false)
 const lastY = ref(0)
 
-const startResize = (e) => {
+const startResize = (/** @type {MouseEvent} */ e) => {
   if (e.button !== 0) return
   isResizing.value = true
   lastY.value = e.clientY
@@ -19,7 +19,7 @@ const startResize = (e) => {
   window.addEventListener('mouseup', stopResize)
 }
 
-const doResize = (e) => {
+const doResize = (/** @type {MouseEvent} */ e) => {
   if (!isResizing.value) return
   // Use delta from last recorded position rather than e.movementY,
   // as e.movementY can be inconsistent across browsers and OS scaling
@@ -36,7 +36,7 @@ const stopResize = () => {
   document.body.style.cursor = ''
 }
 
-const onKeydown = (e) => {
+const onKeydown = (/** @type {KeyboardEvent} */ e) => {
   if (e.key === 'ArrowUp') emit('resize', -KEY_STEP_PX)
   else if (e.key === 'ArrowDown') emit('resize', KEY_STEP_PX)
   else if (e.key === 'Enter') emit('reset')

@@ -1,4 +1,5 @@
 <script setup>
+/** @import { PrintPlaces } from '../../types.js' */
 import { computed, useTemplateRef } from 'vue'
 import { cutLineStyle } from './cutLines.js'
 import { useBoxSelection } from './useBoxSelection.js'
@@ -23,7 +24,7 @@ const { open, format, paper, material, offsetY, places, cols, labelWidth, labelH
     offsetY: { type: Number, required: true },
     // The id of the print entry on each place, row by row, or null for a free place
     places: {
-      type: /** @type {import('vue').PropType<(string | null)[]>} */ (Array),
+      type: /** @type {import('vue').PropType<PrintPlaces>} */ (Array),
       required: true,
     },
     // Places per row
@@ -54,7 +55,7 @@ const { dragTarget, startDrag, drop, endDrag } = usePlaceDrag({
   onMove: (moved, targetIndex) => emit('move', moved, targetIndex),
 })
 
-const startPanOrSelect = (e) => {
+const startPanOrSelect = (/** @type {MouseEvent} */ e) => {
   // A click on the canvas takes the focus from a button or field, so Space
   // pans afterwards (preventDefault would keep the focus where it was)
   const focused = /** @type {HTMLElement | null} */ (document.activeElement)
@@ -62,7 +63,8 @@ const startPanOrSelect = (e) => {
 
   if (startPan(e) || e.button !== 0) return
   // Without Shift, a press on a label starts its native drag
-  if (e.target.closest('[draggable="true"]') && !e.shiftKey) return
+  const target = /** @type {Element} */ (e.target)
+  if (target.closest('[draggable="true"]') && !e.shiftKey) return
   startBox(e)
 }
 
@@ -75,12 +77,10 @@ const sheetStyle = computed(() => ({
   backgroundSize: `${labelWidth}mm ${labelHeight}mm`,
   backgroundPosition: `5mm calc(5mm + ${offsetY}mm)`,
 }))
-const selectionBoxStyle = computed(() => ({
-  left: `${selectionBox.value.x}px`,
-  top: `${selectionBox.value.y}px`,
-  width: `${selectionBox.value.w}px`,
-  height: `${selectionBox.value.h}px`,
-}))
+const selectionBoxStyle = computed(() => {
+  const box = selectionBox.value
+  return box && { left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px` }
+})
 const gridStyle = computed(() => ({
   marginTop: `${offsetY}mm`,
   gridTemplateColumns: `repeat(${cols}, ${labelWidth}mm)`,

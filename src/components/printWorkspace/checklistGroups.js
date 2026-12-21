@@ -1,4 +1,8 @@
-const nameOf = (item) => item.label.text || 'Unnamed'
+/** @import { PrintEntry } from '../../types.js' */
+
+/** @typedef {{ id: string, category: string, items: PrintEntry[] }} PrintGroup */
+
+const nameOf = (/** @type {PrintEntry} */ item) => item.label.text || 'Unnamed'
 
 /**
  * The entries of the print checklist in groups, one per deck and by name, the library last. The
@@ -6,13 +10,16 @@ const nameOf = (item) => item.label.text || 'Unnamed'
  *
  * Grouped by deck id, not by name: two decks may share a name, and a deck may be called like the
  * library group.
+ *
+ * @param {PrintEntry[]} items
  */
 export const groupChecklistItems = (items) => {
+  /** @type {Map<string, PrintGroup>} */
   const groups = new Map()
   items.forEach((item) => {
-    if (!groups.has(item.groupId))
-      groups.set(item.groupId, { id: item.groupId, category: item.category, items: [] })
-    groups.get(item.groupId).items.push(item)
+    const group = groups.get(item.groupId)
+    if (group) group.items.push(item)
+    else groups.set(item.groupId, { id: item.groupId, category: item.category, items: [item] })
   })
 
   groups.forEach((group) => group.items.sort((a, b) => nameOf(a).localeCompare(nameOf(b))))

@@ -18,7 +18,7 @@ const PAGE_STEP = 0.1
 
 const trackRef = useTemplateRef('trackRef')
 
-const clamp01 = (n) => Math.min(1, Math.max(0, n))
+const clamp01 = (/** @type {number} */ n) => Math.min(1, Math.max(0, n))
 
 const { start } = usePointerDrag((e) => {
   const rect = trackRef.value?.getBoundingClientRect()
@@ -26,13 +26,14 @@ const { start } = usePointerDrag((e) => {
   model.value = clamp01((e.clientX - rect.left) / rect.width)
 })
 
-const onPointerDown = (e) => {
+const onPointerDown = (/** @type {PointerEvent} */ e) => {
   // The drag prevents the default of the press, which would have focused the bar
   trackRef.value?.focus()
   start(e)
 }
 
-const onKeydown = (e) => {
+const onKeydown = (/** @type {KeyboardEvent} */ e) => {
+  /** @type {Record<string, number>} */
   const moves = {
     ArrowRight: KEY_STEP,
     ArrowUp: KEY_STEP,

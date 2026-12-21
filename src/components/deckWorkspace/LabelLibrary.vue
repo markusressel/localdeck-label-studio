@@ -1,4 +1,5 @@
 <script setup>
+/** @import { Label, PreviewSettings } from '../../types.js' */
 import { computed, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import { capSizeStyle } from '../../utils/capSize.js'
@@ -15,17 +16,18 @@ const dropTarget = defineModel('dropTarget', {
 
 const { labels, preview } = defineProps({
   labels: {
-    type: /** @type {import('vue').PropType<Record<string, any>[]>} */ (Array),
+    type: /** @type {import('vue').PropType<Label[]>} */ (Array),
     required: true,
   },
-  selectedId: { type: String, default: null },
+  selectedId: {
+    type: /** @type {import('vue').PropType<string | null>} */ (String),
+    default: null,
+  },
   // A Set of the ids of the labels on the keys of the deck, which are marked
-  idsOnKeys: { type: Set, required: true },
+  idsOnKeys: { type: /** @type {import('vue').PropType<Set<string>>} */ (Set), required: true },
   // See LabelTile.vue
   preview: {
-    type: /** @type {import('vue').PropType<{ width: number, height: number, globals: Record<string, any> }>} */ (
-      Object
-    ),
+    type: /** @type {import('vue').PropType<PreviewSettings>} */ (Object),
     required: true,
   },
 })
@@ -36,7 +38,7 @@ const emit = defineEmits(['select', 'add', 'fillDeck', 'reorder', 'moveContent']
 const MIN_ZOOM = 1
 const MAX_ZOOM = 6
 const ZOOM_STEP = 0.5
-const zoomBy = (step) => {
+const zoomBy = (/** @type {number} */ step) => {
   zoom.value = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom.value + step))
 }
 
@@ -46,7 +48,8 @@ const search = ref('')
 const foundLabels = computed(() => {
   const query = search.value.toLowerCase().trim()
   if (!query) return labels
-  const matches = (value) => value && value.toLowerCase().includes(query)
+  const matches = (/** @type {string | undefined} */ value) =>
+    value && value.toLowerCase().includes(query)
   return labels.filter((l) => matches(l.text) || matches(l.icon))
 })
 </script>

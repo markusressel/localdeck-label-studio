@@ -1,3 +1,5 @@
+/** @import { ElementRef } from '../../types.js' */
+
 import { nextTick, watch } from 'vue'
 
 const MM_TO_PX = 96 / 25.4
@@ -7,7 +9,7 @@ const ZOOM_STEP = 0.1
 // px around the fitted sheet: container padding plus some breathing room
 const FIT_MARGIN = 96
 
-const clampZoom = (zoom) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom))
+const clampZoom = (/** @type {number} */ zoom) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom))
 
 /**
  * The zoom of the sheet: the wheel zooms around the mouse, and opening the print view fits the sheet
@@ -15,8 +17,8 @@ const clampZoom = (zoom) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom))
  *
  * @param {object} options
  * @param {import('vue').Ref<number>} options.zoom
- * @param {import('vue').Ref<HTMLElement>} options.canvasRef - the scrolling element around the sheet
- * @param {import('vue').Ref<HTMLElement>} options.sheetRef
+ * @param {ElementRef} options.canvasRef - the scrolling element around the sheet
+ * @param {ElementRef} options.sheetRef
  * @param {() => { w: number, h: number }} options.paper - the size of the sheet in mm
  * @param {() => boolean} options.isOpen - whether the print view is open
  */
@@ -49,10 +51,10 @@ export function useCanvasZoom({ zoom, canvasRef, sheetRef, paper, isOpen }) {
     requestAnimationFrame(centerSheet)
   })
 
-  const zoomWithWheel = (e) => {
+  const zoomWithWheel = (/** @type {WheelEvent} */ e) => {
     const oldZoom = zoom.value
     const newZoom = clampZoom(oldZoom + (e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP))
-    if (newZoom === oldZoom) return
+    if (newZoom === oldZoom || !sheetRef.value) return
 
     const sheet = sheetRef.value.getBoundingClientRect()
     const sheetX = (e.clientX - sheet.left) / oldZoom
@@ -61,9 +63,11 @@ export function useCanvasZoom({ zoom, canvasRef, sheetRef, paper, isOpen }) {
     zoom.value = newZoom
     nextTick(() => {
       // Keep the point of the sheet under the mouse fixed while zooming
+      const canvas = canvasRef.value
+      if (!canvas || !sheetRef.value) return
       const newSheet = sheetRef.value.getBoundingClientRect()
-      canvasRef.value.scrollLeft += newSheet.left + sheetX * newZoom - e.clientX
-      canvasRef.value.scrollTop += newSheet.top + sheetY * newZoom - e.clientY
+      canvas.scrollLeft += newSheet.left + sheetX * newZoom - e.clientX
+      canvas.scrollTop += newSheet.top + sheetY * newZoom - e.clientY
     })
   }
 

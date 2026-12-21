@@ -1,4 +1,7 @@
 <script setup>
+/** @import { Label } from '../../types.js' */
+/** @import { ResolvedStyle } from '../../utils/labelStyle.js' */
+/** @import { LabelPart } from './useOffsetDrag.js' */
 import { computed } from 'vue'
 import { Icon } from '@iconify/vue'
 import { isEmoji, emojify } from '../../utils/emojiUtils.js'
@@ -7,9 +10,12 @@ import { useCtrlKey } from '../../composables/useCtrlKey.js'
 import { useOffsetDrag } from './useOffsetDrag.js'
 
 const { label, resolvedStyle, scale } = defineProps({
-  label: { type: Object, required: true },
+  label: { type: /** @type {import('vue').PropType<Label>} */ (Object), required: true },
   // The style of the label with the default styles filled in, see utils/labelStyle.js
-  resolvedStyle: { type: Object, required: true },
+  resolvedStyle: {
+    type: /** @type {import('vue').PropType<ResolvedStyle>} */ (Object),
+    required: true,
+  },
   scale: { type: Number, required: true },
 })
 
@@ -20,9 +26,11 @@ const emit = defineEmits(['moveContent'])
 // which the printer leaves out and which the multiply blend of the preview turns
 // into a window onto the insert and the light below.
 const CUT_OUT_COLOR = '#ffffff'
-const shownColor = (color) => (isColorTransparent(color) ? CUT_OUT_COLOR : color)
+const shownColor = (/** @type {string} */ color) =>
+  isColorTransparent(color) ? CUT_OUT_COLOR : color
 
-const translate = (x, y) => `translate(${x || 0}px, ${y || 0}px)`
+const translate = (/** @type {number | undefined} */ x, /** @type {number | undefined} */ y) =>
+  `translate(${x || 0}px, ${y || 0}px)`
 const flip = computed(
   () => `scaleX(${label.iconFlipH ? -1 : 1}) scaleY(${label.iconFlipV ? -1 : 1})`,
 )
@@ -43,7 +51,7 @@ const textStyle = computed(() => ({
 }))
 
 // Only emoji short codes are replaced; other text between colons stays as typed
-const shownText = computed(() => emojify(label.text))
+const shownText = computed(() => emojify(label.text ?? ''))
 
 const isCtrlPressed = useCtrlKey()
 const { draggedPart, snappedX, snappedY, startDrag } = useOffsetDrag({
@@ -51,7 +59,7 @@ const { draggedPart, snappedX, snappedY, startDrag } = useOffsetDrag({
   scale: () => scale,
   onMove: (changes) => emit('moveContent', changes),
 })
-const dragClasses = (part) => {
+const dragClasses = (/** @type {LabelPart} */ part) => {
   const isDragged = draggedPart.value === part
   return {
     'is-draggable': isCtrlPressed.value,

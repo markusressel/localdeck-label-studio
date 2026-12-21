@@ -1,3 +1,4 @@
+/** @param {string | null | undefined} color */
 export const isColorTransparent = (color) => {
   if (!color) return false
   if (color === 'transparent') return true

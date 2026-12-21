@@ -1,10 +1,11 @@
 <script setup>
+/** @import { Label } from '../../types.js' */
 import { computed } from 'vue'
 import CustomSlider from '../CustomSlider.vue'
 import EditorSection from './EditorSection.vue'
 
 const { label } = defineProps({
-  label: { type: Object, required: true },
+  label: { type: /** @type {import('vue').PropType<Label>} */ (Object), required: true },
 })
 
 // A patch with the changed fields of the label
@@ -12,7 +13,7 @@ const emit = defineEmits(['update'])
 
 // In percent; 100 changes nothing and is saved as null
 const UNCHANGED = 100
-const orNull = (percent) => (percent === UNCHANGED ? null : percent)
+const orNull = (/** @type {number} */ percent) => (percent === UNCHANGED ? null : percent)
 
 const contrast = computed({
   get: () => label.contrast ?? UNCHANGED,

@@ -3,9 +3,8 @@ import { Icon } from '@iconify/vue'
 import { ref, computed, nextTick, useId, useTemplateRef } from 'vue'
 import { usePopover } from './popover/usePopover.js'
 
-// any type, as the values of the options
 const model = defineModel({
-  type: /** @type {import('vue').PropType<string | number | null>} */ (null),
+  type: /** @type {import('vue').PropType<string | number | null>} */ ([String, Number]),
   default: null,
 })
 
@@ -22,7 +21,7 @@ const { options } = defineProps({
 const LIST_GAP = 4
 
 const listId = useId()
-const optionId = (index) => `${listId}-option-${index}`
+const optionId = (/** @type {number} */ index) => `${listId}-option-${index}`
 
 const wrapperRef = useTemplateRef('wrapperRef')
 const triggerRef = useTemplateRef('triggerRef')
@@ -71,20 +70,20 @@ const open = async () => {
 
 const toggle = () => (isOpen.value ? close() : open())
 
-const select = (val) => {
+const select = (/** @type {string | number | null} */ val) => {
   model.value = val
   close()
   triggerRef.value?.focus()
 }
 
-const moveTo = (index) => {
+const moveTo = (/** @type {number} */ index) => {
   if (options.length === 0) return
   activeIndex.value = Math.max(0, Math.min(options.length - 1, index))
   nextTick(scrollActiveIntoView)
 }
 
 // The next option whose label starts with the typed letter, after the current one
-const jumpToLetter = (letter) => {
+const jumpToLetter = (/** @type {string} */ letter) => {
   const count = options.length
   for (let step = 1; step <= count; step++) {
     const index = (activeIndex.value + step) % count
@@ -97,7 +96,7 @@ const jumpToLetter = (letter) => {
 }
 
 // Escape is handled by the popover, which closes and keeps the focus here
-const onKeydown = (e) => {
+const onKeydown = (/** @type {KeyboardEvent} */ e) => {
   if (!isOpen.value) {
     if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) {
       e.preventDefault()

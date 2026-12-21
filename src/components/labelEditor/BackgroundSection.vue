@@ -1,4 +1,5 @@
 <script setup>
+/** @import { Label, LabelStyle } from '../../types.js' */
 import { computed } from 'vue'
 import ColorPicker from '../ColorPicker.vue'
 import CustomCheckbox from '../CustomCheckbox.vue'
@@ -6,9 +7,9 @@ import EditorSection from './EditorSection.vue'
 import SlideDown from './SlideDown.vue'
 
 const { label, defaults } = defineProps({
-  label: { type: Object, required: true },
+  label: { type: /** @type {import('vue').PropType<Label>} */ (Object), required: true },
   // The project's default style (globalStyle of the store)
-  defaults: { type: Object, required: true },
+  defaults: { type: /** @type {import('vue').PropType<LabelStyle>} */ (Object), required: true },
 })
 
 // A patch with the changed fields of the label

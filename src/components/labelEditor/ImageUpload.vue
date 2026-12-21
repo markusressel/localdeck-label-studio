@@ -8,10 +8,11 @@ defineProps({
 
 const emit = defineEmits(['upload', 'remove'])
 
-const onFileChange = (event) => {
-  const file = event.target.files[0]
+const onFileChange = (/** @type {Event} */ event) => {
+  const input = /** @type {HTMLInputElement} */ (event.target)
+  const file = input.files?.[0]
   // Reset so choosing the same file again (e.g. after Remove) fires a change event
-  event.target.value = ''
+  input.value = ''
   if (file) emit('upload', file)
 }
 </script>

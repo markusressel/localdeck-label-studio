@@ -1,4 +1,5 @@
 <script setup>
+/** @import { Label } from '../types.js' */
 import BackgroundSection from './labelEditor/BackgroundSection.vue'
 import IconSection from './labelEditor/IconSection.vue'
 import ImageAdjustmentsSection from './labelEditor/ImageAdjustmentsSection.vue'
@@ -9,18 +10,15 @@ import { readImageFile } from '../utils/imageResize.js'
 
 // The store's label object; all edits go through the store's updateLabel()
 const { label } = defineProps({
-  label: {
-    type: Object,
-    required: true,
-  },
+  label: { type: /** @type {import('vue').PropType<Label>} */ (Object), required: true },
 })
 
 const { globalStyle, updateLabel } = useStore()
 
-const update = (patch) => updateLabel(label.id, patch)
+const update = (/** @type {Partial<Label>} */ patch) => updateLabel(label.id, patch)
 
 // Large pictures are scaled down first, so they don't fill the browser's storage
-const uploadImage = async (file) => update({ image: await readImageFile(file) })
+const uploadImage = async (/** @type {File} */ file) => update({ image: await readImageFile(file) })
 </script>
 
 <template>

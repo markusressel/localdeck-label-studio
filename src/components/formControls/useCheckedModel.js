@@ -4,8 +4,8 @@ import { computed, toValue } from 'vue'
  * The checked state of CustomCheckbox and CustomSwitch, whose v-model is a boolean, or an array that holds `value`
  * while checked.
  *
- * @param {import('vue').Ref<boolean | any[]>} model
- * @param {import('vue').MaybeRefOrGetter<any>} value
+ * @param {import('vue').Ref<boolean | unknown[] | null>} model
+ * @param {import('vue').MaybeRefOrGetter<unknown>} value
  */
 export function useCheckedModel(model, value) {
   const isChecked = computed(() =>

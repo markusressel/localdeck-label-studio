@@ -3,7 +3,7 @@ import { Icon } from '@iconify/vue'
 import { useCheckedModel } from './formControls/useCheckedModel.js'
 
 const model = defineModel({
-  type: /** @type {import('vue').PropType<boolean | any[]>} */ ([Boolean, Array]),
+  type: /** @type {import('vue').PropType<boolean | unknown[]>} */ ([Boolean, Array]),
   default: false,
 })
 

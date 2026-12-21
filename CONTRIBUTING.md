@@ -44,8 +44,8 @@ How to write the documentation is in [Writing the documentation](docs/developmen
 
 Tech stack: Vue 3, Vite, plain JavaScript and CSS, Iconify, Vitest, Playwright, ESLint and Prettier.
 
-The code is plain JavaScript, but `vue-tsc` checks its types: they come from the JSDoc comments and the props of the
-components. The import rules are in `.dependency-cruiser.js`: components may use composables, and composables may use
+The code is plain JavaScript, but `vue-tsc` checks its types in strict mode: they come from the JSDoc comments and the
+props of the components, and `src/types.js` holds the shapes that several files share, such as a label or a deck. The import rules are in `.dependency-cruiser.js`: components may use composables, and composables may use
 `src/utils`, but never the other way round.
 
 Prettier formats the code with the options of the official Vue template, create-vue; `npm run format` does it before a

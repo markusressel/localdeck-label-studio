@@ -1,3 +1,5 @@
+/** @import { Deck, Label, ProjectSettings } from '../../types.js' */
+
 import { ref, watch } from 'vue'
 import {
   STATE_VERSION,
@@ -17,10 +19,10 @@ export const AUTOSAVE_DELAY = 500
  *
  * @param {object} deps
  * @param {Storage} deps.storage - where autosave reads and writes
- * @param {Record<string, import('vue').Ref<unknown>>} deps.persistedSettings - the saved settings by their key in the saved JSON: { key: ref }
- * @param {import('vue').Ref<object[]>} deps.decks
+ * @param {Record<keyof ProjectSettings, import('vue').Ref<unknown>>} deps.persistedSettings - the saved settings by their key in the saved JSON: { key: ref }
+ * @param {import('vue').Ref<Deck[]>} deps.decks
  * @param {import('vue').Ref<string>} deps.activeDeckId
- * @param {import('vue').Ref<object[]>} deps.labels
+ * @param {import('vue').Ref<Label[]>} deps.labels
  * @param {number} [deps.saveDelay] - ms from a change to its autosave; 0 saves at once
  * @param {Window | null} [deps.lifecycleTarget] - saves a scheduled autosave when this window hides or unloads
  */
@@ -33,19 +35,26 @@ export function createPersistence({
   saveDelay = AUTOSAVE_DELAY,
   lifecycleTarget = globalThis.window,
 }) {
-  // Replaces the whole project, labels included; throws and changes nothing if
-  // `data` is not a project. Migrates and repairs `data` in place
-  // (normalizeProject), so the rest of the app can rely on its shape.
-  // Returns whether the project has labels.
+  const settingKeys = /** @type {(keyof ProjectSettings)[]} */ (Object.keys(persistedSettings))
+
+  /**
+   * Replaces the whole project, labels included; throws and changes nothing if
+   * `data` is not a project. Migrates and repairs `data` in place
+   * (normalizeProject), so the rest of the app can rely on its shape.
+   * Returns whether the project has labels.
+   *
+   * @param {unknown} data
+   */
   const loadStateFromObject = (data) => {
     if (!isProjectObject(data)) throw new Error('Not a LocalDeck Label Studio project')
-    normalizeProject(data, generateId)
-    for (const [key, setting] of Object.entries(persistedSettings)) {
-      if (data[key] !== undefined && data[key] !== null) setting.value = data[key]
+    const project = normalizeProject(data, generateId)
+    for (const key of settingKeys) {
+      const value = project[key]
+      if (value !== undefined && value !== null) persistedSettings[key].value = value
     }
-    decks.value = data.decks
-    activeDeckId.value = data.activeDeckId
-    labels.value = data.labels
+    decks.value = project.decks
+    activeDeckId.value = project.activeDeckId
+    labels.value = project.labels
     return labels.value.length > 0
   }
 
@@ -82,7 +91,7 @@ export function createPersistence({
    * Throws, and changes nothing, if `text` is not JSON or holds no project.
    * Returns whether the imported project has labels.
    */
-  const importProject = (text) => loadStateFromObject(parseProject(text))
+  const importProject = (/** @type {string} */ text) => loadStateFromObject(parseProject(text))
 
   // True while the last autosave failed, e.g. when big pictures exceed the
   // browser's storage quota; the app shows a warning until a save succeeds
@@ -90,7 +99,7 @@ export function createPersistence({
 
   // Saves now, also a scheduled save
   const saveState = () => {
-    clearTimeout(pendingSave)
+    if (pendingSave !== null) clearTimeout(pendingSave)
     pendingSave = null
     try {
       storage.setItem(STORAGE_KEY, JSON.stringify(getStateObject()))
@@ -105,6 +114,7 @@ export function createPersistence({
   // changes until then go into the same save. So typing or dragging a slider
   // doesn't write the whole project, pictures included, on every step, but
   // still saves at least every `saveDelay` ms while it goes on.
+  /** @type {ReturnType<typeof setTimeout> | null} */
   let pendingSave = null
 
   const scheduleSave = () => {

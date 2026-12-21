@@ -82,6 +82,7 @@ export function createStore({
   }
 }
 
+/** @type {ReturnType<typeof createStore> | null} */
 let appStore = null
 
 /** The app-wide store instance, created on first use. */
