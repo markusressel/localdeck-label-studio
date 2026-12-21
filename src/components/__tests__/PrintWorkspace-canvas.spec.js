@@ -139,8 +139,9 @@ describe('Space for panning', () => {
     expect(pressSpace(document.body)).toBe(false)
   })
 
-  it('is taken on the open print view', () => {
+  it('is taken on the open print view', async () => {
     store.previewMode.value = true
+    await nextTick()
     expect(pressSpace(document.body)).toBe(true)
   })
 
@@ -156,8 +157,9 @@ describe('Space for panning', () => {
     button.remove()
   })
 
-  it('stays with a focused button', () => {
+  it('stays with a focused button', async () => {
     store.previewMode.value = true
+    await nextTick()
     const button = document.createElement('button')
     document.body.appendChild(button)
     expect(pressSpace(button)).toBe(false)
