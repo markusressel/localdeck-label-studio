@@ -1,6 +1,6 @@
 /** @import { Deck, Label, ProjectSettings } from '../../types.js' */
 
-import { ref, watch } from 'vue'
+import { ref, shallowRef, watch } from 'vue'
 import {
   STATE_VERSION,
   isProjectObject,
@@ -55,12 +55,17 @@ export function createPersistence({
     decks.value = project.decks
     activeDeckId.value = project.activeDeckId
     labels.value = project.labels
+    unreadableProject.value = null
     return labels.value.length > 0
   }
 
-  // Returns whether a saved project was loaded; false means a first run (or
-  // unreadable data), which App.vue fills with starter labels. A saved project
-  // without labels counts as loaded, so deleted labels don't come back.
+  // The saved text that loadState() could not read. While it is set, autosave is
+  // off: the text stays in the storage until the user decides what happens to it.
+  const unreadableProject = shallowRef(/** @type {string | null} */ (null))
+
+  // Returns whether a saved project was loaded; false means a first run, or
+  // unreadable data (see unreadableProject). A saved project without labels
+  // counts as loaded, so deleted labels don't come back.
   const loadState = () => {
     const saved = storage.getItem(STORAGE_KEY)
     if (!saved) return false
@@ -69,8 +74,14 @@ export function createPersistence({
       return true
     } catch (e) {
       console.error('Failed to load saved labels', e)
+      unreadableProject.value = saved
       return false
     }
+  }
+
+  /** Gives up the unreadable project: the next save overwrites it. */
+  const discardUnreadableProject = () => {
+    unreadableProject.value = null
   }
 
   const getStateObject = () => ({
@@ -101,6 +112,7 @@ export function createPersistence({
   const saveState = () => {
     if (pendingSave !== null) clearTimeout(pendingSave)
     pendingSave = null
+    if (unreadableProject.value !== null) return
     try {
       storage.setItem(STORAGE_KEY, JSON.stringify(getStateObject()))
       saveFailed.value = false
@@ -143,6 +155,8 @@ export function createPersistence({
 
   return {
     loadState,
+    unreadableProject,
+    discardUnreadableProject,
     saveState,
     flushSave,
     saveFailed,

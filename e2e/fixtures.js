@@ -22,20 +22,22 @@ const iconifyAnswer = (url) => {
  * instead of the network, and fails the test on any error in the page.
  */
 export const test = base.extend({
-  // The saved project a test starts with, null for a first visit: test.use({ project })
+  // The saved project a test starts with, null for a first visit: test.use({ project }). Text is saved as it is
   project: [sampleProject(), { option: true }],
+  // The start of an error message that the page is supposed to log
+  expectedError: ['', { option: true }],
 
   storageState: async ({ project, baseURL }, use) => {
-    const localStorage = project
-      ? [{ name: 'localdeck-labels', value: JSON.stringify(project) }]
-      : []
+    const value = typeof project === 'string' ? project : JSON.stringify(project)
+    const localStorage = project ? [{ name: 'localdeck-labels', value }] : []
     await use({ cookies: [], origins: [{ origin: baseURL, localStorage }] })
   },
 
-  page: async ({ page, baseURL }, use) => {
+  page: async ({ page, baseURL, expectedError }, use) => {
     const problems = []
     page.on('pageerror', (error) => problems.push(`Error: ${error.message}`))
     page.on('console', (message) => {
+      if (expectedError && message.text().startsWith(expectedError)) return
       if (['error', 'warning'].includes(message.type()))
         problems.push(`Console ${message.type()}: ${message.text()}`)
     })

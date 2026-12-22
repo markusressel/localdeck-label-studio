@@ -24,6 +24,20 @@ with many large pictures can grow past it. The app then can't save your changes,
 right away to keep them in a file. Then make room: remove large pictures, or put smaller ones on the labels. The box
 goes away with the next change that the app can save again.
 
+## If the saved project can't be read
+
+The project in the storage of the browser can be damaged, for example after a crash of the computer. The app then says
+"Your saved project can't be read" when you open it, and asks how to go on. It changes nothing until you choose, so you
+can also close the page and decide later: the question comes back when you open the app again.
+
+- **Import a backup** opens a project file that you [exported](#export) before, in place of the damaged project. If
+  the file holds no project, the app says so, and you can choose another one.
+- **Download the damaged data** saves it as `localdeck_labels_damaged.json` into your downloads. The app can't open
+  this file, but someone who knows JSON, the format of the [project file](../reference/project-file.md), may be able to
+  repair it. The question stays open, so that you can choose how to go on.
+- **Start a new project** deletes the damaged project and fills the deck with starter labels, as on your first visit.
+  The app asks once more before it does.
+
 ## Export
 
 **Export** in the header saves the whole project as a file named `localdeck_labels.json` into your downloads. The file

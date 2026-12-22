@@ -18,7 +18,7 @@
 
 | Input | What it does |
 |---|---|
-| Mouse wheel over a number field | Raises or lowers the number. |
+| Mouse wheel over a number field you clicked | Raises or lowers the number. Over any other number field, the wheel scrolls as usual. |
 | ++arrow-up++ or ++arrow-down++ in a number field | Raises or lowers the number like its arrows. |
 | ++arrow-left++ or ++arrow-right++ on a slider, such as **Brightness** | Moves it one step. ++shift++ with an arrow moves it ten steps, ++page-up++ and ++page-down++ move it by a tenth, ++home++ and ++end++ to its ends. |
 | ++arrow-up++ or ++arrow-down++ on the bar below the deck, or between Project Settings and Edit Label | Changes the height of the parts. ++enter++ on the bar below the deck makes the deck as high as it needs to be. |
@@ -38,6 +38,9 @@ The app asks for the name of a deck, and before it deletes one, in a small windo
 | ++tab++ | Moves from the field to the buttons and back to the field; it stays in the window. |
 | ++enter++ in the field or on a button | Takes the name, or presses the button. |
 | ++esc++, or a click beside the window | Closes it without a change. |
+
+Only the question about a [saved project that can't be read](../usage/saving.md#if-the-saved-project-cant-be-read) stays
+open until you choose.
 
 ## Print view
 

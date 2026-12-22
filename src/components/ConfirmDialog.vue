@@ -1,14 +1,7 @@
 <script setup>
-import {
-  DialogContent,
-  DialogDescription,
-  DialogOverlay,
-  DialogPortal,
-  DialogRoot,
-  DialogTitle,
-} from 'reka-ui'
 import { ref, computed, useTemplateRef } from 'vue'
 import CustomInput from './CustomInput.vue'
+import DialogFrame from './DialogFrame.vue'
 
 // A small in-app replacement for window.confirm and window.prompt.
 // With `initialValue` set it asks for a text, which must not be blank.
@@ -43,72 +36,34 @@ const focusFirst = (/** @type {Event} */ e) => {
 </script>
 
 <template>
-  <!-- The parent shows and removes the whole dialog, so it is always open. Escape and a click beside it cancel -->
-  <DialogRoot open @update:open="emit('cancel')">
-    <DialogPortal>
-      <DialogOverlay class="dialog-backdrop">
-        <DialogContent class="dialog" @open-auto-focus="focusFirst">
-          <DialogTitle class="dialog-title">{{ title }}</DialogTitle>
-          <DialogDescription class="dialog-message">{{ message }}</DialogDescription>
-          <CustomInput
-            v-if="withInput"
-            v-model="text"
-            :aria-label="title"
-            @keydown.enter.prevent="confirm"
-          />
-          <div class="dialog-actions">
-            <button type="button" class="secondary" @click="emit('cancel')">Cancel</button>
-            <button
-              ref="confirmRef"
-              type="button"
-              :class="danger ? 'danger' : 'primary'"
-              :disabled="!canConfirm"
-              @click="confirm"
-            >
-              {{ confirmLabel }}
-            </button>
-          </div>
-        </DialogContent>
-      </DialogOverlay>
-    </DialogPortal>
-  </DialogRoot>
+  <DialogFrame
+    :title="title"
+    :message="message"
+    @dismiss="emit('cancel')"
+    @focus-first="focusFirst"
+  >
+    <CustomInput
+      v-if="withInput"
+      v-model="text"
+      :aria-label="title"
+      @keydown.enter.prevent="confirm"
+    />
+    <div class="dialog-actions">
+      <button type="button" class="secondary" @click="emit('cancel')">Cancel</button>
+      <button
+        ref="confirmRef"
+        type="button"
+        :class="danger ? 'danger' : 'primary'"
+        :disabled="!canConfirm"
+        @click="confirm"
+      >
+        {{ confirmLabel }}
+      </button>
+    </div>
+  </DialogFrame>
 </template>
 
 <style scoped>
-.dialog-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-}
-
-.dialog {
-  width: min(420px, calc(100vw - 2rem));
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding: 1.5rem;
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-  outline: none;
-}
-
-.dialog-title {
-  font-size: 1.1rem;
-}
-
-.dialog-message {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--text-muted);
-}
-
 .dialog-actions {
   display: flex;
   justify-content: flex-end;

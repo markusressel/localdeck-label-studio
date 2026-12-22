@@ -38,7 +38,9 @@ URLs; `pagehide`, `beforeunload` and a hidden tab save a waiting change at once.
 `persistedSettings` in `useStore.js` lists the settings that are saved, exported and imported; a new setting only needs
 an entry there. The saved data has a version: when its format changes, `STATE_VERSION` in `utils/projectFormat.js`
 goes up and a function in `migrations` updates older data, both from `localStorage` and from imported files.
-[Project file](../reference/project-file.md) describes the format.
+[Project file](../reference/project-file.md) describes the format. If the saved data can't be read, `loadState()` keeps it
+in `unreadableProject`, and nothing is saved while that is set: otherwise the next save would overwrite data that may be
+repaired. `UnreadableProjectDialog.vue` asks the user what to do, and `useSavedProject.js` does it.
 
 **Printing.** The print view is a page of the real paper size in millimeters. All print rules are in
 `src/assets/print.css`: it sets a page margin of zero, hides everything but the sheet, and undoes the zoom transform,

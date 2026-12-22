@@ -44,8 +44,8 @@ The sizes are pixels of the screen. On paper, one pixel is about a quarter of a 
 
 ## Number fields
 
-The number fields have arrows above and below the number. You can also type a number, or turn the mouse wheel over the
-field.
+The number fields have arrows above and below the number. You can also type a number, or click the
+field and turn the mouse wheel over it.
 
 Each field has a smallest and a largest number. When you type a number outside of them, the field takes the nearest
 allowed number as soon as you click elsewhere: a **Width** of 0 becomes 1. When you empty **Width**, **Height**, **Grid

@@ -1,5 +1,6 @@
 <script setup>
 import { Icon } from '@iconify/vue'
+import { useTemplateRef } from 'vue'
 import { clamp, roundToStep } from './formControls/numbers.js'
 
 const model = defineModel({
@@ -32,7 +33,12 @@ const stepBy = (/** @type {1 | -1} */ direction) => {
 const increment = () => stepBy(1)
 const decrement = () => stepBy(-1)
 
+const inputRef = useTemplateRef('inputRef')
+
+// Only while the field has the focus: otherwise the wheel scrolls the page, also with the mouse above the field
 const handleWheel = (/** @type {WheelEvent} */ e) => {
+  if (document.activeElement !== inputRef.value) return
+  e.preventDefault()
   if (e.deltaY < 0) increment()
   else if (e.deltaY > 0) decrement()
 }
@@ -67,7 +73,7 @@ const onBlur = (/** @type {FocusEvent} */ e) => {
 </script>
 
 <template>
-  <div class="number-stepper" @wheel.prevent="handleWheel">
+  <div class="number-stepper" @wheel="handleWheel">
     <button
       type="button"
       class="stepper-btn"
@@ -78,6 +84,7 @@ const onBlur = (/** @type {FocusEvent} */ e) => {
       <Icon icon="mdi:chevron-up" />
     </button>
     <input
+      ref="inputRef"
       class="stepper-value"
       type="number"
       :aria-label="ariaLabel"
