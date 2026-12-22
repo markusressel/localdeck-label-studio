@@ -42,7 +42,7 @@ The documentation tasks and `just lint-workflows` need [uv](https://docs.astral.
 [Zensical](https://zensical.org) and the workflow linters).
 How to write the documentation is in [Writing the documentation](docs/development/writing-docs.md).
 
-Tech stack: Vue 3, Vite, plain JavaScript and CSS, Iconify, Vitest, Playwright, ESLint and Prettier.
+Tech stack: Vue 3, Vite, plain JavaScript and CSS, Reka UI, Iconify, Vitest, Playwright, ESLint and Prettier.
 
 The code is plain JavaScript, but `vue-tsc` checks its types in strict mode: they come from the JSDoc comments and the
 props of the components, and `src/types.js` holds the shapes that several files share, such as a label or a deck. The import rules are in `.dependency-cruiser.js`: components may use composables, and composables may use

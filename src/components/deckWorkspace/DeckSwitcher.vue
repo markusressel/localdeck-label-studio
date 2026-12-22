@@ -42,7 +42,12 @@ const removeDeck = () => {
 </script>
 
 <template>
-  <CustomSelect v-model="activeDeckId" :options="deckOptions" class="deck-select" />
+  <CustomSelect
+    v-model="activeDeckId"
+    aria-label="Deck"
+    :options="deckOptions"
+    class="deck-select"
+  />
   <div class="deck-actions">
     <button
       type="button"

@@ -45,4 +45,30 @@ describe('LabelEditor.vue icon override reset', () => {
     await resetButton(wrapper).trigger('click')
     expect(!!label.iconFlipH).toBe(false)
   })
+
+  // Projects of older versions have such labels
+  it('shows the default color and brightness of an override that has none of its own', () => {
+    store.globalIconColor.value = '#ff8800'
+    store.globalTextColor.value = '#0088ff'
+    store.globalLightBrightness.value = 65
+    store.updateLabel(label.id, {
+      iconFlatten: true,
+      iconColor: null,
+      textSize: 12,
+      textColor: null,
+      lightColor: '#ff0000',
+      lightBrightness: null,
+    })
+    const wrapper = mountEditor()
+    const shownColor = (name) =>
+      wrapper
+        .find(`.color-picker-wrapper[aria-label="${name}"]`)
+        .element.style.getPropertyValue('--selected-color')
+
+    expect(shownColor('Icon Color')).toBe('#ff8800')
+    expect(shownColor('Text Color')).toBe('#0088ff')
+    expect(
+      wrapper.find('[role="slider"][aria-label="Brightness"]').attributes('aria-valuenow'),
+    ).toBe('65')
+  })
 })

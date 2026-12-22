@@ -24,6 +24,9 @@ const model = defineModel({
   default: '#10b981',
 })
 
+// The name of the button for screen readers; without it, the title is
+const { ariaLabel } = defineProps({ ariaLabel: { type: String, default: undefined } })
+
 /** @type {{ key: keyof Rgba, label: string }[]} */
 const CHANNELS = [
   { key: 'r', label: 'R' },
@@ -177,7 +180,7 @@ const toggleDropdown = async () => {
       class="color-picker-wrapper"
       :class="{ 'is-transparent': model === TRANSPARENT }"
       :style="{ '--selected-color': model ?? undefined }"
-      :aria-label="String($attrs.title || 'Choose color')"
+      :aria-label="ariaLabel ?? String($attrs.title || 'Choose color')"
       aria-haspopup="dialog"
       :aria-expanded="isOpen"
       @click="toggleDropdown"

@@ -8,7 +8,7 @@ const model = defineModel({
   default: null,
 })
 
-const { options } = defineProps({
+const { options, ariaLabel } = defineProps({
   // [{ value, label }]; a value of null stands for an unset modelValue too
   options: {
     type: /** @type {import('vue').PropType<{ value: string | number | null, label: string }[]>} */ (
@@ -16,6 +16,8 @@ const { options } = defineProps({
     ),
     required: true,
   },
+  // The name of the field for screen readers
+  ariaLabel: { type: String, default: undefined },
 })
 
 const LIST_GAP = 4
@@ -148,6 +150,8 @@ const onKeydown = (/** @type {KeyboardEvent} */ e) => {
       ref="triggerRef"
       type="button"
       class="custom-select-trigger"
+      role="combobox"
+      :aria-label="ariaLabel"
       aria-haspopup="listbox"
       :aria-expanded="isOpen"
       :aria-controls="isOpen ? listId : undefined"

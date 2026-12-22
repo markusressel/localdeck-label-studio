@@ -67,10 +67,19 @@ export default [
       'vue/v-if-else-key': 'error',
       // Deprecated, and it wants every label both around its field and linked by id
       'vuejs-accessibility/label-has-for': 'off',
-      // These two hand their aria-label on to the field inside them, so it is checked where they are used
+      // These get their name from where they are used. CustomCheckbox has its text as its name
       'vuejs-accessibility/form-control-has-label': [
         'error',
-        { controlComponents: ['CustomInput', 'NumberStepper'] },
+        {
+          controlComponents: [
+            'CustomInput',
+            'NumberStepper',
+            'CustomSelect',
+            'CustomSlider',
+            'CustomSwitch',
+            'ColorPicker',
+          ],
+        },
       ],
     },
   },

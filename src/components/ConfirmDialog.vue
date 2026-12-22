@@ -1,12 +1,20 @@
 <script setup>
-import { ref, computed, onMounted, nextTick, useId, useTemplateRef } from 'vue'
+import {
+  DialogContent,
+  DialogDescription,
+  DialogOverlay,
+  DialogPortal,
+  DialogRoot,
+  DialogTitle,
+} from 'reka-ui'
+import { ref, computed, useTemplateRef } from 'vue'
 import CustomInput from './CustomInput.vue'
 
 // A small in-app replacement for window.confirm and window.prompt.
 // With `initialValue` set it asks for a text, which must not be blank.
 const { title, message, confirmLabel, danger, initialValue } = defineProps({
   title: { type: String, required: true },
-  message: { type: String, default: '' },
+  message: { type: String, required: true },
   confirmLabel: { type: String, default: 'OK' },
   danger: { type: Boolean, default: false },
   initialValue: { type: String, default: null },
@@ -14,7 +22,6 @@ const { title, message, confirmLabel, danger, initialValue } = defineProps({
 
 const emit = defineEmits(['confirm', 'cancel'])
 
-const titleId = useId()
 const withInput = computed(() => initialValue !== null)
 // Only the first text of the field
 // eslint-disable-next-line vue/no-setup-props-reactivity-loss
@@ -26,49 +33,45 @@ const confirm = () => {
   emit('confirm', withInput.value ? text.value.trim() : undefined)
 }
 
-const inputRef = useTemplateRef('inputRef')
 const confirmRef = useTemplateRef('confirmRef')
-onMounted(async () => {
-  await nextTick()
-  if (withInput.value) inputRef.value?.select()
-  else confirmRef.value?.focus()
-})
+// The dialog focuses its first control and selects its text: right for the field, but without one it would be Cancel
+const focusFirst = (/** @type {Event} */ e) => {
+  if (withInput.value) return
+  e.preventDefault()
+  confirmRef.value?.focus()
+}
 </script>
 
 <template>
-  <Teleport to="body">
-    <!-- A click beside the dialog cancels it, as Escape and the Cancel button do -->
-    <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
-    <div class="dialog-backdrop" @mousedown.self="emit('cancel')">
-      <!-- The keys of the dialog: Escape cancels, Enter confirms -->
-      <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
-      <div
-        class="dialog"
-        role="dialog"
-        aria-modal="true"
-        :aria-labelledby="titleId"
-        tabindex="-1"
-        @keydown.esc.stop="emit('cancel')"
-        @keydown.enter.prevent="confirm"
-      >
-        <h2 :id="titleId" class="dialog-title">{{ title }}</h2>
-        <p v-if="message" class="dialog-message">{{ message }}</p>
-        <CustomInput v-if="withInput" ref="inputRef" v-model="text" :aria-label="title" />
-        <div class="dialog-actions">
-          <button type="button" class="secondary" @click="emit('cancel')">Cancel</button>
-          <button
-            ref="confirmRef"
-            type="button"
-            :class="danger ? 'danger' : 'primary'"
-            :disabled="!canConfirm"
-            @click="confirm"
-          >
-            {{ confirmLabel }}
-          </button>
-        </div>
-      </div>
-    </div>
-  </Teleport>
+  <!-- The parent shows and removes the whole dialog, so it is always open. Escape and a click beside it cancel -->
+  <DialogRoot open @update:open="emit('cancel')">
+    <DialogPortal>
+      <DialogOverlay class="dialog-backdrop">
+        <DialogContent class="dialog" @open-auto-focus="focusFirst">
+          <DialogTitle class="dialog-title">{{ title }}</DialogTitle>
+          <DialogDescription class="dialog-message">{{ message }}</DialogDescription>
+          <CustomInput
+            v-if="withInput"
+            v-model="text"
+            :aria-label="title"
+            @keydown.enter.prevent="confirm"
+          />
+          <div class="dialog-actions">
+            <button type="button" class="secondary" @click="emit('cancel')">Cancel</button>
+            <button
+              ref="confirmRef"
+              type="button"
+              :class="danger ? 'danger' : 'primary'"
+              :disabled="!canConfirm"
+              @click="confirm"
+            >
+              {{ confirmLabel }}
+            </button>
+          </div>
+        </DialogContent>
+      </DialogOverlay>
+    </DialogPortal>
+  </DialogRoot>
 </template>
 
 <style scoped>

@@ -28,6 +28,16 @@
 | ++esc++ in a color picker, the list of icons or a list of choices | Closes it without a change. |
 | ++enter++ in **Label Text** | Starts a new line. |
 
+## Questions
+
+The app asks for the name of a deck, and before it deletes one, in a small window in the middle of the screen.
+
+| Input | What it does |
+|---|---|
+| ++tab++ | Moves from the field to the buttons and back to the field; it stays in the window. |
+| ++enter++ in the field or on a button | Takes the name, or presses the button. |
+| ++esc++, or a click beside the window | Closes it without a change. |
+
 ## Print view
 
 | Input | What it does |

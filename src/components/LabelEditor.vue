@@ -31,7 +31,7 @@ const uploadImage = async (/** @type {File} */ file) => update({ image: await re
       :defaults="globalStyle"
       @update="update"
     />
-    <LightSection class="bordered-top" :label="label" @update="update" />
+    <LightSection class="bordered-top" :label="label" :defaults="globalStyle" @update="update" />
     <ImageAdjustmentsSection class="bordered-top" :label="label" @update="update" />
   </div>
 </template>

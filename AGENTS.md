@@ -4,8 +4,9 @@ A web app to design labels for the keycaps of a LocalDeck and print them in thei
 pictures on a sheet with cut lines, by default 14 × 14 mm for Cherry MX relegendable keycaps. It runs entirely in the
 browser, without a backend.
 
-Vue 3.5 with `<script setup>`, Vite, plain JavaScript with types in JSDoc comments, plain CSS. No TypeScript files, no
-Pinia, no router, no CSS framework: don't add one without asking.
+Vue 3.5 with `<script setup>`, Vite, plain JavaScript with types in JSDoc comments, plain CSS, and
+[Reka UI](https://reka-ui.com) inside our own components (see "User interface"). No TypeScript files, no Pinia, no
+router, no CSS framework, no other component library: don't add one without asking.
 
 ## Before you commit
 
@@ -69,15 +70,18 @@ The native form elements don't fit the dark glass look and differ between browse
 
 | For | Use |
 |---|---|
-| A choice from a list | `<CustomSelect v-model="…" :options="OPTIONS" />`, with `OPTIONS` as `[{ value, label }]` in the script |
-| On or off | `<CustomCheckbox v-model="…">Text</CustomCheckbox>` or `<CustomSwitch v-model="…" />` |
-| A color | `<ColorPicker v-model="…" />` |
-| A value in a range | `<CustomSlider v-model="…" :min="0" :max="100" :step="1" />` |
+| A choice from a list | `<CustomSelect v-model="…" :options="OPTIONS" aria-label="…" />`, with `OPTIONS` as `[{ value, label }]` in the script |
+| On or off | `<CustomCheckbox v-model="…">Text</CustomCheckbox>` or `<CustomSwitch v-model="…" aria-label="…" />` |
+| A color | `<ColorPicker v-model="…" aria-label="…" />` |
+| A value in a range | `<CustomSlider v-model="…" :min="0" :max="100" :step="1" aria-label="…" />` |
 | An exact number | `<NumberStepper v-model="…" :min="0" :max="100" aria-label="…" />` |
 | Text | `<CustomInput v-model="…" aria-label="…" />`, with `multiline` or `icon="mdi:…"` if needed |
 | An icon | `<Icon icon="mdi:…" />` of `@iconify/vue`; `<span class="iconify">` changes the DOM behind Vue's back and crashes it |
 | A question or a message | `ConfirmDialog.vue`, `AlertBox.vue` |
 
+- **Give every control a name** for screen readers with `aria-label`, the same words as the visible label next to it.
+- **Reka UI** brings the behaviour of `ConfirmDialog.vue` (focus, Escape, the page behind it) without any style. Use it
+  for a new standard widget, wrapped in a component of ours with our look, never directly in a part of the screen.
 - **Grouped checklists** are trees: a checkbox for the group with the state "some of them" (`indeterminate`), its items
   indented below it with thin connector lines. Example: `printWorkspace/PrintChecklist.vue`.
 - **The scrollbar of a sidebar touches the edge of the sidebar.** Put the padding on the sidebar around the scrolling

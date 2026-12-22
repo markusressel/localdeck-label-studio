@@ -91,7 +91,13 @@ const foundLabels = computed(() => {
           <Icon icon="mdi:magnify-minus" />
         </button>
         <div class="zoom-slider" title="Zoom Level">
-          <CustomSlider v-model="zoom" :min="MIN_ZOOM" :max="MAX_ZOOM" :step="ZOOM_STEP" />
+          <CustomSlider
+            v-model="zoom"
+            aria-label="Zoom Level"
+            :min="MIN_ZOOM"
+            :max="MAX_ZOOM"
+            :step="ZOOM_STEP"
+          />
         </div>
         <button
           type="button"

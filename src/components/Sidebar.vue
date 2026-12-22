@@ -91,7 +91,11 @@ const { shownHeight, resizeBy } = usePanelHeight({
             <div class="control-row mt-2">
               <div class="control-group">
                 <label>Material</label>
-                <CustomSelect v-model="labelMaterial" :options="MATERIAL_OPTIONS" />
+                <CustomSelect
+                  v-model="labelMaterial"
+                  aria-label="Material"
+                  :options="MATERIAL_OPTIONS"
+                />
               </div>
             </div>
           </div>
@@ -117,7 +121,7 @@ const { shownHeight, resizeBy } = usePanelHeight({
               </div>
               <div class="control-group half">
                 <label>Text Color</label>
-                <ColorPicker v-model="globalTextColor" />
+                <ColorPicker v-model="globalTextColor" aria-label="Text Color" />
               </div>
             </div>
 
@@ -135,14 +139,14 @@ const { shownHeight, resizeBy } = usePanelHeight({
               </div>
               <div class="control-group half">
                 <label>Icon Color</label>
-                <ColorPicker v-model="globalIconColor" />
+                <ColorPicker v-model="globalIconColor" aria-label="Icon Color" />
               </div>
             </div>
 
             <div class="control-row mt-2">
               <div class="control-group">
                 <label>Background Color</label>
-                <ColorPicker v-model="globalBackgroundColor" />
+                <ColorPicker v-model="globalBackgroundColor" aria-label="Background Color" />
               </div>
             </div>
 
@@ -151,6 +155,7 @@ const { shownHeight, resizeBy } = usePanelHeight({
                 <span class="switch-label">Flatten icons to solid silhouette</span>
                 <CustomSwitch
                   v-model="globalIconFlatten"
+                  aria-label="Flatten icons to solid silhouette"
                   title="Forces complex/multi-colored icons into a flat shape"
                 />
               </div>

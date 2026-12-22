@@ -17,9 +17,20 @@ const effect = defineModel('effect', { type: String, required: true })
     <div class="light-controls">
       <ColorPicker v-model="color" title="Global LED Color" />
       <div class="brightness-slider" title="Global Brightness">
-        <CustomSlider v-model="brightness" :min="0" :max="100" show-value />
+        <CustomSlider
+          v-model="brightness"
+          aria-label="Global Brightness"
+          :min="0"
+          :max="100"
+          show-value
+        />
       </div>
-      <CustomSelect v-model="effect" :options="LIGHT_EFFECT_OPTIONS" class="effect-select" />
+      <CustomSelect
+        v-model="effect"
+        aria-label="Global Effect"
+        :options="LIGHT_EFFECT_OPTIONS"
+        class="effect-select"
+      />
     </div>
   </div>
 </template>

@@ -100,6 +100,14 @@ describe('CustomSelect.vue', () => {
     expect(lists()).toHaveLength(1)
   })
 
+  it('has a name of its own next to the value it shows', () => {
+    const wrapper = mountSelect({ ariaLabel: 'Effect' })
+    // A button would lose its value to the name, a combobox has both
+    const trigger = wrapper.find('[role="combobox"]')
+    expect(trigger.attributes('aria-label')).toBe('Effect')
+    expect(trigger.text()).toBe('Static')
+  })
+
   it('treats an unset value as the null option', () => {
     const wrapper = mountSelect({ modelValue: undefined })
     expect(wrapper.find('.trigger-label').text()).toBe('Global Default')
