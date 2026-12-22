@@ -3,27 +3,29 @@ import { Icon } from '@iconify/vue'
 import { onMounted, useTemplateRef } from 'vue'
 import { useStore } from './composables/useStore.js'
 import { useProjectFile } from './composables/useProjectFile.js'
+import { useSavedProject } from './composables/useSavedProject.js'
 import DeckWorkspace from './components/DeckWorkspace.vue'
 import Sidebar from './components/Sidebar.vue'
 import PrintWorkspace from './components/PrintWorkspace.vue'
 import AlertBox from './components/AlertBox.vue'
+import UnreadableProjectDialog from './components/UnreadableProjectDialog.vue'
 
 const store = useStore()
 const fileInputRef = useTemplateRef('fileInputRef')
 const { triggerImport, importData, exportData } = useProjectFile(fileInputRef)
 
-const { previewMode, isDragging, loadState, seedDefaultLabels, labels, selectedId, saveFailed } =
-  store
+const {
+  isUnreadable,
+  importFailed,
+  openSavedProject,
+  startNewProject,
+  downloadUnreadable,
+  importInstead,
+} = useSavedProject()
 
-onMounted(() => {
-  const loaded = loadState()
-  if (!loaded) {
-    seedDefaultLabels()
-    if (labels.value.length > 0) selectedId.value = labels.value[0].id
-  } else if (labels.value.length > 0 && !selectedId.value) {
-    selectedId.value = labels.value[0].id
-  }
-})
+const { previewMode, isDragging, saveFailed } = store
+
+onMounted(openSavedProject)
 </script>
 
 <template>
@@ -100,6 +102,14 @@ onMounted(() => {
     </main>
 
     <PrintWorkspace />
+
+    <UnreadableProjectDialog
+      v-if="isUnreadable"
+      :import-failed="importFailed"
+      @import="importInstead"
+      @download="downloadUnreadable"
+      @start-new="startNewProject"
+    />
 
     <!-- Offscreen drag ghost for custom drag image -->
     <div class="drag-ghost-holder" aria-hidden="true">

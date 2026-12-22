@@ -61,6 +61,8 @@ Components may import composables, and both may import `utils`, never the other 
 - **Saved projects must keep loading**, from the browser and from old files. A new setting gets an entry in
   `persistedSettings` of `useStore.js`. A change of the format raises `STATE_VERSION` in `utils/projectFormat.js` and adds
   a function to `migrations`, with a test.
+- **Data that can't be read is never overwritten** before the user decides: autosave is off while the store has an
+  `unreadableProject`.
 - **Emoji** are detected with `isEmoji()` of `utils/emojiUtils.js`. Ranges of code points miss emoji with a variation
   selector (`▶️`, `⚙️`).
 
@@ -85,8 +87,10 @@ The native form elements don't fit the dark glass look and differ between browse
   look, never directly in a part of the screen. Scoped styles don't reach every element of Reka UI: give it an element
   of ours with `as-child`, as `CustomSelect.vue` does.
 - `NumberStepper.vue`, `CustomCheckbox.vue`, `CustomSwitch.vue` and `ColorPicker.vue` stay without Reka UI: they do more
-  than its parts (a number is used while it is typed and in the decimal format of the browser, the mouse wheel works
-  without a click, a checkbox can hold a list), or as much with less code.
+  than its parts (a number is used while it is typed and in the decimal format of the browser, a checkbox can hold a
+  list), or as much with less code.
+- **The mouse wheel changes a number field only while it has the focus.** Otherwise it scrolls, so nobody changes a value
+  by scrolling past it.
 - **Grouped checklists** are trees: a checkbox for the group with the state "some of them" (`indeterminate`), its items
   indented below it with thin connector lines. Example: `printWorkspace/PrintChecklist.vue`.
 - **The scrollbar of a sidebar touches the edge of the sidebar.** Put the padding on the sidebar around the scrolling

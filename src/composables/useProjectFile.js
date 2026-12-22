@@ -13,7 +13,7 @@ export const IMPORT_CONFIRMATION =
  * @param {string} text
  * @param {string} fileName
  */
-const downloadTextFile = (text, fileName, type = 'application/json') => {
+export const downloadTextFile = (text, fileName, type = 'application/json') => {
   const url = URL.createObjectURL(new Blob([text], { type }))
   const anchor = document.createElement('a')
   anchor.href = url
