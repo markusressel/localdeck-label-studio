@@ -25,14 +25,3 @@ export const decimalsOf = (step) => {
  * @param {number} step
  */
 export const roundToStep = (value, step) => Number(value.toFixed(Math.min(decimalsOf(step), 100)))
-
-/**
- * Snaps a value to the nearest step counted from min, e.g. steps of 0.5 from 1: 1, 1.5, 2, ...
- *
- * @param {number} value
- * @param {number} min
- * @param {number} step
- */
-export const snapToStep = (value, min, step) => {
-  return step > 0 ? roundToStep(min + Math.round((value - min) / step) * step, step) : value
-}

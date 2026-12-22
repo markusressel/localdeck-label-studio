@@ -1,6 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest'
-import { mount } from '@vue/test-utils'
-import { nextTick } from 'vue'
+import { flushPromises, mount } from '@vue/test-utils'
 import CustomSelect from '../CustomSelect.vue'
 
 const OPTIONS = [
@@ -27,52 +26,71 @@ afterEach(() => {
   wrappers.splice(0).forEach((w) => w.unmount())
 })
 
+// Reka UI moves the focus and listens for clicks outside after a timeout
+const settled = async () => {
+  await flushPromises()
+  await new Promise((resolve) => setTimeout(resolve))
+}
+
+// Presses a key where the focus is: on the select, or on an option of the open list
+const press = async (key) => {
+  const event = new KeyboardEvent('keydown', {
+    key,
+    code: key === ' ' ? 'Space' : key,
+    bubbles: true,
+    cancelable: true,
+  })
+  document.activeElement.dispatchEvent(event)
+  await settled()
+}
+
+// Opens like the mouse: the list opens on the press
+const click = async (wrapper) => {
+  const trigger = wrapper.find('button')
+  await trigger.trigger('pointerdown', { button: 0 })
+  await trigger.trigger('pointerup', { button: 0 })
+  await trigger.trigger('click')
+  await settled()
+}
+
 describe('CustomSelect.vue', () => {
-  it('opens a listbox from a button and selects with a click', async () => {
+  it('opens a listbox and selects with a click', async () => {
     const wrapper = mountSelect()
-    const trigger = wrapper.find('button')
-    expect(trigger.attributes('aria-haspopup')).toBe('listbox')
-    await trigger.trigger('click')
-    expect(trigger.attributes('aria-expanded')).toBe('true')
+    await click(wrapper)
+    expect(wrapper.find('button').attributes('aria-expanded')).toBe('true')
     const options = document.body.querySelectorAll('[role="option"]')
     expect(options[1].getAttribute('aria-selected')).toBe('true')
     options[2].click()
-    await nextTick()
+    await flushPromises()
     expect(emitted(wrapper)).toEqual(['breathing'])
     expect(lists()).toHaveLength(0)
   })
 
-  it('is used with the keyboard: arrows, Enter, Home, End', async () => {
+  it('is used with the keyboard: arrows, Enter, Space, Home, End', async () => {
     const wrapper = mountSelect()
-    const trigger = wrapper.find('button')
-    await trigger.trigger('keydown', { key: 'ArrowDown' })
-    await nextTick()
+    wrapper.find('button').element.focus()
+    await press('ArrowDown')
     expect(lists()).toHaveLength(1)
     // Opens on the selected option
-    expect(trigger.attributes('aria-activedescendant')).toBe(
-      document.body.querySelectorAll('[role="option"]')[1].id,
-    )
-    await trigger.trigger('keydown', { key: 'ArrowDown' })
-    await trigger.trigger('keydown', { key: 'Enter' })
+    expect(document.activeElement.textContent).toBe('Static')
+    await press('ArrowDown')
+    await press('Enter')
     expect(emitted(wrapper)).toEqual(['breathing'])
 
-    await trigger.trigger('keydown', { key: 'Enter' })
-    await nextTick()
-    await trigger.trigger('keydown', { key: 'End' })
-    await trigger.trigger('keydown', { key: ' ' })
-    await trigger.trigger('keydown', { key: ' ' })
-    await nextTick()
-    await trigger.trigger('keydown', { key: 'Home' })
-    await trigger.trigger('keydown', { key: 'Enter' })
+    await press('Enter')
+    await press('End')
+    await press(' ')
+    await press(' ')
+    await press('Home')
+    await press('Enter')
     expect(emitted(wrapper)).toEqual(['breathing', 'rainbow', null])
   })
 
   it('jumps to an option by its first letter', async () => {
     const wrapper = mountSelect()
-    const trigger = wrapper.find('button')
-    await trigger.trigger('click')
-    await trigger.trigger('keydown', { key: 'r' })
-    await trigger.trigger('keydown', { key: 'Enter' })
+    await click(wrapper)
+    await press('r')
+    await press('Enter')
     expect(emitted(wrapper)).toEqual(['rainbow'])
   })
 
@@ -80,9 +98,9 @@ describe('CustomSelect.vue', () => {
     const wrapper = mountSelect()
     const trigger = wrapper.find('button')
     trigger.element.focus()
-    await trigger.trigger('click')
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
-    await nextTick()
+    await press('Enter')
+    expect(lists()).toHaveLength(1)
+    await press('Escape')
     expect(lists()).toHaveLength(0)
     expect(emitted(wrapper)).toEqual([])
     expect(document.activeElement).toBe(trigger.element)
@@ -91,10 +109,8 @@ describe('CustomSelect.vue', () => {
   it('closes the open select when another one is opened', async () => {
     const first = mountSelect()
     const second = mountSelect()
-    await first.find('button').trigger('click')
-    await second.find('button').trigger('pointerdown')
-    await second.find('button').trigger('click')
-    await nextTick()
+    await click(first)
+    await click(second)
     expect(first.find('button').attributes('aria-expanded')).toBe('false')
     expect(second.find('button').attributes('aria-expanded')).toBe('true')
     expect(lists()).toHaveLength(1)

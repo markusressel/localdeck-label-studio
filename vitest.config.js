@@ -6,6 +6,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    setupFiles: ['vitest.setup.js'],
     // .claude holds the worktrees of coding agents: other checkouts of this project
     // and e2e the browser tests of Playwright
     exclude: [...configDefaults.exclude, '.claude/**', 'e2e/**'],

@@ -21,7 +21,6 @@ const VIEWPORT_MARGIN = 8
  *   popover is too high, if it is not the popover itself
  * @param {number} [options.gap] - space between anchor and popover
  * @param {'center'|'start'} [options.align] - centered on the anchor, or at its left edge
- * @param {boolean} [options.matchWidth] - as wide as the anchor
  * @param {number} [options.maxHeight] - never higher than this, in px, even with room for more
  * @param {(() => HTMLElement | null | undefined) | null} [options.focusTarget] - what gets the focus back on Escape
  * @param {(() => void) | null} [options.onClose] - called whenever the popover closes
@@ -32,7 +31,6 @@ export function usePopover({
   contentRef = null,
   gap = 8,
   align = 'center',
-  matchWidth = false,
   maxHeight = Infinity,
   focusTarget = null,
   onClose = null,
@@ -54,8 +52,7 @@ export function usePopover({
       maxHeight,
       popover.offsetHeight + content.scrollHeight - content.clientHeight,
     )
-    const width = matchWidth ? anchor.width : popover.offsetWidth
-    if (matchWidth) style.value.width = width + 'px'
+    const width = popover.offsetWidth
 
     const spaceBelow = window.innerHeight - anchor.bottom - gap - VIEWPORT_MARGIN
     const spaceAbove = anchor.top - gap - VIEWPORT_MARGIN
