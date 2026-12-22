@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures.js'
 import { centerOf, dragMouse, printViewSettled, printedLabels, sheetPlaces } from './locators.js'
-import { fullDeckProject } from './project.js'
+import { fullDeckProject, sampleProject } from './project.js'
 
 const PX_PER_MM = 96 / 25.4
 const PT_PER_MM = 72 / 25.4
@@ -99,5 +99,25 @@ test.describe('more labels than fit', () => {
     await expect(printedLabels(page)).toHaveCount(12)
     await expect(page.getByText("12 ticked labels don't fit on the sheet")).toBeVisible()
     expect(pageSizes(await page.pdf({ preferCSSPageSize: true }))).toEqual([[210, 297]])
+  })
+})
+
+test.describe('labels with emoji short codes', () => {
+  const texts = [':fire:', 'Sauna :hotsprings:', 'Mode :no_such_emoji:']
+  test.use({
+    project: {
+      ...sampleProject(),
+      decks: [{ id: 'hall', name: 'Hall', width: 6, height: 4, slots: { 0: '0', 1: '1', 2: '2' } }],
+      labels: texts.map((text, i) => ({ id: String(i), text, icon: i === 0 ? ':rocket:' : '' })),
+    },
+  })
+
+  test('are on the sheet as emoji right after loading', async ({ page }) => {
+    await page.emulateMedia({ media: 'print' })
+    // Read once, without waiting for a text that would change later
+    const shown = await printedLabels(page).evaluateAll((labels) =>
+      labels.map((label) => label.textContent.replace(/\s+/g, ' ').trim()),
+    )
+    expect(shown).toEqual(['🚀🔥', 'Sauna ♨️', 'Mode :no_such_emoji:'])
   })
 })

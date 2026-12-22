@@ -1,6 +1,6 @@
 import { onBeforeUnmount, ref, shallowRef } from 'vue'
 import Fuse from 'fuse.js'
-import { isEmoji, searchEmojis } from '../../utils/emojiUtils.js'
+import { isEmoji, listEmojis } from '../../utils/emojiUtils.js'
 import { popularEmojis, popularIcons } from './popularIcons.js'
 
 // Waits this long after the last key before it searches
@@ -13,6 +13,13 @@ const MAX_EMOJI_MATCHES = 32
 const ICONIFY_LIMIT = 100
 
 const FUZZY = { threshold: 0.4, distance: 100 }
+
+const popularIconsFuse = new Fuse(popularIcons, FUZZY)
+
+/** @type {Fuse<{ name: string, emoji: string }> | undefined} */
+let emojiFuse
+// The index of all emoji takes a moment to build: only for the first search, and once for all pickers
+const getEmojiFuse = () => (emojiFuse ??= new Fuse(listEmojis(), { ...FUZZY, keys: ['name'] }))
 
 /**
  * @param {string} query
@@ -42,9 +49,6 @@ export function useIconSearch() {
   const emojis = shallowRef(popularEmojis)
   const icons = shallowRef(popularIcons)
   const isSearching = ref(false)
-
-  const popularIconsFuse = new Fuse(popularIcons, FUZZY)
-  const emojiFuse = new Fuse(searchEmojis(''), { ...FUZZY, keys: ['name'] })
 
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer
@@ -86,7 +90,7 @@ export function useIconSearch() {
   }
 
   const run = (/** @type {string} */ query) => {
-    emojis.value = emojiFuse
+    emojis.value = getEmojiFuse()
       .search(query)
       .map((result) => result.item.emoji)
       .slice(0, MAX_EMOJI_MATCHES)

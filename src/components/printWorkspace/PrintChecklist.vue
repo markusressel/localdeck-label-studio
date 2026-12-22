@@ -4,7 +4,7 @@
 import { Icon } from '@iconify/vue'
 import { computed } from 'vue'
 import CustomCheckbox from '../CustomCheckbox.vue'
-import { isEmoji } from '../../utils/emojiUtils.js'
+import { emojify, isEmoji } from '../../utils/emojiUtils.js'
 import { groupChecklistItems } from './checklistGroups.js'
 
 // The ids of the ticked entries
@@ -37,6 +37,9 @@ const toggleGroupSelection = (/** @type {PrintGroup} */ group) => {
     selectedIds.value = [...selectedIds.value, ...missing]
   }
 }
+
+// As the label shows it, with emoji for short codes
+const nameOf = (/** @type {PrintEntry} */ { label }) => emojify(label.text || 'Unnamed')
 </script>
 
 <template>
@@ -67,15 +70,13 @@ const toggleGroupSelection = (/** @type {PrintGroup} */ group) => {
               <CustomCheckbox v-model="selectedIds" :value="item.id" class="checklist-checkbox">
                 <div class="checklist-row">
                   <span class="checklist-name">
-                    <span v-if="isEmoji(item.label.icon)" class="checklist-icon">{{
-                      item.label.icon
-                    }}</span>
-                    <Icon
-                      v-else-if="item.label.icon"
-                      :icon="item.label.icon"
-                      class="checklist-icon"
-                    />
-                    <span class="checklist-text">{{ item.label.text || 'Unnamed' }}</span>
+                    <template v-if="item.label.icon">
+                      <span v-if="isEmoji(item.label.icon)" class="checklist-icon">{{
+                        emojify(item.label.icon)
+                      }}</span>
+                      <Icon v-else :icon="item.label.icon" class="checklist-icon" />
+                    </template>
+                    <span class="checklist-text">{{ nameOf(item) }}</span>
                   </span>
                   <span v-if="item.hint" class="checklist-hint">
                     {{ item.hint }}

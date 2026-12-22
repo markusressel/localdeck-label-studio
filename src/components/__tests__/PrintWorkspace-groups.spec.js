@@ -49,6 +49,14 @@ describe('PrintWorkspace.vue checklist groups', () => {
     ])
   })
 
+  it('shows the emoji of short codes, as on the label', async () => {
+    store.labels.value = []
+    store.decks.value = []
+    store.addLabel({ text: 'On :fire:', icon: ':rocket:' })
+
+    expect(await groupsOf()).toEqual([{ name: 'Library (Unused)', items: ['🚀On 🔥'] }])
+  })
+
   it('ticks the rest of a partly ticked group with its tick box, and unticks it all', async () => {
     store.addLabel({ text: 'Extra' })
     const idOf = (text) =>
