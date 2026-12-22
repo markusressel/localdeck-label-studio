@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import LabelEditor from '../LabelEditor.vue'
 import { useStore } from '../../composables/useStore.js'
 
@@ -47,7 +48,7 @@ describe('LabelEditor.vue icon override reset', () => {
   })
 
   // Projects of older versions have such labels
-  it('shows the default color and brightness of an override that has none of its own', () => {
+  it('shows the default color and brightness of an override that has none of its own', async () => {
     store.globalIconColor.value = '#ff8800'
     store.globalTextColor.value = '#0088ff'
     store.globalLightBrightness.value = 65
@@ -60,6 +61,7 @@ describe('LabelEditor.vue icon override reset', () => {
       lightBrightness: null,
     })
     const wrapper = mountEditor()
+    await nextTick()
     const shownColor = (name) =>
       wrapper
         .find(`.color-picker-wrapper[aria-label="${name}"]`)

@@ -80,8 +80,13 @@ The native form elements don't fit the dark glass look and differ between browse
 | A question or a message | `ConfirmDialog.vue`, `AlertBox.vue` |
 
 - **Give every control a name** for screen readers with `aria-label`, the same words as the visible label next to it.
-- **Reka UI** brings the behaviour of `ConfirmDialog.vue` (focus, Escape, the page behind it) without any style. Use it
-  for a new standard widget, wrapped in a component of ours with our look, never directly in a part of the screen.
+- **Reka UI** brings the behaviour of `ConfirmDialog.vue`, `CustomSelect.vue` and `CustomSlider.vue` (focus, keys, touch,
+  the place of a popup) without any style. Use it for a new standard widget, wrapped in a component of ours with our
+  look, never directly in a part of the screen. Scoped styles don't reach every element of Reka UI: give it an element
+  of ours with `as-child`, as `CustomSelect.vue` does.
+- `NumberStepper.vue`, `CustomCheckbox.vue`, `CustomSwitch.vue` and `ColorPicker.vue` stay without Reka UI: they do more
+  than its parts (a number is used while it is typed and in the decimal format of the browser, the mouse wheel works
+  without a click, a checkbox can hold a list), or as much with less code.
 - **Grouped checklists** are trees: a checkbox for the group with the state "some of them" (`indeterminate`), its items
   indented below it with thin connector lines. Example: `printWorkspace/PrintChecklist.vue`.
 - **The scrollbar of a sidebar touches the edge of the sidebar.** Put the padding on the sidebar around the scrolling
