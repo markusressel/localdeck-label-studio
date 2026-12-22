@@ -72,7 +72,8 @@ const isOverridden = computed({
         <div class="control-group half">
           <label>Text Color</label>
           <ColorPicker
-            :model-value="label.textColor"
+            :model-value="label.textColor ?? defaults.textColor"
+            aria-label="Text Color"
             @update:model-value="emit('update', { textColor: $event })"
           />
         </div>

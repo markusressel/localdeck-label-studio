@@ -39,7 +39,7 @@ const formatName = computed(
 
       <div class="setting-group-vertical">
         <label>Paper Format</label>
-        <CustomSelect v-model="format" :options="FORMAT_OPTIONS" />
+        <CustomSelect v-model="format" aria-label="Paper Format" :options="FORMAT_OPTIONS" />
       </div>
 
       <div class="setting-group-vertical">

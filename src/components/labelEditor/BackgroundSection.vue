@@ -44,6 +44,7 @@ const setBlackLabel = () =>
           <label>Background Color</label>
           <ColorPicker
             :model-value="label.backgroundColor"
+            aria-label="Background Color"
             @update:model-value="emit('update', { backgroundColor: $event })"
           />
         </div>

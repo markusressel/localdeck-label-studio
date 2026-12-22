@@ -31,11 +31,17 @@ const saturation = computed({
     <div class="control-row">
       <div class="control-group half">
         <label>Contrast (%)</label>
-        <CustomSlider v-model="contrast" :min="0" :max="200" show-value />
+        <CustomSlider v-model="contrast" aria-label="Contrast (%)" :min="0" :max="200" show-value />
       </div>
       <div class="control-group half">
         <label>Saturation (%)</label>
-        <CustomSlider v-model="saturation" :min="0" :max="200" show-value />
+        <CustomSlider
+          v-model="saturation"
+          aria-label="Saturation (%)"
+          :min="0"
+          :max="200"
+          show-value
+        />
       </div>
     </div>
   </EditorSection>

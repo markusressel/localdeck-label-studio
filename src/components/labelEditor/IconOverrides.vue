@@ -53,7 +53,7 @@ const endOverride = () =>
         @update:model-value="emit('update', { iconSize: $event })"
       />
       <ColorPicker
-        :model-value="label.iconColor"
+        :model-value="label.iconColor ?? defaults.iconColor"
         class="icon-color-picker"
         title="Icon Color"
         @update:model-value="emit('update', { iconColor: $event })"
@@ -69,6 +69,7 @@ const endOverride = () =>
       <span class="switch-label">Flatten to solid silhouette</span>
       <CustomSwitch
         :model-value="label.iconFlatten"
+        aria-label="Flatten to solid silhouette"
         title="Forces complex/multi-colored icons into a flat shape"
         @update:model-value="emit('update', { iconFlatten: $event })"
       />
@@ -77,6 +78,7 @@ const endOverride = () =>
       <span class="switch-label">Flip Horizontal</span>
       <CustomSwitch
         :model-value="label.iconFlipH"
+        aria-label="Flip Horizontal"
         @update:model-value="emit('update', { iconFlipH: $event })"
       />
     </div>
@@ -84,6 +86,7 @@ const endOverride = () =>
       <span class="switch-label">Flip Vertical</span>
       <CustomSwitch
         :model-value="label.iconFlipV"
+        aria-label="Flip Vertical"
         @update:model-value="emit('update', { iconFlipV: $event })"
       />
     </div>

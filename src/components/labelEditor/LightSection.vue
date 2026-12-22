@@ -1,5 +1,5 @@
 <script setup>
-/** @import { Label, StyleOverrides } from '../../types.js' */
+/** @import { Label, LabelStyle, StyleOverrides } from '../../types.js' */
 import { computed, shallowRef } from 'vue'
 import ColorPicker from '../ColorPicker.vue'
 import CustomCheckbox from '../CustomCheckbox.vue'
@@ -11,8 +11,10 @@ import ResetOverrideButton from './ResetOverrideButton.vue'
 import SlideDown from './SlideDown.vue'
 import { LIGHT_EFFECT_OPTIONS } from '../../utils/lightEffects.js'
 
-const { label } = defineProps({
+const { label, defaults } = defineProps({
   label: { type: /** @type {import('vue').PropType<Label>} */ (Object), required: true },
+  // The project's default style (globalStyle of the store)
+  defaults: { type: /** @type {import('vue').PropType<LabelStyle>} */ (Object), required: true },
 })
 
 // A patch with the changed fields of the label
@@ -47,7 +49,11 @@ const isOverridden = computed({
 <template>
   <EditorSection title="LED Backlight" icon="mdi:lightbulb-outline">
     <template #action>
-      <CustomSwitch v-model="isEnabled" title="Enable/Disable LED for this key" />
+      <CustomSwitch
+        v-model="isEnabled"
+        aria-label="LED Backlight"
+        title="Enable/Disable LED for this key"
+      />
     </template>
 
     <div class="control-group" :class="{ 'is-off': !isEnabled }">
@@ -69,7 +75,8 @@ const isOverridden = computed({
               <div class="control-group half">
                 <label>Brightness</label>
                 <CustomSlider
-                  :model-value="label.lightBrightness"
+                  :model-value="label.lightBrightness ?? defaults.lightBrightness"
+                  aria-label="Brightness"
                   :min="0"
                   :max="100"
                   show-value
@@ -80,6 +87,7 @@ const isOverridden = computed({
                 <label>Color</label>
                 <ColorPicker
                   :model-value="label.lightColor"
+                  aria-label="LED Color"
                   @update:model-value="emit('update', { lightColor: $event })"
                 />
               </div>
@@ -89,6 +97,7 @@ const isOverridden = computed({
                 <label>Effect</label>
                 <CustomSelect
                   :model-value="label.lightEffect"
+                  aria-label="Effect"
                   :options="EFFECT_OPTIONS"
                   @update:model-value="emit('update', { lightEffect: $event })"
                 />
