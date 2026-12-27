@@ -1,6 +1,6 @@
 <script setup>
 /** @import { Label } from '../types.js' */
-import { onMounted, useTemplateRef } from 'vue'
+import { onMounted, useTemplateRef, watch } from 'vue'
 import BackgroundSection from './labelEditor/BackgroundSection.vue'
 import IconSection from './labelEditor/IconSection.vue'
 import ImageAdjustmentsSection from './labelEditor/ImageAdjustmentsSection.vue'
@@ -21,13 +21,15 @@ const update = (/** @type {Partial<Label>} */ patch) => updateLabel(label.id, pa
 // Large pictures are scaled down first, so they don't fill the browser's storage
 const uploadImage = async (/** @type {File} */ file) => update({ image: await readImageFile(file) })
 
-// A label that was just added: typing replaces its text. The parent makes an editor for each label
+// A label that was just added, or F2 on a label: typing replaces its text. The parent makes an editor for each label
 const textRef = useTemplateRef('textRef')
-onMounted(() => {
+const fillText = () => {
   if (labelToFill.value !== label.id) return
   labelToFill.value = null
   textRef.value?.selectText()
-})
+}
+onMounted(fillText)
+watch(labelToFill, fillText)
 </script>
 
 <template>

@@ -37,6 +37,8 @@ const effect = defineModel('effect', { type: String, required: true })
 
 <style scoped>
 .global-light-group {
+  /* In a narrow window, the slider and the list get narrower */
+  max-width: 100%;
   background: rgba(255, 255, 255, 0.05);
   padding: 0.25rem 0.75rem;
   border-radius: 8px;
@@ -55,12 +57,12 @@ const effect = defineModel('effect', { type: String, required: true })
 }
 
 .brightness-slider {
-  flex: 0 1 150px;
+  width: 150px;
   min-width: 70px;
 }
 
 .effect-select {
-  flex: 0 1 150px;
+  width: 150px;
   min-width: 110px;
 }
 </style>

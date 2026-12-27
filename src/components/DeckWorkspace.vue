@@ -13,6 +13,7 @@ import LabelLibrary from './deckWorkspace/LabelLibrary.vue'
 import RenderSettings from './deckWorkspace/RenderSettings.vue'
 import { DEVICE_MARGIN, DEVICE_PADDING, useDeckFit } from './deckWorkspace/useDeckFit.js'
 import { useKeySelection } from './deckWorkspace/useKeySelection.js'
+import { useTileCommands } from './deckWorkspace/useTileCommands.js'
 
 const {
   decks,
@@ -44,6 +45,7 @@ const {
   matrixHeight,
   totalMatrixSlots,
   addLabelToFill,
+  editLabelText,
   updateLabel,
   placeLabelInSlot,
   moveLibraryLabel,
@@ -62,7 +64,7 @@ const { scale: deckScale, fitHeight } = useDeckFit({
   }),
 })
 const deviceStyle = { margin: `${DEVICE_MARGIN}px auto`, padding: `${DEVICE_PADDING}px` }
-const { shownHeight, resizeBy } = usePanelHeight({
+const { shownHeight, minHeight, maxHeight, resizeBy } = usePanelHeight({
   containerRef: useTemplateRef('sectionRef'),
   height: deckPanelHeight,
   defaultHeight: fitHeight,
@@ -98,6 +100,14 @@ const { selectKey, selectLibraryLabel, isKeySelected } = useKeySelection({
   canClear: () => !previewMode.value,
   clearSlot,
   addLabel: addLabelToFill,
+})
+
+const { cutSlot, message, onKeyCommand, onLibraryCommand } = useTileCommands({
+  activeDeck,
+  placeLabel: placeLabelInSlot,
+  moveInLibrary: moveLibraryLabel,
+  clearSlot,
+  editText: editLabelText,
 })
 
 // The keys of the active deck, row by row: their slot index, label (or null) and printed key number
@@ -169,9 +179,11 @@ const dropTarget = ref(null)
             v-model:drop-target="dropTarget"
             :keys="deckKeys"
             :columns="matrixWidth"
+            :cut-slot="cutSlot"
             :preview="preview"
             :scale="deckScale"
             @select="selectKey"
+            @command="onKeyCommand"
             @drop-label="({ labelId, fromSlot }, slot) => placeLabelInSlot(labelId, slot, fromSlot)"
             @move-content="updateLabel"
           />
@@ -181,6 +193,10 @@ const dropTarget = ref(null)
 
     <DragHandle
       title="Drag to resize, double-click to fit the deck"
+      label="Height of the deck"
+      :value="shownHeight"
+      :min="minHeight"
+      :max="maxHeight"
       @resize="resizeBy"
       @reset="deckPanelHeight = null"
     />
@@ -194,11 +210,14 @@ const dropTarget = ref(null)
       :ids-on-keys="labelIdsOnKeys"
       :preview="preview"
       @select="selectLibraryLabel"
+      @command="onLibraryCommand"
       @add="addLabelToFill()"
       @fill-deck="fillMatrix"
       @reorder="moveLibraryLabel"
       @move-content="updateLabel"
     />
+
+    <p class="visually-hidden" role="status">{{ message }}</p>
   </div>
 </template>
 

@@ -29,6 +29,7 @@ test('Tab stays in the dialog, and Escape then closes it', async ({ page }) => {
 })
 
 test('the page behind the dialog is out of reach', async ({ page }) => {
+  const fan = await deckKey(page, 20).boundingBox()
   await page.getByRole('button', { name: 'Delete Deck' }).click()
   const dialog = page.getByRole('dialog', { name: 'Delete the deck?' })
   await expect(dialog.getByRole('button', { name: 'Delete' })).toBeFocused()
@@ -36,7 +37,6 @@ test('the page behind the dialog is out of reach', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Export' })).toHaveCount(0)
 
   // A click beside the dialog closes it, and doesn't select the label behind it
-  const fan = await deckKey(page, 20).boundingBox()
   await page.mouse.click(fan.x + 5, fan.y + 5)
   await expect(dialog).toBeHidden()
   await expect(page.getByRole('textbox', { name: 'Label Text' })).toHaveValue('Lamp')

@@ -38,7 +38,7 @@ test('the damaged data is downloaded, and a backup takes its place', async ({ pa
   await choose(Buffer.from(JSON.stringify(sampleProject())))
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(libraryLabels(page)).toHaveText(LABELS)
-  await expect(deckKey(page, 19)).toHaveText('19Lamp')
+  await expect(deckKey(page, 19)).toHaveText('19 Lamp')
 })
 
 test('a new project replaces the damaged one after a second question', async ({ page }) => {

@@ -6,16 +6,16 @@ import { LABELS } from './project.js'
 test('an edited label is still there after a reload', async ({ page }) => {
   await deckKey(page, 19).click()
   await page.getByRole('textbox', { name: 'Label Text' }).fill('Night')
-  await page.getByRole('textbox', { name: 'Search icon' }).fill('lamp')
+  await page.getByRole('combobox', { name: 'Search icon' }).fill('lamp')
   await page.getByRole('button', { name: 'mdi:lamp-outline' }).click()
-  await expect(deckKey(page, 19)).toHaveText('19Night')
+  await expect(deckKey(page, 19)).toHaveText('19 Night')
 
   // At once: a change that is not saved yet is saved when the page closes
   await page.reload()
 
-  await expect(deckKey(page, 19)).toHaveText('19Night')
+  await expect(deckKey(page, 19)).toHaveText('19 Night')
   await deckKey(page, 19).click()
-  await expect(page.getByRole('textbox', { name: 'Search icon' })).toHaveValue('mdi:lamp-outline')
+  await expect(page.getByRole('combobox', { name: 'Search icon' })).toHaveValue('mdi:lamp-outline')
 })
 
 test('an exported project file brings the project back', async ({ page }, testInfo) => {
@@ -36,7 +36,7 @@ test('an exported project file brings the project back', async ({ page }, testIn
   await page.getByRole('button', { name: 'Replace' }).click()
 
   await expect(libraryLabels(page)).toHaveText(LABELS)
-  await expect(deckKey(page, 19)).toHaveText('19Lamp')
+  await expect(deckKey(page, 19)).toHaveText('19 Lamp')
 })
 
 test('Undo brings back a deleted label and a replaced project', async ({ page }) => {

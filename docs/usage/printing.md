@@ -1,7 +1,7 @@
 # Printing
 
 **Print** in the header opens the print view. In it you choose which labels to print, arrange them on the sheet and
-print the sheet. **Close Print** in the header, or **Cancel** at the bottom right, closes it again.
+print the sheet. **Close Print** in the header, **Cancel** at the bottom right, or the Esc key closes it again.
 
 ![The print view: the labels to print on the left, the sheet in the middle, the print settings on the right](../images/print-view.png){ .screenshot }
 

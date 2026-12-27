@@ -73,7 +73,7 @@ a.button:active {
 }
 
 button.primary {
-  background-color: var(--primary);
+  background-color: var(--primary-button);
   color: white;
   box-shadow:
     0 4px 6px -1px color-mix(in srgb, var(--primary) 20%, transparent),
@@ -81,16 +81,27 @@ button.primary {
 }
 
 button.primary:hover {
-  background-color: var(--primary-hover);
+  background-color: var(--primary-button-hover);
 }
 
 button.danger {
-  background-color: var(--danger);
+  background-color: var(--danger-button);
   color: white;
 }
 
 button.danger:hover {
-  background-color: var(--danger-hover);
+  background-color: var(--danger-button-hover);
+}
+
+/* Only for screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Inputs */

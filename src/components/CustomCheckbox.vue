@@ -47,6 +47,7 @@ const { isChecked, toggle } = useCheckedModel(model, () => value)
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  min-height: 24px;
   cursor: pointer;
   user-select: none;
   font-size: 0.85rem;

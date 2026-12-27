@@ -1,6 +1,15 @@
 <script setup>
 import { ref, onUnmounted } from 'vue'
 
+defineProps({
+  // What it changes, for screen readers
+  label: { type: String, required: true },
+  // The height it changes, and its limits, in px
+  value: { type: Number, required: true },
+  min: { type: Number, required: true },
+  max: { type: Number, required: true },
+})
+
 // Emits resize(deltaY in px) while dragged or moved with Arrow Up/Down, and reset on double click or Enter
 const emit = defineEmits(['resize', 'reset'])
 
@@ -55,6 +64,10 @@ onUnmounted(stopResize)
     :class="{ 'is-resizing': isResizing }"
     role="separator"
     aria-orientation="horizontal"
+    :aria-label="label"
+    :aria-valuenow="Math.round(value)"
+    :aria-valuemin="Math.round(min)"
+    :aria-valuemax="Math.round(max)"
     tabindex="0"
     @mousedown.prevent="startResize"
     @dblclick="emit('reset')"

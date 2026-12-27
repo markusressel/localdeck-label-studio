@@ -20,12 +20,12 @@ export function usePanelHeight({ containerRef, height, min, defaultHeight = min,
     if (containerRef.value) containerHeight.value = containerRef.value.clientHeight
   })
 
-  const clamp = (/** @type {number} */ h) =>
-    Math.max(min, Math.min(h, containerHeight.value - reserved))
+  const maxHeight = computed(() => Math.max(min, containerHeight.value - reserved))
+  const clamp = (/** @type {number} */ h) => Math.max(min, Math.min(h, maxHeight.value))
   const shownHeight = computed(() => clamp(height.value ?? toValue(defaultHeight)))
   const resizeBy = (/** @type {number} */ delta) => {
     height.value = clamp(shownHeight.value + delta)
   }
 
-  return { shownHeight, resizeBy }
+  return { shownHeight, minHeight: min, maxHeight, resizeBy }
 }

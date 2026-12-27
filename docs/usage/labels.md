@@ -4,7 +4,7 @@ A label has an icon, an emoji or a picture at the top and a text below it. Every
 of the text, comes from the [default styles](project-settings.md#default-label-styles) of the project, unless the label
 sets it for itself. Such a setting of one label is an override.
 
-![Edit Label with the label "Thermostat": the icon at the top, then its text, background, LED and adjustments](../images/label-editor.png){ .screenshot }
+![Edit Label with the label "Heating": the icon at the top, then its text, background, LED and adjustments](../images/label-editor.png){ .screenshot }
 
 To change a label, click it in the deck or in the label library. **Edit Label** on the right then shows it, and every
 change shows at once on all keys that carry this label. A frame and a pencil mark what you selected: the key you

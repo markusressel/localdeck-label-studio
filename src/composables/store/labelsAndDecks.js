@@ -116,7 +116,11 @@ export function createLabelsAndDecks() {
    * @param {number | null} [slot] - the key of the active deck to put it on, null for none
    */
   const addLabelToFill = (slot = null) => {
-    const id = addLabel({}, slot)
+    editLabelText(addLabel({}, slot))
+  }
+
+  /** Selects a label, and the editor puts the cursor into its text. */
+  const editLabelText = (/** @type {string} */ id) => {
     selectedId.value = id
     labelToFill.value = id
   }
@@ -214,6 +218,7 @@ export function createLabelsAndDecks() {
     addLabel,
     addLabelToFill,
     labelToFill,
+    editLabelText,
     updateLabel,
     fillMatrix,
     seedDefaultLabels,

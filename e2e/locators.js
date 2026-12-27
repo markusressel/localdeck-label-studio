@@ -1,12 +1,13 @@
-// Where things are on the page. The keys, the entries of the library and the places on the sheet have no role or name
-// of their own yet, so their classes are used, only here; the tests find everything else by role, label or title.
+// Where things are on the page. The places on the sheet have no role or name of their own yet, so their classes are used,
+// only here; the tests find everything else by role, label or title.
 
 /** The key of the deck with this printed number. */
 export const deckKey = (page, number) =>
-  page.locator('.device-slot').filter({ has: page.getByText(String(number), { exact: true }) })
+  page.getByRole('button', { name: new RegExp(`^Key ${number}: `) })
 
 /** All labels of the library, in their order. */
-export const libraryLabels = (page) => page.locator('.grid-item-wrapper')
+export const libraryLabels = (page) =>
+  page.getByRole('group', { name: 'Labels', exact: true }).getByRole('button')
 
 export const libraryLabel = (page, text) =>
   libraryLabels(page).filter({ has: page.getByText(text, { exact: true }) })

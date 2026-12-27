@@ -24,30 +24,30 @@ test('a label dragged from the library is added to a key and stays on its other 
 }) => {
   await libraryLabel(page, 'Lamp').dragTo(deckKey(page, 1))
 
-  await expect(deckKey(page, 1)).toHaveText('1Lamp')
-  await expect(deckKey(page, 19)).toHaveText('19Lamp')
+  await expect(deckKey(page, 1)).toHaveText('1 Lamp')
+  await expect(deckKey(page, 19)).toHaveText('19 Lamp')
   await expect(libraryLabels(page)).toHaveText(LABELS)
 })
 
 test('a label dragged from a key to a free key moves', async ({ page }) => {
   await deckKey(page, 19).dragTo(deckKey(page, 1))
 
-  await expect(deckKey(page, 1)).toHaveText('1Lamp')
+  await expect(deckKey(page, 1)).toHaveText('1 Lamp')
   await expect(deckKey(page, 19)).toHaveText('19')
 })
 
 test('a label dragged from a key to a taken key swaps', async ({ page }) => {
   await deckKey(page, 19).dragTo(deckKey(page, 21))
 
-  await expect(deckKey(page, 21)).toHaveText('21Lamp')
-  await expect(deckKey(page, 19)).toHaveText('19Door')
+  await expect(deckKey(page, 21)).toHaveText('21 Lamp')
+  await expect(deckKey(page, 19)).toHaveText('19 Door')
 })
 
 test('a label dragged onto another one in the library takes its place there', async ({ page }) => {
   await libraryLabel(page, 'Heater').dragTo(libraryLabel(page, 'Fan'))
 
   await expect(libraryLabels(page)).toHaveText(['Lamp', 'Heater', 'Fan', 'Door', 'Radio'])
-  await expect(deckKey(page, 20)).toHaveText('20Fan')
+  await expect(deckKey(page, 20)).toHaveText('20 Fan')
 })
 
 test.describe('with a label on two keys', () => {
@@ -60,7 +60,7 @@ test.describe('with a label on two keys', () => {
     await page.keyboard.press('Delete')
 
     await expect(deckKey(page, 19)).toHaveText('19')
-    await expect(deckKey(page, 6)).toHaveText('6Lamp')
+    await expect(deckKey(page, 6)).toHaveText('6 Lamp')
     await expect(libraryLabels(page)).toHaveText(LABELS)
   })
 })
@@ -76,7 +76,7 @@ test('Ctrl + drag moves the text on the label, not the label', async ({ page }) 
   const after = await centerOf(text)
   expect(after.x - before.x).toBeCloseTo(15, 0)
   expect(after.y - before.y).toBeCloseTo(-12, 0)
-  await expect(deckKey(page, 19)).toHaveText('19Lamp')
+  await expect(deckKey(page, 19)).toHaveText('19 Lamp')
 })
 
 test('the handle below the deck resizes it, and a double-click fits it again', async ({ page }) => {
