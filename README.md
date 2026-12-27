@@ -30,11 +30,13 @@ browser.
   emoji or uploaded pictures. Each label can override the default size, color and background of the project, and
   Ctrl/Cmd+drag moves its text or icon.
 - **Decks:** several LocalDecks in one project, each with its own grid of keys. Drag labels from the library onto the
-  keys; one label can be on several keys.
+  keys, or use the keyboard; one label can be on several keys.
+- **One click for the look of all labels:** dark symbols on clear film, or light symbols on black.
 - **Backlight preview** with the LED color, brightness and effect, the label material (film or paper), by day and at
   night.
 - **Printing** on A4 or US Letter: choose the labels per deck, arrange them on the sheet, and print them at their exact
   size (14×14 mm by default) with dashed cut lines and without browser margins.
+- **Undo and redo** for every change of labels, decks and settings.
 - **Saving** in the browser as you work, and export and import of the whole project as a JSON file.
 
 ## Printing and cutting

@@ -96,3 +96,9 @@ Chromium, so the tests of the printed pages (tag `@pdf`) don't run in Firefox. T
 - Renovate opens update PRs for the npm packages, the workflow linters (`.github/requirements-lint.txt`) and the actions
   of the workflows. Actions are pinned to a commit, with the version in a comment. TypeScript stays at version 6 until
   vue-tsc supports 7.
+
+## Releases
+
+The website always runs the newest `main`, so a release only marks a version and tells users what is new. The maintainer
+publishes one with releasekit (`releasekit.toml`), with notes written from the pull requests since the last release. So
+write the title and the description of a pull request for users: what changes for them, not how it is built.
