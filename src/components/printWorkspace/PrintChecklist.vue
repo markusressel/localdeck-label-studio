@@ -193,7 +193,6 @@ h2 {
 .checklist-hint {
   font-size: 0.65rem;
   color: var(--text-muted);
-  opacity: 0.7;
   margin-left: 0.5rem;
   flex-shrink: 0;
 }

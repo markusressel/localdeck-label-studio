@@ -1,9 +1,11 @@
 <script setup>
 /** @import { DeckKey, PreviewSettings } from '../../types.js' */
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { Icon } from '@iconify/vue'
 import { capSizeStyle } from '../../utils/capSize.js'
+import { labelName } from '../../utils/labelName.js'
 import LabelTile from './LabelTile.vue'
+import { useRovingFocus } from './useRovingFocus.js'
 import { KEY_GAP } from './useDeckFit.js'
 
 const isDragging = defineModel('isDragging', { type: Boolean, required: true })
@@ -12,13 +14,15 @@ const dropTarget = defineModel('dropTarget', {
   default: null,
 })
 
-const { columns, preview, scale } = defineProps({
+const { keys, columns, preview, scale } = defineProps({
   // The keys row by row; `label` is null for an empty key, `number` is the printed one
   keys: {
     type: /** @type {import('vue').PropType<DeckKey[]>} */ (Array),
     required: true,
   },
   columns: { type: Number, required: true },
+  // The key whose label is cut and leaves it when it is pasted, null for none
+  cutSlot: { type: /** @type {import('vue').PropType<number | null>} */ (Number), default: null },
   // How large the keys are drawn, 1 is the real size
   scale: { type: Number, required: true },
   // See LabelTile.vue
@@ -28,8 +32,8 @@ const { columns, preview, scale } = defineProps({
   },
 })
 
-// select(key), dropLabel({ labelId, fromSlot }, slot). moveContent: see LabelPreview.vue
-const emit = defineEmits(['select', 'dropLabel', 'moveContent'])
+// select(key), dropLabel({ labelId, fromSlot }, slot), command(name, key): see tileCommand.js. moveContent: see LabelPreview.vue
+const emit = defineEmits(['select', 'dropLabel', 'moveContent', 'command'])
 
 const gridStyle = computed(() => ({
   gridTemplateColumns: `repeat(${columns}, max-content)`,
@@ -37,17 +41,30 @@ const gridStyle = computed(() => ({
 }))
 // A key without a label has nothing that gives it its size
 const emptyKeyStyle = computed(() => capSizeStyle(preview.width, preview.height, scale))
+
+const { tileFocus } = useRovingFocus(useTemplateRef('gridRef'), () => keys.length)
+
+const keyName = (/** @type {DeckKey} */ { number, label }) =>
+  `Key ${number}: ${label ? labelName(label) : 'empty'}`
 </script>
 
 <template>
-  <div class="device-grid" :style="gridStyle">
+  <div
+    ref="gridRef"
+    class="device-grid"
+    :style="gridStyle"
+    role="group"
+    aria-label="Keys of the deck"
+  >
     <LabelTile
       v-for="key in keys"
       :key="'deck-slot-' + key.index"
       v-model:is-dragging="isDragging"
       v-model:drop-target="dropTarget"
       class="device-slot"
-      :class="{ 'empty-slot': !key.label }"
+      :class="{ 'empty-slot': !key.label, 'is-cut': cutSlot === key.index }"
+      v-bind="tileFocus(key.index)"
+      :aria-label="keyName(key)"
       :title="key.label ? null : 'Click to add a label'"
       :style="key.label ? null : emptyKeyStyle"
       :label="key.label"
@@ -58,9 +75,11 @@ const emptyKeyStyle = computed(() => capSizeStyle(preview.width, preview.height,
       :drag-source="String(key.index)"
       @click="emit('select', key)"
       @drop-label="emit('dropLabel', $event, key.index)"
+      @command="emit('command', $event, key)"
       @move-content="(labelId, changes) => emit('moveContent', labelId, changes)"
     >
-      <div class="slot-hardware-index">{{ key.number }}</div>
+      <!-- The space keeps the number apart from the text of the label, for voice control -->
+      <div class="slot-hardware-index">{{ `${key.number} ` }}</div>
       <Icon v-if="!key.label" icon="mdi:plus" class="add-hint" />
     </LabelTile>
   </div>
@@ -100,6 +119,10 @@ const emptyKeyStyle = computed(() => capSizeStyle(preview.width, preview.height,
   cursor: pointer;
   background: rgba(255, 255, 255, 0.02);
   border: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.is-cut {
+  opacity: 0.5;
 }
 
 .add-hint {

@@ -57,7 +57,8 @@ Components may import composables, and both may import `utils`, never the other 
   label can be on several keys and decks.
 - **Dragging from the library stamps, dragging from a key moves.** A label from the library is added to the key and stays
   on its other keys. A label from a key leaves that key, and swaps with a label that is already on the new one. The drag
-  carries where it began (`source`: `library` or the position of the key), and `placeLabelInSlot()` does the rest.
+  carries where it began (`source`: `library` or the position of the key), and `placeLabelInSlot()` does the rest. On the
+  keyboard, Ctrl+C stamps and Ctrl+X moves (`deckWorkspace/useTileCommands.js`).
 - **Saved projects must keep loading**, from the browser and from old files. A new setting gets an entry in
   `designSettings`, `printSettings` or `viewSettings` of `useStore.js`. A change of the format raises `STATE_VERSION` in `utils/projectFormat.js` and adds
   a function to `migrations`, with a test.

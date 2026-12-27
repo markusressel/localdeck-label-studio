@@ -2,7 +2,7 @@
 import { Icon } from '@iconify/vue'
 import AlertBox from './AlertBox.vue'
 import CustomInput from './CustomInput.vue'
-import { computed, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { iconFromText, resolveShortCode, withoutOuterColons } from './iconPicker/iconText.js'
 import { useIconSearch } from './iconPicker/useIconSearch.js'
 import { usePopover } from './popover/usePopover.js'
@@ -13,6 +13,7 @@ const model = defineModel({ type: String, default: '' })
 const DROPDOWN_MAX_HEIGHT = 440
 const DROPDOWN_GAP = 4
 
+const listId = useId()
 const pickerRef = useTemplateRef('pickerRef')
 const dropdownRef = useTemplateRef('dropdownRef')
 const contentRef = useTemplateRef('contentRef')
@@ -110,7 +111,9 @@ const onInputKeydown = (/** @type {KeyboardEvent} */ e) => {
       placeholder="Search icon (e.g. mdi:home or 🚀)"
       icon="mdi:magnify"
       aria-label="Search icon"
+      role="combobox"
       aria-haspopup="dialog"
+      :aria-controls="listId"
       :aria-expanded="String(isOpen)"
       :data-own-undo="typedText"
       @update:model-value="onType"
@@ -122,6 +125,7 @@ const onInputKeydown = (/** @type {KeyboardEvent} */ e) => {
     <Teleport to="body">
       <div
         v-if="isOpen"
+        :id="listId"
         ref="dropdownRef"
         class="picker-dropdown"
         :style="dropdownStyle"

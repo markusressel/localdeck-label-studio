@@ -16,7 +16,15 @@
 | Drag a label from the library onto a key | Puts the label on the key; it stays in the library. See [Decks](../usage/decks.md#put-labels-on-keys). |
 | Drag a label from a key onto another key | Moves it there, or swaps it with the label there. |
 | Drag a label onto another label in the library | Moves it to that place in the library. |
-| ++delete++ or ++backspace++ | Takes the label off the key you clicked; it stays in the library. Does nothing while the print view is open. See [Decks](../usage/decks.md#take-a-label-off-a-key). |
+| ++tab++ | Moves to the deck, and on to the label library. |
+| ++arrow-left++, ++arrow-right++, ++arrow-up++, ++arrow-down++ on a key or a label in the library | Moves to the next one in that direction. ++home++ and ++end++ go to the first and the last one. |
+| ++enter++ or ++space++ on a key or a label | Does the same as a click. |
+| ++f2++ on a key or a label | Selects the label and puts the cursor into its text. |
+| ++ctrl+c++ on a key or a label (++cmd+c++ on a Mac) | Copies the label, to put it on keys. |
+| ++ctrl+x++ on a key or a label (++cmd+x++ on a Mac) | Cuts the label, to move it. |
+| ++ctrl+v++ on a key (++cmd+v++ on a Mac) | Puts the copied or cut label on the key. See [Decks](../usage/decks.md#put-labels-on-keys-with-the-keyboard). |
+| ++ctrl+v++ on a label in the library (++cmd+v++ on a Mac) | Moves a label that was cut in the library to this place. |
+| ++delete++ or ++backspace++ | Takes the label off the key you clicked or moved to; it stays in the library. See [Decks](../usage/decks.md#take-a-label-off-a-key). |
 | ++ctrl++ + drag the text or the icon of a label (++cmd++ on a Mac) | Moves the text or the icon on the label; it snaps to the middle. See [Designing labels](../usage/labels.md#moving-the-text-or-the-icon). |
 | ++esc++ in **Search labels...** | Empties the search. |
 | Drag the bar below the deck, or between the open Project Settings and Edit Label | Changes the height of the parts. |
@@ -54,6 +62,7 @@ open until you choose.
 
 | Input | What it does |
 |---|---|
+| ++esc++ | Closes the print view. An open list closes first. |
 | Drag a label on the sheet | Moves it, or swaps it with the label in its new place. |
 | Drag on the empty sheet | Selects the labels in the box. |
 | ++shift++ + drag | Adds the labels in the box to the selection. |

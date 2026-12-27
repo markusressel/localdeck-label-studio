@@ -18,11 +18,14 @@
   --emerald-400: #34d399;
   --emerald-500: #10b981;
   --emerald-600: #059669;
+  --emerald-700: #047857;
+  --emerald-800: #065f46;
 
   /* Red */
   --red-400: #f87171;
   --red-500: #ef4444;
   --red-600: #dc2626;
+  --red-700: #b91c1c;
 
   /* Amber */
   --amber-400: #fbbf24;
@@ -43,11 +46,14 @@
   --text-muted: var(--slate-400);
 
   --primary: var(--emerald-500);
-  --primary-hover: var(--emerald-600);
+  /* Dark enough for white text on it */
+  --primary-button: var(--emerald-700);
+  --primary-button-hover: var(--emerald-800);
   --primary-transparent: rgba(16, 185, 129, 0.15);
 
   --danger: var(--red-500);
-  --danger-hover: var(--red-600);
+  --danger-button: var(--red-600);
+  --danger-button-hover: var(--red-700);
 
   --input-bg: var(--slate-900);
   --input-border: var(--slate-600);

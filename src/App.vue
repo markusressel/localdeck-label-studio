@@ -1,6 +1,7 @@
 <script setup>
 import { Icon } from '@iconify/vue'
-import { onMounted, useTemplateRef } from 'vue'
+import { onMounted, useTemplateRef, watch } from 'vue'
+import { useEventListener } from './composables/useEventListener.js'
 import { useStore } from './composables/useStore.js'
 import { useProjectFile } from './composables/useProjectFile.js'
 import { useSavedProject } from './composables/useSavedProject.js'
@@ -38,6 +39,23 @@ const { previewMode, isDragging, saveFailed, changedInOtherTab, undo, redo, canU
 
 // The print view covers what an undo changes: don't change what the user can't see
 useUndoKeys({ undo, redo, isEnabled: () => !previewMode.value })
+
+// An open list or dialog holds the focus, and Escape closes only that
+const isInPopup = (/** @type {EventTarget | null} */ target) =>
+  target instanceof Element && !!target.closest('[role="listbox"], [role="dialog"]')
+useEventListener(window, 'keydown', (e) => {
+  if (e.key === 'Escape' && !isInPopup(e.target)) previewMode.value = false
+})
+
+// The control that had the focus is gone with the print view: go back to where it was opened
+const printButtonRef = useTemplateRef('printButtonRef')
+watch(
+  previewMode,
+  (isOpen) => {
+    if (!isOpen && document.activeElement === document.body) printButtonRef.value?.focus()
+  },
+  { flush: 'post' },
+)
 
 onMounted(openSavedProject)
 </script>
@@ -114,6 +132,7 @@ onMounted(openSavedProject)
             <Icon icon="mdi:export" /> Export
           </button>
           <button
+            ref="printButtonRef"
             type="button"
             class="primary print-btn"
             :class="{ active: previewMode }"
@@ -125,7 +144,8 @@ onMounted(openSavedProject)
       </div>
     </header>
 
-    <main class="app-main">
+    <!-- The print view covers it -->
+    <main class="app-main" :inert="previewMode">
       <AlertBox
         v-if="fileFailed"
         key="file-failed"

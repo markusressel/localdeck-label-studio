@@ -50,10 +50,24 @@ Drag a label from one key to another to move it. If the other key has a label, t
 this deck yet (a hidden key doesn't count). It takes the labels in the order of the library, and stops when every key
 has a label or every label is on this deck.
 
+### Put labels on keys with the keyboard
+
+Press Tab until a key of the deck or a label in the library has a white frame. The arrow keys move the frame.
+
+- To put a label from the library on a key, press Ctrl+C on the label, go to the key, and press Ctrl+V. You can press
+  Ctrl+V on more keys.
+- To move a label from one key to another, press Ctrl+X on the first key and Ctrl+V on the other one. If that key has a
+  label, the two swap places.
+- To make a new label, press Enter on an empty key.
+
+On a Mac, use Cmd instead of Ctrl. [Keyboard and mouse](../reference/keyboard-and-mouse.md#deck-and-label-library) lists
+all keys.
+
 ## Take a label off a key
 
-Click the key and press Delete or Backspace. The key is empty, and the label stays in the label library. Only the key
-you clicked is emptied: if the same label is on other keys, it stays there. Click each of them to take it off there too.
+Click the key, or move to it with the arrow keys, and press Delete or Backspace. The key is empty, and the label stays in
+the label library. Only the key you chose is emptied: if the same label is on other keys, it stays there. Do the same on
+each of them to take it off there too.
 
 Delete and Backspace do nothing in these cases:
 

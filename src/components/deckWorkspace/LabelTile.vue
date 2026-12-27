@@ -5,6 +5,7 @@ import { Icon } from '@iconify/vue'
 import LabelPreview from '../LabelPreview.vue'
 import { setDragGhost } from './dragGhost.js'
 import { readLabelDrag, writeLabelDrag } from './labelDrag.js'
+import { tileCommandOf } from './tileCommand.js'
 
 // A place that shows a label, which can be dragged away and which takes a dropped one: a key of the deck or an entry
 // of the label library
@@ -31,8 +32,9 @@ const { label, dropId, dragSource } = defineProps({
   dragSource: { type: String, default: 'library' },
 })
 
-// dropLabel({ labelId, fromSlot }): see readLabelDrag(). moveContent: see LabelPreview.vue
-const emit = defineEmits(['dropLabel', 'moveContent'])
+// dropLabel({ labelId, fromSlot }): see readLabelDrag(). moveContent: see LabelPreview.vue.
+// command(name): see tileCommand.js. The click comes from the element itself, also for Enter and Space
+const emit = defineEmits(['dropLabel', 'moveContent', 'command'])
 
 const isDropTarget = computed(() => dropTarget.value === dropId)
 
@@ -58,12 +60,25 @@ const drop = (/** @type {DragEvent} */ e) => {
   const dragged = e.dataTransfer && readLabelDrag(e.dataTransfer)
   if (dragged) emit('dropLabel', dragged)
 }
+
+const clickWithKey = (/** @type {KeyboardEvent} */ e) => {
+  if (!e.repeat && e.currentTarget instanceof HTMLElement) e.currentTarget.click()
+}
+
+const runCommand = (/** @type {KeyboardEvent} */ e) => {
+  const command = tileCommandOf(e)
+  if (!command) return
+  e.preventDefault()
+  emit('command', command)
+}
 </script>
 
 <template>
-  <!-- TODO: labels can only be selected with the mouse (the click listener comes from the parent); tiles that take the focus also need a new rule for Delete (see INTERACTIVE in useKeySelection.js) -->
-  <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
+  <!-- The parent gives it its name, its place in the Tab order and the click listener -->
   <div
+    role="button"
+    tabindex="-1"
+    :aria-pressed="isSelected"
     :class="{ 'is-selected': isSelected, 'is-drag-over': isDropTarget }"
     :draggable="!!label"
     @dragstart="startDrag"
@@ -72,6 +87,9 @@ const drop = (/** @type {DragEvent} */ e) => {
     @dragend="endDrag"
     @dragover.prevent="dropTarget = dropId"
     @drop="drop"
+    @keydown.enter.prevent="clickWithKey"
+    @keydown.space.prevent="clickWithKey"
+    @keydown="runCommand"
   >
     <slot></slot>
     <LabelPreview
@@ -108,6 +126,14 @@ const drop = (/** @type {DragEvent} */ e) => {
 .device-slot:active,
 .grid-item-wrapper:active {
   cursor: grabbing;
+}
+
+/* After the parents' frames of selected and used labels, which it replaces */
+.device-slot:focus-visible,
+.grid-item-wrapper:focus-visible {
+  outline: 3px solid var(--text-main) !important;
+  outline-offset: 3px !important;
+  z-index: 10;
 }
 
 /* Drag Over animations */

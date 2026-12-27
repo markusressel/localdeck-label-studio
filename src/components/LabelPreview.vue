@@ -91,9 +91,6 @@ const keycapStyle = computed(() => ({
 
 .scale-wrapper {
   position: relative;
-  transition:
-    width 0.2s ease,
-    height 0.2s ease;
   /* Current LED output: 0-1 at intensity 1 */
   --led-level: calc(var(--led-brightness, 0) * var(--led-breath) * var(--p2d-intensity, 1));
 }
@@ -134,8 +131,8 @@ const keycapStyle = computed(() => ({
   box-shadow:
     0 6px 12px rgba(0, 0, 0, 0.4),
     0 2px 4px rgba(0, 0, 0, 0.2);
+  /* Not its size: the label would trail behind its key while the deck or the zoom changes */
   transition:
-    transform 0.2s ease,
     background-color 0.3s ease,
     box-shadow 0.3s ease;
 }

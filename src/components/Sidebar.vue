@@ -20,7 +20,7 @@ const settingsId = useId()
 
 // Project Settings keeps at least `min`; Edit Label below keeps the rest, at least
 // `reserved` with the gaps and the drag handle
-const { shownHeight, resizeBy } = usePanelHeight({
+const { shownHeight, minHeight, maxHeight, resizeBy } = usePanelHeight({
   containerRef: useTemplateRef('sidebarRef'),
   height: globalPanelHeight,
   min: 150,
@@ -60,7 +60,14 @@ const settingsStyle = computed(() => {
         </div>
       </div>
     </div>
-    <DragHandle v-if="selectedLabel && isUnfolded" @resize="resizeBy" />
+    <DragHandle
+      v-if="selectedLabel && isUnfolded"
+      label="Height of Project Settings"
+      :value="shownHeight"
+      :min="minHeight"
+      :max="maxHeight"
+      @resize="resizeBy"
+    />
 
     <div v-if="selectedLabel" class="editor-panel detail-panel">
       <div class="panel-header">
@@ -192,8 +199,8 @@ const settingsStyle = computed(() => {
 /* Red also on hover, where button.primary turns green */
 button.primary.delete-label-btn {
   width: 100%;
-  background: var(--danger);
-  border-color: var(--danger);
+  background: var(--danger-button);
+  border-color: var(--danger-button);
   display: flex;
   align-items: center;
   justify-content: center;

@@ -60,7 +60,7 @@ watch(previewMode, (isOpen) => {
 </script>
 
 <template>
-  <div id="print-area">
+  <div id="print-area" :inert="!previewMode">
     <PrintChecklist
       v-if="previewMode"
       v-model:selected-ids="selectedPrintIds"

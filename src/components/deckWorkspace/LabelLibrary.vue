@@ -4,7 +4,9 @@ import { computed, ref, useTemplateRef, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import CustomInput from '../CustomInput.vue'
 import CustomSlider from '../CustomSlider.vue'
+import { labelName } from '../../utils/labelName.js'
 import LabelTile from './LabelTile.vue'
+import { useRovingFocus } from './useRovingFocus.js'
 
 const zoom = defineModel('zoom', { type: Number, required: true })
 const isDragging = defineModel('isDragging', { type: Boolean, required: true })
@@ -31,8 +33,9 @@ const { labels, selectedId } = defineProps({
   },
 })
 
-// select(label), add(), fillDeck(), reorder(labelId, targetLabelId). moveContent: see LabelPreview.vue
-const emit = defineEmits(['select', 'add', 'fillDeck', 'reorder', 'moveContent'])
+// select(label), add(), fillDeck(), reorder(labelId, targetLabelId), command(name, label): see tileCommand.js.
+// moveContent: see LabelPreview.vue
+const emit = defineEmits(['select', 'add', 'fillDeck', 'reorder', 'moveContent', 'command'])
 
 const MIN_ZOOM = 1
 const MAX_ZOOM = 6
@@ -61,6 +64,7 @@ const add = () => {
 // Shows the selected label, such as a new one at the end or the one of a clicked key. Not with scrollIntoView(),
 // which would scroll the parts around the list, too
 const listRef = useTemplateRef('listRef')
+const { tileFocus } = useRovingFocus(listRef, () => foundLabels.value.length)
 watch(
   [() => selectedId, () => labels.length],
   () => {
@@ -139,14 +143,16 @@ watch(
       </div>
     </div>
 
-    <div ref="listRef" class="interactive-grid">
+    <div ref="listRef" class="interactive-grid" role="group" aria-label="Labels">
       <LabelTile
-        v-for="label in foundLabels"
+        v-for="(label, index) in foundLabels"
         :key="label.id"
         v-model:is-dragging="isDragging"
         v-model:drop-target="dropTarget"
         class="grid-item-wrapper"
         :class="{ 'is-in-preview': idsOnKeys.has(label.id) }"
+        v-bind="tileFocus(index)"
+        :aria-label="labelName(label)"
         :label="label"
         :preview="preview"
         :scale="zoom"
@@ -154,6 +160,7 @@ watch(
         :drop-id="'lib-' + label.id"
         @click="emit('select', label)"
         @drop-label="emit('reorder', $event.labelId, label.id)"
+        @command="emit('command', $event, label)"
         @move-content="(labelId, changes) => emit('moveContent', labelId, changes)"
       />
     </div>
@@ -249,6 +256,8 @@ watch(
   gap: 1.5rem;
   align-content: flex-start;
   overflow-y: auto;
+  /* Room for the frame of a label that gets the focus */
+  scroll-padding: 16px;
   flex: 1;
 }
 
