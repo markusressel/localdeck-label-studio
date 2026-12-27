@@ -1,0 +1,29 @@
+# The app fills in the fields `version` and `browser` by their ids (src/components/helpMenu/helpLinks.js)
+name: Report a bug
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What goes wrong?
+      description: What did you do, what happened, and what did you expect? A screenshot helps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: At the bottom of the Help menu in the app.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      description: For example Firefox 146 on Windows.
+  - type: textarea
+    id: project
+    attributes:
+      label: Project file
+      description: >-
+        If the bug only happens with your project, add the file you get with Export. Rename it to end in .txt if GitHub
+        refuses it. Everyone can read it here, with all of its labels and pictures.

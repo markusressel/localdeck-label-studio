@@ -9,6 +9,7 @@ import { useUndoKeys } from './composables/useUndoKeys.js'
 import DeckWorkspace from './components/DeckWorkspace.vue'
 import Sidebar from './components/Sidebar.vue'
 import PrintWorkspace from './components/PrintWorkspace.vue'
+import HelpMenu from './components/HelpMenu.vue'
 import AlertBox from './components/AlertBox.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
 import UnreadableProjectDialog from './components/UnreadableProjectDialog.vue'
@@ -40,9 +41,9 @@ const { previewMode, isDragging, saveFailed, changedInOtherTab, undo, redo, canU
 // The print view covers what an undo changes: don't change what the user can't see
 useUndoKeys({ undo, redo, isEnabled: () => !previewMode.value })
 
-// An open list or dialog holds the focus, and Escape closes only that
+// An open list, menu or dialog holds the focus, and Escape closes only that
 const isInPopup = (/** @type {EventTarget | null} */ target) =>
-  target instanceof Element && !!target.closest('[role="listbox"], [role="dialog"]')
+  target instanceof Element && !!target.closest('[role="listbox"], [role="menu"], [role="dialog"]')
 useEventListener(window, 'keydown', (e) => {
   if (e.key === 'Escape' && !isInPopup(e.target)) previewMode.value = false
 })
@@ -97,16 +98,7 @@ onMounted(openSavedProject)
               <Icon icon="mdi:redo" />
             </button>
           </div>
-          <!-- The documentation is published next to the app, under /docs/ (see .github/workflows/deploy.yml) -->
-          <a
-            href="./docs/"
-            target="_blank"
-            rel="noopener"
-            class="button secondary docs-link"
-            title="Open the documentation in a new tab"
-          >
-            <Icon icon="mdi:help-circle-outline" /> Help
-          </a>
+          <HelpMenu />
           <a
             href="https://github.com/markusressel/localdeck-label-studio"
             target="_blank"

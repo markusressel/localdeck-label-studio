@@ -1,0 +1,24 @@
+# Publishes the site again when a release is created, so that the app shows the version of the release.
+# It starts deploy.yml on main, as GitHub Pages only takes deployments from there, not from a tag.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      # starts the other workflow
+      actions: write
+    steps:
+      - run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
