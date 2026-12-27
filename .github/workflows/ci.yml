@@ -103,8 +103,8 @@ jobs:
 
       - run: npm ci
 
-      # Without a window, so the full browser is not needed; the runner has the libraries it uses
-      - run: npx playwright install --only-shell chromium
+      # Chromium without a window, so its full browser is not needed. --with-deps adds the libraries Firefox needs
+      - run: npx playwright install --with-deps --only-shell chromium firefox
 
       - run: npm run test:e2e
 

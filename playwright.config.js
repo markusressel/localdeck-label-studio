@@ -19,6 +19,11 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1600, height: 1000 } },
     },
+    {
+      name: 'firefox',
+      grepInvert: /@pdf/,
+      use: { ...devices['Desktop Firefox'], viewport: { width: 1600, height: 1000 } },
+    },
   ],
   webServer: {
     command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,

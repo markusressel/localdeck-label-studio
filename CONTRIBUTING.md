@@ -68,9 +68,11 @@ switch it off for that line and say why in the comment.
 ### Browser tests
 
 The tests in `e2e/` cover what the unit tests can't see, because jsdom has no layout, no real drag and drop and no
-printing: dragging labels, saving and loading, and the size and pages of the print. They need a browser once:
-`npx playwright install --only-shell chromium`. To watch a test, run `npx playwright test --headed` (this needs the full
-browser: `npx playwright install chromium`).
+printing: dragging labels, saving and loading, and the size and pages of the print. They run in Chromium and Firefox,
+which must be installed once: `npx playwright install --only-shell chromium firefox`. Playwright can print to a PDF only in
+Chromium, so the tests of the printed pages (tag `@pdf`) don't run in Firefox. To watch a test, run
+`npx playwright test --headed --project firefox` (or `--project chromium`, which needs the full browser:
+`npx playwright install chromium`).
 
 - The tests don't use the network: `e2e/fixtures.js` answers the Iconify API, and fails a test on any other request, and on
   every error or warning in the console.
@@ -87,7 +89,7 @@ browser: `npx playwright install chromium`).
   the documentation build for a change only in `src/`, `public/` or the npm package files.
 - `.github/workflows/codeql.yml` searches the code and the workflows for security problems with CodeQL, on every push to
   `main`, every pull request and once a week.
-- `.github/workflows/deploy.yml` runs the checks again, builds the app into `dist/` and the documentation into
+- `.github/workflows/deploy.yml` runs the linter and all tests again, also those in the browsers, builds the app into `dist/` and the documentation into
   `dist/docs/`, and publishes both to GitHub Pages on every push to `main`: the app at the root, the documentation under
   `/docs/`. It needs **Settings → Pages → Source: GitHub Actions** in the repository.
 - Renovate opens update PRs for the npm packages, the workflow linters (`.github/requirements-lint.txt`) and the actions

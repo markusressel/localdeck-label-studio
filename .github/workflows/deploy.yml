@@ -38,6 +38,8 @@ jobs:
       # Do not publish a build that fails the checks
       - run: npm run lint
       - run: npm test
+      - run: npx playwright install --with-deps --only-shell chromium firefox
+      - run: npm run test:e2e
 
       - run: npm run build
 

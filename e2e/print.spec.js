@@ -74,6 +74,9 @@ const pageSizes = (pdf) =>
     Math.round(match[2] / PT_PER_MM),
   ])
 
+// Tests with page.pdf(), which works only in Chromium: playwright.config.js leaves them out elsewhere
+const PDF = { tag: '@pdf' }
+
 const SHEETS = [
   { name: 'A4', settings: { printFormat: 'A4' }, size: [210, 297] },
   { name: 'A4 landscape', settings: { printFormat: 'A4-L' }, size: [297, 210] },
@@ -85,7 +88,7 @@ for (const { name, settings, size } of SHEETS) {
   test.describe(name, () => {
     test.use({ project: fullDeckProject(settings) })
 
-    test(`prints one page: ${name}`, async ({ page }) => {
+    test(`prints one page: ${name}`, PDF, async ({ page }) => {
       await expect(printedLabels(page)).toHaveCount(24)
       expect(pageSizes(await page.pdf({ preferCSSPageSize: true }))).toEqual([size])
     })
@@ -95,7 +98,7 @@ for (const { name, settings, size } of SHEETS) {
 test.describe('more labels than fit', () => {
   test.use({ project: fullDeckProject({ width: 60, height: 60, printOffsetY: 10 }) })
 
-  test('a sheet that is overfull still prints one page', async ({ page }) => {
+  test('a sheet that is overfull still prints one page', PDF, async ({ page }) => {
     await expect(printedLabels(page)).toHaveCount(12)
     await expect(page.getByText("12 ticked labels don't fit on the sheet")).toBeVisible()
     expect(pageSizes(await page.pdf({ preferCSSPageSize: true }))).toEqual([[210, 297]])

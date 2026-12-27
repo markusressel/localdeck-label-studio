@@ -5,6 +5,9 @@ const ICONIFY_API = 'https://api.iconify.design'
 // What the icon search finds, whatever is searched for
 const FOUND_ICONS = ['mdi:lamp', 'mdi:lamp-outline']
 
+// Advice of Firefox about its own scrolling, not a problem of the page
+const FIREFOX_SCROLL_NOTICE = 'This site appears to use a scroll-linked positioning effect'
+
 /** The answer of the Iconify API: a drawing for each icon that is asked for, or the names of the found icons. */
 const iconifyAnswer = (url) => {
   if (url.pathname === '/search') return { icons: FOUND_ICONS, total: FOUND_ICONS.length }
@@ -38,6 +41,7 @@ export const test = base.extend({
     page.on('pageerror', (error) => problems.push(`Error: ${error.message}`))
     page.on('console', (message) => {
       if (expectedError && message.text().startsWith(expectedError)) return
+      if (message.text().includes(FIREFOX_SCROLL_NOTICE)) return
       if (['error', 'warning'].includes(message.type()))
         problems.push(`Console ${message.type()}: ${message.text()}`)
     })
