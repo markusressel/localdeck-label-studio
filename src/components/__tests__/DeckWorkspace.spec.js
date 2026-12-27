@@ -45,6 +45,26 @@ describe('DeckWorkspace.vue', () => {
     expect(keys()[1].classes()).toContain('empty-slot')
   })
 
+  it('puts a new label on an empty key with a click, and selects it', async () => {
+    wrapper = mount(DeckWorkspace, { attachTo: document.body })
+    await nextTick()
+    await keys()[7].trigger('click')
+    expect(store.labels.value).toHaveLength(1)
+    expect(store.getLabelAtSlot(7).id).toBe(store.selectedId.value)
+    expect(keys()[7].classes()).toContain('is-selected')
+
+    await keys()[7].trigger('click')
+    expect(store.labels.value).toHaveLength(1)
+  })
+
+  it('adds a label to the library, selects it, and ends a search that would hide it', async () => {
+    wrapper = mount(DeckWorkspace, { attachTo: document.body })
+    await wrapper.find('[aria-label="Search labels"]').setValue('xyz')
+    await wrapper.find('[title="Add new label to library"]').trigger('click')
+    expect(libraryTile('New Label').classes()).toContain('is-selected')
+    expect(store.activeDeck.value.slots).toEqual({})
+  })
+
   it('marks library labels on a visible key, not those only on a hidden key', async () => {
     const shown = store.addLabel({ text: 'Shown' })
     const hidden = store.addLabel({ text: 'Hidden' })

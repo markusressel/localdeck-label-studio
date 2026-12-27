@@ -1,5 +1,6 @@
 <script setup>
 /** @import { Label } from '../types.js' */
+import { onMounted, useTemplateRef } from 'vue'
 import BackgroundSection from './labelEditor/BackgroundSection.vue'
 import IconSection from './labelEditor/IconSection.vue'
 import ImageAdjustmentsSection from './labelEditor/ImageAdjustmentsSection.vue'
@@ -13,18 +14,32 @@ const { label } = defineProps({
   label: { type: /** @type {import('vue').PropType<Label>} */ (Object), required: true },
 })
 
-const { globalStyle, updateLabel } = useStore()
+const { globalStyle, updateLabel, labelToFill } = useStore()
 
 const update = (/** @type {Partial<Label>} */ patch) => updateLabel(label.id, patch)
 
 // Large pictures are scaled down first, so they don't fill the browser's storage
 const uploadImage = async (/** @type {File} */ file) => update({ image: await readImageFile(file) })
+
+// A label that was just added: typing replaces its text. The parent makes an editor for each label
+const textRef = useTemplateRef('textRef')
+onMounted(() => {
+  if (labelToFill.value !== label.id) return
+  labelToFill.value = null
+  textRef.value?.selectText()
+})
 </script>
 
 <template>
   <div class="label-editor">
     <IconSection :label="label" :defaults="globalStyle" @update="update" @upload="uploadImage" />
-    <TextSection class="bordered-top" :label="label" :defaults="globalStyle" @update="update" />
+    <TextSection
+      ref="textRef"
+      class="bordered-top"
+      :label="label"
+      :defaults="globalStyle"
+      @update="update"
+    />
     <BackgroundSection
       class="bordered-top"
       :label="label"

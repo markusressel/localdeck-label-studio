@@ -1,5 +1,6 @@
 <script setup>
 import { Icon } from '@iconify/vue'
+import { useTemplateRef } from 'vue'
 
 defineOptions({
   inheritAttrs: false,
@@ -14,14 +15,30 @@ defineProps({
   multiline: { type: Boolean, default: false },
   icon: { type: String, default: null },
 })
+
+const fieldRef = /** @type {import('vue').TemplateRef<HTMLInputElement | HTMLTextAreaElement>} */ (
+  useTemplateRef('fieldRef')
+)
+// Puts the cursor into the field and selects its text, so that typing replaces it
+const select = () => {
+  fieldRef.value?.focus()
+  fieldRef.value?.select()
+}
+defineExpose({ select })
 </script>
 
 <!-- eslint-disable vuejs-accessibility/form-control-has-label -- the label comes from the parent, in $attrs; eslint.config.js checks it there -->
 <template>
   <div class="custom-input-wrapper" :class="{ 'has-icon': !!icon }">
     <Icon v-if="icon && !multiline" :icon="icon" class="input-icon" />
-    <textarea v-if="multiline" v-model="model" class="custom-input" v-bind="$attrs"></textarea>
-    <input v-else v-model="model" type="text" class="custom-input" v-bind="$attrs" />
+    <textarea
+      v-if="multiline"
+      ref="fieldRef"
+      v-model="model"
+      class="custom-input"
+      v-bind="$attrs"
+    ></textarea>
+    <input v-else ref="fieldRef" v-model="model" type="text" class="custom-input" v-bind="$attrs" />
   </div>
 </template>
 

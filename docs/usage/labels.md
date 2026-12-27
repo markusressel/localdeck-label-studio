@@ -16,8 +16,9 @@ The label library below the deck holds all labels of the project. A label in it 
 keys of several decks, or on no key at all. A green frame marks the labels that are on a key of the deck you are looking
 at.
 
-- **Add a label:** click the **+** tile at the end of the library. The new label reads "New Label", has a house icon and
-  is on no key yet. Drag it onto a key, as [Decks](decks.md#put-labels-on-keys) explains.
+- **Add a label:** click an empty key of the deck, and the new label is on that key. Or click **New Label** above the
+  library: the label is then on no key yet, and you can drag it onto one, as [Decks](decks.md#put-labels-on-keys)
+  explains. The new label is selected, reads "New Label" and has a house icon. Type at once to give it its own text.
 - **Find a label:** type into **Search labels...**. The library then shows only the labels whose text or icon name
   contains what you typed. Esc empties the field.
 - **Change the order:** drag a label onto another label in the library. It takes that label's place.

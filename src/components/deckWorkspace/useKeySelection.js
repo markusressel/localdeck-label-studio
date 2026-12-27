@@ -23,6 +23,7 @@ const isInControl = (target) =>
  * @param {import('vue').Ref<number>} options.keyCount - the number of visible keys of the deck
  * @param {() => boolean} options.canClear - whether Delete may empty a key now
  * @param {(slot: number) => void} options.clearSlot
+ * @param {(slot: number) => void} options.addLabel - puts a new label on an empty key and selects it
  */
 export function useKeySelection({
   selectedId,
@@ -31,6 +32,7 @@ export function useKeySelection({
   keyCount,
   canClear,
   clearSlot,
+  addLabel,
 }) {
   // The key the user clicked, so Delete empties that key and not another one with
   // the same label. Null when the label was selected in the library.
@@ -46,9 +48,10 @@ export function useKeySelection({
     clickedSlot.value = null
   })
 
+  // An empty key gets a new label
   const selectKey = (/** @type {DeckKey} */ { label, index }) => {
-    if (!label) return
-    selectedId.value = label.id
+    if (label) selectedId.value = label.id
+    else addLabel(index)
     clickedSlot.value = index
   }
 

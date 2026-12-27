@@ -1,6 +1,7 @@
 <script setup>
 /** @import { DeckKey, PreviewSettings } from '../../types.js' */
 import { computed } from 'vue'
+import { Icon } from '@iconify/vue'
 import { capSizeStyle } from '../../utils/capSize.js'
 import LabelTile from './LabelTile.vue'
 
@@ -43,6 +44,7 @@ const emptyKeyStyle = computed(() => capSizeStyle(preview.width, preview.height,
       v-model:drop-target="dropTarget"
       class="device-slot"
       :class="{ 'empty-slot': !key.label }"
+      :title="key.label ? null : 'Click to add a label'"
       :style="key.label ? null : emptyKeyStyle"
       :label="key.label"
       :preview="preview"
@@ -55,6 +57,7 @@ const emptyKeyStyle = computed(() => capSizeStyle(preview.width, preview.height,
       @move-content="(labelId, changes) => emit('moveContent', labelId, changes)"
     >
       <div class="slot-hardware-index">{{ key.number }}</div>
+      <Icon v-if="!key.label" icon="mdi:plus" class="add-hint" />
     </LabelTile>
   </div>
 </template>
@@ -88,7 +91,26 @@ const emptyKeyStyle = computed(() => capSizeStyle(preview.width, preview.height,
 }
 
 .empty-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
   background: rgba(255, 255, 255, 0.02);
   border: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.add-hint {
+  font-size: 1.5rem;
+  color: var(--text-muted);
+  opacity: 0.35;
+}
+
+.empty-slot:hover {
+  border-color: var(--primary);
+}
+
+.empty-slot:hover .add-hint {
+  color: var(--primary);
+  opacity: 1;
 }
 </style>

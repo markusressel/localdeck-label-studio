@@ -12,6 +12,7 @@
 | Input | What it does |
 |---|---|
 | Click a label | Selects it for [Edit Label](../usage/labels.md). |
+| Click an empty key | Makes a new label on it. |
 | Drag a label from the library onto a key | Puts the label on the key; it stays in the library. See [Decks](../usage/decks.md#put-labels-on-keys). |
 | Drag a label from a key onto another key | Moves it there, or swaps it with the label there. |
 | Drag a label onto another label in the library | Moves it to that place in the library. |

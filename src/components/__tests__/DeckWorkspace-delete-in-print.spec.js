@@ -61,7 +61,7 @@ describe('DeckWorkspace.vue Delete key', () => {
 
   it('does nothing while a control has the focus', async () => {
     await clickKey(0)
-    press('Backspace', wrapper.find('.fill-btn').element)
+    press('Backspace', wrapper.find('.outline-btn').element)
     const checkbox = document.createElement('div')
     checkbox.setAttribute('tabindex', '0')
     document.body.appendChild(checkbox)

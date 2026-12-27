@@ -39,6 +39,8 @@ count goes left to right, then up one row.
 
 ## Put labels on keys
 
+Click an empty key to make a new label for it. Its text is ready to be typed in **Edit Label**.
+
 Drag a label from the label library onto a key. The label stays in the library, so the same label can go onto several
 keys. If the key had a label, the new one replaces it.
 
