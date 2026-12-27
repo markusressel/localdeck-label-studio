@@ -11,7 +11,8 @@ The **header** at the top holds these buttons:
 
 - The two arrows take back your last change, and bring it back again. See
   [Undo and redo](saving.md#undo-and-redo).
-- **Help** opens this documentation in a new tab.
+- **Help** opens a menu with links to this documentation, to the forms for [a bug or an idea](#report-a-bug), and to
+  the list of releases. At its bottom is the version of the app.
 - **GitHub** opens the project page on GitHub in a new tab, with the source code of the app.
 - **Import** loads a project from a file, and **Export** saves the project to a file. See
   [Saving and loading](saving.md).
@@ -33,6 +34,14 @@ the number of keys of the deck. While a label is selected, only their title show
 The bar between the deck and the label library, and the bar between the open Project Settings and Edit Label, change the
 height of the parts: drag them up or down. The deck grows and shrinks with its part, so that you see all of its keys. A
 double click on the bar below the deck gives it its normal height again.
+
+## Report a bug
+
+**Report a bug** in the **Help** menu opens a form on GitHub, with the version of the app and the name of your browser
+filled in. Say what you did, what happened, and what you expected. **Suggest an idea** opens a form for something you
+miss. You need a GitHub account to send them, and everyone can read what you write.
+
+A version such as `1.0.0+3 (abc1234)` means: three changes newer than release 1.0.0.
 
 ## Words
 

@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures.js'
 import { deckKey, libraryLabels } from './locators.js'
 
-const HEADER_BUTTONS = ['Undo', 'Redo', 'Import', 'Export', 'Print']
+const HEADER_BUTTONS = ['Undo', 'Redo', 'Help', 'Import', 'Export', 'Print']
 
 const headerButton = (page, name) =>
   page.getByRole('banner').getByRole('button', { name, exact: true })
@@ -42,9 +42,10 @@ test.describe('on a small laptop', () => {
 test.describe('in a narrow window', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  test('all keys and the buttons of the header are in the window', async ({ page }) => {
+  test('all keys, the light and the buttons of the header are in the window', async ({ page }) => {
     for (const number of [1, 6, 19, 24])
       await expect(deckKey(page, number)).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('combobox', { name: 'Global Effect' })).toBeInViewport({ ratio: 1 })
     for (const name of HEADER_BUTTONS)
       await expect(headerButton(page, name)).toBeInViewport({ ratio: 1 })
   })

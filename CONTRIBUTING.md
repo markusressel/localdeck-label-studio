@@ -99,6 +99,8 @@ Chromium, so the tests of the printed pages (tag `@pdf`) don't run in Firefox. T
 
 ## Releases
 
-The website always runs the newest `main`, so a release only marks a version and tells users what is new. The maintainer
+The website always runs the newest `main`, so a release only marks a version and tells users what is new. The app shows
+the version from the newest git tag (`scripts/app-version.js`); `.github/workflows/release.yml` publishes the site again
+after a release, so it shows the new one. The maintainer
 publishes one with releasekit (`releasekit.toml`), with notes written from the pull requests since the last release. So
 write the title and the description of a pull request for users: what changes for them, not how it is built.
