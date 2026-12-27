@@ -1,0 +1,9 @@
+# Releases with releasekit, the maintainer's release tool: `releasekit release publish X.Y.Z --notes notes.md` creates the
+# GitHub release, which creates the tag. The website doesn't wait for it: every push to main is published.
+
+[project]
+default_branch = "main"
+
+[release]
+docs_url = "https://markusressel.github.io/localdeck-label-studio/docs/"
+install = "**Use it:** [open the app](https://markusressel.github.io/localdeck-label-studio/). It always runs the newest version, there is nothing to install."
