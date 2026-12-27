@@ -21,8 +21,15 @@ Hardware** at its end.
 ## Default Label Styles
 
 These are the default styles. Every label uses them, unless you change a setting for that one label in
-[Edit Label](labels.md). To give all labels the same look, for example white symbols on black, change it here instead
-of in each label.
+[Edit Label](labels.md). To give all labels the same look, change it here instead of in each label.
+
+Two buttons set the colors of the text, the icon and the background with one click:
+
+- **Dark on clear** gives black symbols on a clear label. The whole key lights up around them. This is the default.
+- **Light on black** gives white symbols on a black label. A printer can't print white, so on film the symbols stay
+  clear, and only they light up: see [Printing on overhead film](../guides/overhead-film.md#light-symbols-on-a-dark-label).
+
+A label with colors of its own keeps them. The other settings:
 
 | Setting | Default | What it sets |
 |---|---|---|

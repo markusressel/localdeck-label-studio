@@ -29,7 +29,7 @@ test('a list is used with the keyboard and gives the focus back', async ({ page 
   await expect(option(page, chosen)).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(list).toBeHidden()
-  await expect(page.getByRole('spinbutton', { name: 'Text Size (px)' }).first()).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Dark on clear' })).toBeFocused()
 
   // The first letters choose, also while the list is closed
   await material.focus()

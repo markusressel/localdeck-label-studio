@@ -114,8 +114,8 @@ white, so on film the white symbol stays clear and lights up: see
 [Printing on overhead film](../guides/overhead-film.md#light-symbols-on-a-dark-label).
 
 **Invert (Black)** is not a switch. Unticking **Override Global Background** takes the black off, but the white icon
-and text stay; untick **Override Global Text Style** and end the icon override to take them off too. For many labels,
-set the colors in the [default styles](project-settings.md#default-label-styles) instead.
+and text stay; untick **Override Global Text Style** and end the icon override to take them off too. For all labels at once, click
+**Light on black** in the [default styles](project-settings.md#default-label-styles) instead.
 
 ## Transparent colors
 

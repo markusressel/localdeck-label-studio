@@ -18,6 +18,12 @@
  */
 
 /**
+ * The look of all labels: a dark symbol on a clear label, or a light one on black.
+ *
+ * @typedef {'dark' | 'light'} Look
+ */
+
+/**
  * The style a label sets itself. A missing or null value means that it uses the default.
  *
  * @typedef {{ [K in keyof LabelStyle]?: LabelStyle[K] | null }} StyleOverrides
