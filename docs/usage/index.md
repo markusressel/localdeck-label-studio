@@ -25,13 +25,14 @@ The **label library** at the bottom left shows all labels of the project, also t
 [Designing labels](labels.md#the-label-library).
 
 **Project Settings** at the top right hold what all labels share: their size, their material, their default look and
-the number of keys of the deck. See [Project settings](project-settings.md).
+the number of keys of the deck. While a label is selected, only their title shows: click it to open them. See
+[Project settings](project-settings.md).
 
 **Edit Label** at the bottom right changes the label you selected. See [Designing labels](labels.md).
 
-The bar between the deck and the label library, and the bar between Project Settings and Edit Label, change the height
-of the parts: drag them up or down. A double click on the bar below the deck makes the deck exactly as high as it needs
-to be.
+The bar between the deck and the label library, and the bar between the open Project Settings and Edit Label, change the
+height of the parts: drag them up or down. The deck grows and shrinks with its part, so that you see all of its keys. A
+double click on the bar below the deck gives it its normal height again.
 
 ## Words
 

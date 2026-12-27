@@ -190,7 +190,8 @@ onMounted(openSavedProject)
 
 <style>
 .app-container {
-  padding-top: 5rem;
+  --header-height: 68px;
+  padding-top: var(--header-height);
   height: 100vh;
   display: flex;
   flex-direction: column;
@@ -211,7 +212,8 @@ onMounted(openSavedProject)
 .header-content {
   max-width: 1600px;
   margin: 0 auto;
-  padding: 1rem 2rem;
+  height: calc(var(--header-height) - 1px);
+  padding: 0 1rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -259,12 +261,35 @@ onMounted(openSavedProject)
     gap: 0.5rem;
   }
 
-  .header-content {
-    padding-inline: 1rem;
-  }
-
   .github-text {
     display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .logo-text {
+    display: none;
+  }
+}
+
+/* Only the icons of the buttons. Their text stays for screen readers */
+@media (max-width: 620px) {
+  .app-header .settings > button,
+  .app-header .settings > a {
+    padding: 0.55rem;
+    font-size: 0;
+  }
+
+  .app-header .settings {
+    gap: 0.25rem;
+  }
+
+  .undo-btn {
+    padding-inline: 0.55rem;
+  }
+
+  .app-header .settings svg {
+    font-size: 1.1rem;
   }
 }
 
@@ -296,8 +321,10 @@ onMounted(openSavedProject)
   max-width: 1600px;
   margin: 0 auto;
   width: 100%;
-  padding: 1.5rem 1rem 1rem 1rem;
-  overflow: hidden;
+  padding: 1rem;
+  /* Unlike hidden, clip also can't be scrolled by a control that gets the focus */
+  overflow: clip;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   transition: opacity 0.4s;
@@ -326,7 +353,29 @@ onMounted(openSavedProject)
   display: flex;
   flex: 1;
   min-height: 0;
-  gap: 2rem;
+  gap: 1.25rem;
+}
+
+/* Too narrow for two columns: Project Settings and Edit Label go below the deck, and the page scrolls */
+@media (max-width: 860px) {
+  .app-main {
+    overflow: hidden auto;
+  }
+
+  .workspace {
+    flex: none;
+    flex-direction: column;
+  }
+
+  .workspace > .grid-section {
+    flex: none;
+    height: max(420px, 100vh - var(--header-height) - 2rem);
+  }
+
+  .workspace > .sidebar-section {
+    width: 100%;
+    height: max(420px, 100vh - var(--header-height) - 2rem);
+  }
 }
 
 /* #print-area display moved to handle slide animation */

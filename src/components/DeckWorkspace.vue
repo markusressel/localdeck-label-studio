@@ -11,7 +11,7 @@ import DeviceGrid from './deckWorkspace/DeviceGrid.vue'
 import GlobalLight from './deckWorkspace/GlobalLight.vue'
 import LabelLibrary from './deckWorkspace/LabelLibrary.vue'
 import RenderSettings from './deckWorkspace/RenderSettings.vue'
-import { useFitHeight } from './deckWorkspace/useFitHeight.js'
+import { DEVICE_MARGIN, DEVICE_PADDING, useDeckFit } from './deckWorkspace/useDeckFit.js'
 import { useKeySelection } from './deckWorkspace/useKeySelection.js'
 
 const {
@@ -50,18 +50,25 @@ const {
   isDragging,
 } = useStore()
 
-const fitHeight = useFitHeight({
+const { scale: deckScale, fitHeight } = useDeckFit({
   panelRef: useTemplateRef('panelRef'),
   headerRef: useTemplateRef('panelHeaderRef'),
-  contentRef: useTemplateRef('deviceRef'),
+  spaceRef: useTemplateRef('deckSpaceRef'),
+  deck: () => ({
+    columns: matrixWidth.value,
+    rows: matrixHeight.value,
+    labelWidth: labelWidth.value,
+    labelHeight: labelHeight.value,
+  }),
 })
+const deviceStyle = { margin: `${DEVICE_MARGIN}px auto`, padding: `${DEVICE_PADDING}px` }
 const { shownHeight, resizeBy } = usePanelHeight({
   containerRef: useTemplateRef('sectionRef'),
   height: deckPanelHeight,
   defaultHeight: fitHeight,
   min: 200,
-  // The label library below the deck keeps at least this much, gaps and drag handle included
-  reserved: 150,
+  // The label library below the deck keeps at least this much, gaps and drag handle included: a row of labels
+  reserved: 230,
 })
 const panelStyle = computed(() => ({ flex: `0 0 ${shownHeight.value}px` }))
 
@@ -149,20 +156,21 @@ const dropTarget = ref(null)
           v-model:effect="globalLightEffect"
         />
       </div>
-      <div class="device-preview-container">
+      <div ref="deckSpaceRef" class="device-preview-container">
         <RenderSettings
           v-model:intensity="preview2dLedIntensity"
           v-model:translucency="preview2dTranslucency"
           v-model:falloff="preview2dFalloff"
           class="floating-controls"
         />
-        <div ref="deviceRef" class="localdeck-device">
+        <div class="localdeck-device" :style="deviceStyle">
           <DeviceGrid
             v-model:is-dragging="isDragging"
             v-model:drop-target="dropTarget"
             :keys="deckKeys"
             :columns="matrixWidth"
             :preview="preview"
+            :scale="deckScale"
             @select="selectKey"
             @drop-label="({ labelId, fromSlot }, slot) => placeLabelInSlot(labelId, slot, fromSlot)"
             @move-content="updateLabel"
@@ -197,15 +205,17 @@ const dropTarget = ref(null)
 <style scoped>
 .grid-section {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  overflow: hidden;
+  /* Unlike hidden, clip also can't be scrolled by a control that gets the focus */
+  overflow: clip;
 }
 
 .deck-preview-panel,
 .library-panel {
-  min-height: 200px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   background: var(--card-bg);
@@ -219,17 +229,17 @@ const dropTarget = ref(null)
 }
 
 .room-light-btn {
-  margin-right: 1rem;
   font-size: 1.5rem;
   color: var(--text-muted);
 }
 
 .section-header {
-  padding: 1.25rem 1.5rem;
+  padding: 0.6rem 1.25rem;
   border-bottom: 1px solid var(--card-border);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  gap: 0.5rem 1rem;
   background: color-mix(in srgb, var(--slate-900) 90%, transparent);
   position: sticky;
   top: 0;
@@ -249,12 +259,10 @@ const dropTarget = ref(null)
 }
 
 .localdeck-device {
-  margin: 2rem auto;
   width: max-content;
   height: max-content;
   flex-shrink: 0;
   background: #1a1b1e;
-  padding: 1rem;
   border-radius: 12px;
   box-shadow:
     0 10px 25px rgba(0, 0, 0, 0.5),
@@ -269,8 +277,8 @@ const dropTarget = ref(null)
 /* 2D render settings over the deck */
 .floating-controls {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
+  top: 0.75rem;
+  right: 0.75rem;
   z-index: 10;
 }
 </style>

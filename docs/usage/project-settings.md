@@ -1,8 +1,8 @@
 # Project settings
 
-**Project Settings** at the top right hold what all labels of the project share. When a label is selected, the panel
-shares its space with **Edit Label**: scroll the panel, or drag the bar between them down, to reach **LocalDeck
-Hardware** at its end.
+**Project Settings** at the top right hold what all labels of the project share. While a label is
+selected, the panel is folded to its title, so that **Edit Label** below it has room: click **Project Settings** to
+open it, and again to fold it.
 
 ![Project Settings: Label Properties, Default Label Styles and LocalDeck Hardware](../images/project-settings.png){ .screenshot }
 

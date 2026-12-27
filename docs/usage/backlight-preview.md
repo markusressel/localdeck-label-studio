@@ -35,7 +35,7 @@ least, and it spreads the light.
 
 ## 2D Render Settings
 
-**2D Render Settings** at the top right of the deck opens three numbers that fine-tune the picture:
+The gear at the top right of the deck opens the **2D Render Settings**, three numbers that fine-tune the picture:
 
 **LED Intensity (0-2)**
 :   Scales the light of every LED: on the walls of the cap, on the label and the glow on the case. 1 is the normal
