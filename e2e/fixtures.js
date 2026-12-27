@@ -46,15 +46,15 @@ export const test = base.extend({
         problems.push(`Console ${message.type()}: ${message.text()}`)
     })
 
-    // The last matching route wins: everything else that leaves the app is a problem
-    await page.route(
+    // For every tab of the test. The last matching route wins: everything else that leaves the app is a problem
+    await page.context().route(
       (url) => url.origin !== baseURL,
       (route) => {
         problems.push(`Request to the network: ${route.request().url()}`)
         return route.abort()
       },
     )
-    await page.route(`${ICONIFY_API}/**`, (route) =>
+    await page.context().route(`${ICONIFY_API}/**`, (route) =>
       route.fulfill({
         json: iconifyAnswer(new URL(route.request().url())),
         headers: { 'access-control-allow-origin': '*' },
@@ -62,9 +62,11 @@ export const test = base.extend({
     )
 
     // The page then uses the fallback font of its style sheet
-    await page.route('https://fonts.googleapis.com/**', (route) =>
-      route.fulfill({ contentType: 'text/css', body: '' }),
-    )
+    await page
+      .context()
+      .route('https://fonts.googleapis.com/**', (route) =>
+        route.fulfill({ contentType: 'text/css', body: '' }),
+      )
 
     await page.goto('/')
     await use(page)

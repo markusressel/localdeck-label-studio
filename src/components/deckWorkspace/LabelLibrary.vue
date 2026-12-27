@@ -60,7 +60,7 @@ const foundLabels = computed(() => {
       <h2>Label Library</h2>
       <span class="badge">{{ labels.length }} items</span>
 
-      <div class="library-search">
+      <div class="library-search" data-own-undo>
         <CustomInput
           v-model="search"
           aria-label="Search labels"

@@ -30,11 +30,57 @@ test('an exported project file brings the project back', async ({ page }, testIn
   await page.getByRole('button', { name: 'Delete Label' }).click()
   await expect(libraryLabels(page)).toHaveText(LABELS.slice(1))
 
-  page.once('dialog', (dialog) => dialog.accept())
   const choosing = page.waitForEvent('filechooser')
   await page.getByRole('button', { name: 'Import' }).click()
   await (await choosing).setFiles(file)
+  await page.getByRole('button', { name: 'Replace' }).click()
 
   await expect(libraryLabels(page)).toHaveText(LABELS)
   await expect(deckKey(page, 19)).toHaveText('19Lamp')
+})
+
+test('Undo brings back a deleted label and a replaced project', async ({ page }) => {
+  await deckKey(page, 19).click()
+  await page.getByRole('button', { name: 'Delete Label' }).dblclick()
+  await expect(libraryLabels(page)).toHaveCount(3)
+  await page.keyboard.press('Control+z')
+  await page.keyboard.press('Control+z')
+  await expect(libraryLabels(page)).toHaveCount(5)
+  await expect(deckKey(page, 19)).toContainText('Lamp')
+
+  const file = { version: 3, labels: [{ id: 'new', text: 'New' }] }
+  await page.getByLabel('Project file').setInputFiles({
+    name: 'project.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(file)),
+  })
+  await page.getByRole('button', { name: 'Replace' }).click()
+  await expect(libraryLabels(page)).toHaveCount(1)
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(libraryLabels(page)).toHaveCount(5)
+  await page.getByRole('button', { name: 'Redo' }).click()
+  await expect(libraryLabels(page)).toHaveCount(1)
+})
+
+test('Ctrl+Z in a search takes back the typing, not the project', async ({ page }) => {
+  await deckKey(page, 19).click()
+  await page.getByRole('button', { name: 'Delete Label' }).click()
+  await page.getByLabel('Search labels').fill('Fan')
+  await page.keyboard.press('Control+z')
+  await expect(page.getByLabel('Search labels')).toHaveValue('')
+  await expect(libraryLabels(page)).toHaveCount(4)
+})
+
+test('a change in another tab arrives, and nothing is lost', async ({ page, context }) => {
+  const other = await context.newPage()
+  await other.goto('/')
+  await deckKey(other, 19).click()
+  await other.getByLabel('Label Text').fill('Light')
+  await expect(deckKey(page, 19)).toContainText('Light')
+  await expect(page.getByText('Your project was changed in another tab.')).toBeVisible()
+
+  await deckKey(page, 20).click()
+  await page.getByLabel('Label Text').fill('Air')
+  await expect(deckKey(other, 20)).toContainText('Air')
+  await expect(deckKey(other, 19)).toContainText('Light')
 })

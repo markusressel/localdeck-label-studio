@@ -4,15 +4,25 @@ import { onMounted, useTemplateRef } from 'vue'
 import { useStore } from './composables/useStore.js'
 import { useProjectFile } from './composables/useProjectFile.js'
 import { useSavedProject } from './composables/useSavedProject.js'
+import { useUndoKeys } from './composables/useUndoKeys.js'
 import DeckWorkspace from './components/DeckWorkspace.vue'
 import Sidebar from './components/Sidebar.vue'
 import PrintWorkspace from './components/PrintWorkspace.vue'
 import AlertBox from './components/AlertBox.vue'
+import ConfirmDialog from './components/ConfirmDialog.vue'
 import UnreadableProjectDialog from './components/UnreadableProjectDialog.vue'
 
 const store = useStore()
 const fileInputRef = useTemplateRef('fileInputRef')
-const { triggerImport, importData, exportData } = useProjectFile(fileInputRef)
+const {
+  triggerImport,
+  importData,
+  exportData,
+  pendingImport,
+  importFailed: fileFailed,
+  confirmImport,
+  cancelImport,
+} = useProjectFile(fileInputRef)
 
 const {
   isUnreadable,
@@ -23,7 +33,11 @@ const {
   importInstead,
 } = useSavedProject()
 
-const { previewMode, isDragging, saveFailed } = store
+const { previewMode, isDragging, saveFailed, changedInOtherTab, undo, redo, canUndo, canRedo } =
+  store
+
+// The print view covers what an undo changes: don't change what the user can't see
+useUndoKeys({ undo, redo, isEnabled: () => !previewMode.value })
 
 onMounted(openSavedProject)
 </script>
@@ -43,6 +57,28 @@ onMounted(openSavedProject)
           </div>
         </div>
         <div class="settings">
+          <div class="undo-buttons">
+            <button
+              type="button"
+              class="secondary undo-btn"
+              title="Undo (Ctrl+Z)"
+              aria-label="Undo"
+              :disabled="!canUndo || previewMode"
+              @click="undo"
+            >
+              <Icon icon="mdi:undo" />
+            </button>
+            <button
+              type="button"
+              class="secondary undo-btn"
+              title="Redo (Ctrl+Shift+Z)"
+              aria-label="Redo"
+              :disabled="!canRedo || previewMode"
+              @click="redo"
+            >
+              <Icon icon="mdi:redo" />
+            </button>
+          </div>
           <!-- The documentation is published next to the app, under /docs/ (see .github/workflows/deploy.yml) -->
           <a
             href="./docs/"
@@ -90,7 +126,29 @@ onMounted(openSavedProject)
     </header>
 
     <main class="app-main">
-      <AlertBox v-if="saveFailed" type="error" class="save-warning">
+      <AlertBox
+        v-if="fileFailed"
+        key="file-failed"
+        type="error"
+        class="app-notice"
+        closable
+        @close="fileFailed = false"
+      >
+        <strong>This file holds no project.</strong> Your project is unchanged. Choose a file that
+        you saved with <strong>Export</strong>.
+      </AlertBox>
+      <AlertBox
+        v-if="changedInOtherTab"
+        key="other-tab"
+        type="info"
+        class="app-notice"
+        closable
+        @close="changedInOtherTab = false"
+      >
+        <strong>Your project was changed in another tab.</strong> This tab shows the changes, too.
+        If they replaced something you did here, <strong>Undo</strong> brings it back.
+      </AlertBox>
+      <AlertBox v-if="saveFailed" key="save-failed" type="error" class="app-notice">
         <strong>Your changes could not be saved.</strong> The storage of your browser is full, most
         likely because of large pictures. Click <strong>Export</strong> to keep a copy of the
         project, and use smaller pictures.
@@ -102,6 +160,15 @@ onMounted(openSavedProject)
     </main>
 
     <PrintWorkspace />
+
+    <ConfirmDialog
+      v-if="pendingImport"
+      title="Replace your project?"
+      message="The imported file replaces your project: its labels, decks and settings. Export your project first if you want to keep it."
+      confirm-label="Replace"
+      @confirm="confirmImport"
+      @cancel="cancelImport"
+    />
 
     <UnreadableProjectDialog
       v-if="isUnreadable"
@@ -186,8 +253,16 @@ onMounted(openSavedProject)
   height: 42px;
 }
 
-/* Only the icon in a narrow window, so that the Print button stays on the screen */
-@media (max-width: 900px) {
+/* In a narrow window, the buttons move together, so that the title keeps its line and Print stays on the screen */
+@media (max-width: 1200px) {
+  .app-header .settings {
+    gap: 0.5rem;
+  }
+
+  .header-content {
+    padding-inline: 1rem;
+  }
+
   .github-text {
     display: none;
   }
@@ -228,7 +303,21 @@ onMounted(openSavedProject)
   transition: opacity 0.4s;
 }
 
-.save-warning {
+.undo-buttons {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.undo-btn {
+  padding-inline: 0.75rem;
+}
+
+.undo-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.app-notice {
   flex-shrink: 0;
   margin-bottom: 1rem;
 }

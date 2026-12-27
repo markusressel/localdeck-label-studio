@@ -1,6 +1,7 @@
 import { createSettings } from './store/settings.js'
 import { createLabelsAndDecks } from './store/labelsAndDecks.js'
 import { createPrintLayout } from './store/printLayout.js'
+import { createHistory } from './store/history.js'
 import { createPersistence } from './store/persistence.js'
 
 /**
@@ -8,7 +9,7 @@ import { createPersistence } from './store/persistence.js'
  * values, the actions on it, and autosave to `storage`.
  *
  * The parts live in ./store/: settings, labels and decks, the print layout,
- * and persistence (autosave, load, export and import).
+ * history (undo and redo), and persistence (autosave, load, export and import).
  * The app uses one shared instance via useStore(); tests create their own.
  *
  * @param {object} [options]
@@ -33,11 +34,13 @@ export function createStore({
   })
   labelsAndDecks.onSlotsMoved(printLayout.moveKeyTicks)
 
-  // Persisted settings, keyed by their name in the saved JSON. This map drives
-  // save, load, export/import and autosave, so new settings only need adding here.
-  // Loading sets them in this order: material must stay before the preview2d
-  // values, which choosing a material resets to its preset.
-  const persistedSettings = {
+  // Persisted settings, keyed by their name in the saved JSON. These maps drive
+  // save, load, export/import and autosave, so new settings only need adding here,
+  // to the group that fits.
+  // How the labels look: undo and redo cover them. Loading sets them in this
+  // order: material must stay before the preview2d values, which choosing a
+  // material resets to its preset.
+  const designSettings = {
     width: settings.labelWidth,
     height: settings.labelHeight,
     material: settings.labelMaterial,
@@ -50,25 +53,42 @@ export function createStore({
     globalIconColor: settings.globalIconColor,
     globalIconFlatten: settings.globalIconFlatten,
     globalBackgroundColor: settings.globalBackgroundColor,
-    zoomLevel: settings.zoomLevel,
-    deckPanelHeight: settings.deckPanelHeight,
-    globalPanelHeight: settings.globalPanelHeight,
-    darkRoom: settings.darkRoom,
     preview2dLedIntensity: settings.preview2dLedIntensity,
     preview2dTranslucency: settings.preview2dTranslucency,
     preview2dFalloff: settings.preview2dFalloff,
-    selectedId: labelsAndDecks.selectedId,
+  }
+  // What is printed, and where on the sheet
+  const printSettings = {
     printFormat: printLayout.printFormat,
     printOffsetY: printLayout.printOffsetY,
     selectedPrintIds: printLayout.selectedPrintIds,
     printGrid: printLayout.printGrid,
   }
+  // What the user looks at: each browser tab keeps its own
+  const viewSettings = {
+    zoomLevel: settings.zoomLevel,
+    deckPanelHeight: settings.deckPanelHeight,
+    globalPanelHeight: settings.globalPanelHeight,
+    darkRoom: settings.darkRoom,
+    selectedId: labelsAndDecks.selectedId,
+  }
+
+  const history = createHistory({
+    labels: labelsAndDecks.labels,
+    decks: labelsAndDecks.decks,
+    activeDeckId: labelsAndDecks.activeDeckId,
+    selectedId: labelsAndDecks.selectedId,
+    settings: designSettings,
+    others: printSettings,
+  })
 
   const persistence = createPersistence({
     storage,
     saveDelay,
     lifecycleTarget,
-    persistedSettings,
+    projectSettings: { ...designSettings, ...printSettings },
+    viewSettings,
+    beforeReceive: history.endStep,
     decks: labelsAndDecks.decks,
     activeDeckId: labelsAndDecks.activeDeckId,
     labels: labelsAndDecks.labels,
@@ -79,6 +99,7 @@ export function createStore({
     ...labelsAndDecks,
     ...printLayout,
     ...persistence,
+    ...history,
   }
 }
 

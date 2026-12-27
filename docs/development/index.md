@@ -13,7 +13,7 @@ for people and for AI agents alike, among them the style and architecture of the
 src/
   App.vue                     header, deck workspace, sidebar, print view
   composables/useStore.js     the store: puts the parts in store/ together
-  composables/store/          settings, labels and decks, print layout, persistence (autosave, load, import, export)
+  composables/store/          settings, labels and decks, print layout, history (undo, redo), persistence (autosave, load, import, export)
   composables/useProjectFile.js  the Import and Export buttons: file input and download
   components/                 the parts of the screen and the shared input components
   components/deckWorkspace/   the parts of the deck and of the label library, the selected key, drag and drop
@@ -34,13 +34,21 @@ image and messages are the work of the components and of `App.vue`.
 
 **Saving.** A watcher saves the whole state into `localStorage` (key `localdeck-labels`) after a change. It waits
 `AUTOSAVE_DELAY` (500 ms) and saves all changes until then at once, because the state holds the pictures as `data:`
-URLs; `pagehide`, `beforeunload` and a hidden tab save a waiting change at once. The map
-`persistedSettings` in `useStore.js` lists the settings that are saved, exported and imported; a new setting only needs
-an entry there. The saved data has a version: when its format changes, `STATE_VERSION` in `utils/projectFormat.js`
+URLs; `pagehide`, `beforeunload` and a hidden tab save a waiting change at once. The maps
+`designSettings`, `printSettings` and `viewSettings` in `useStore.js` list the settings that are saved, exported and
+imported; a new setting only needs an entry in the one that fits. The saved data has a version: when its format changes, `STATE_VERSION` in `utils/projectFormat.js`
 goes up and a function in `migrations` updates older data, both from `localStorage` and from imported files.
 [Project file](../reference/project-file.md) describes the format. If the saved data can't be read, `loadState()` keeps it
 in `unreadableProject`, and nothing is saved while that is set: otherwise the next save would overwrite data that may be
 repaired. `UnreadableProjectDialog.vue` asks the user what to do, and `useSavedProject.js` does it.
+
+**Two tabs.** All tabs of a browser save to the same place. A tab that gets a `storage` event takes over the project of
+the other tab, except for `viewSettings`, and doesn't save it again: that would start an endless exchange.
+
+**Undo.** `store/history.js` compares the project with its last copy after every change, and keeps the copies as steps.
+So a new action needs no code for undo. Changes of the same thing within a second are one step. `printSettings` make no
+step of their own, but come back with a step that changed them: a deleted label gets its tick for printing back. A field
+whose text is not part of the project has the attribute `data-own-undo`: there, Ctrl+Z is the undo of the browser.
 
 **Printing.** The print view is a page of the real paper size in millimeters. All print rules are in
 `src/assets/print.css`: it sets a page margin of zero, hides everything but the sheet, and undoes the zoom transform,

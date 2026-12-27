@@ -27,7 +27,7 @@ const emit = defineEmits([
   <DialogRoot open @update:open="emit('dismiss')">
     <DialogPortal>
       <DialogOverlay class="dialog-backdrop">
-        <DialogContent class="dialog" @open-auto-focus="emit('focusFirst', $event)">
+        <DialogContent class="dialog" data-own-undo @open-auto-focus="emit('focusFirst', $event)">
           <DialogTitle class="dialog-title">{{ title }}</DialogTitle>
           <DialogDescription class="dialog-message">{{ message }}</DialogDescription>
           <slot></slot>

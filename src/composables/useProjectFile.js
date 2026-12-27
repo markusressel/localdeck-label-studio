@@ -1,11 +1,8 @@
+import { shallowRef } from 'vue'
 import { useStore } from './useStore.js'
 import { parseProject } from '../utils/projectFormat.js'
 
 export const PROJECT_FILE_NAME = 'localdeck_labels.json'
-
-export const IMPORT_CONFIRMATION =
-  'The imported file replaces your project: its labels, decks and settings. ' +
-  'Export your project first if you want to keep it.\n\nReplace your project?'
 
 /**
  * Offers `text` as a download named `fileName`.
@@ -27,15 +24,33 @@ export const downloadTextFile = (text, fileName, type = 'application/json') => {
 
 /**
  * The Import and Export buttons of the header: the file input, reading the
- * chosen file, asking before it replaces the project, and downloading the
- * project file. The store does the rest (loadStateFromObject, exportProject).
+ * chosen file, and downloading the project file. An import replaces the
+ * project, so the file waits in `pendingImport` until the user confirms it. The store does the rest (loadStateFromObject, exportProject).
  *
  * @param {Readonly<import('vue').ShallowRef<HTMLInputElement | null>>} [fileInputRef] - the hidden <input type="file"> that Import opens
  */
 export function useProjectFile(fileInputRef) {
   const { loadStateFromObject, exportProject } = useStore()
 
-  const triggerImport = () => fileInputRef?.value?.click()
+  // The project of the chosen file, until the user decides about it
+  const pendingImport = shallowRef(/** @type {Record<string, unknown> | null} */ (null))
+  // Whether the last chosen file held no project
+  const importFailed = shallowRef(false)
+
+  const triggerImport = () => {
+    importFailed.value = false
+    fileInputRef?.value?.click()
+  }
+
+  const confirmImport = () => {
+    const project = pendingImport.value
+    pendingImport.value = null
+    if (project) loadStateFromObject(project)
+  }
+
+  const cancelImport = () => {
+    pendingImport.value = null
+  }
 
   /**
    * The change handler of the file input.
@@ -47,15 +62,11 @@ export function useProjectFile(fileInputRef) {
     const file = input.files?.[0]
     if (!file) return
     try {
-      const project = parseProject(await file.text())
-      // The import replaces the whole project, so ask first; a file that is
-      // no project doesn't get this far
-      // eslint-disable-next-line no-alert -- to become a ConfirmDialog
-      if (confirm(IMPORT_CONFIRMATION)) loadStateFromObject(project)
+      pendingImport.value = parseProject(await file.text())
+      importFailed.value = false
     } catch (err) {
       console.error('Failed to import the project', err)
-      // eslint-disable-next-line no-alert -- to become an AlertBox
-      alert('Invalid JSON file')
+      importFailed.value = true
     } finally {
       // Lets the same file be chosen again
       input.value = ''
@@ -64,5 +75,13 @@ export function useProjectFile(fileInputRef) {
 
   const exportData = () => downloadTextFile(exportProject(), PROJECT_FILE_NAME)
 
-  return { triggerImport, importData, exportData }
+  return {
+    triggerImport,
+    importData,
+    exportData,
+    pendingImport,
+    importFailed,
+    confirmImport,
+    cancelImport,
+  }
 }

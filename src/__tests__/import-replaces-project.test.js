@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { createStore, useStore } from '../composables/useStore.js'
-import { useProjectFile, IMPORT_CONFIRMATION } from '../composables/useProjectFile.js'
+import { useProjectFile } from '../composables/useProjectFile.js'
 
 const createMemoryStorage = () => {
   const data = new Map()
@@ -65,50 +65,48 @@ describe('importing a project', () => {
 
 // The file input of the header, as App.vue wires it
 describe('the Import button', () => {
-  let alertSpy, confirmSpy
-
   // Choose a file with `text` in the file input
   const chooseFile = async (text) => {
-    const { importData } = useProjectFile()
+    const importing = useProjectFile()
     const event = { target: { files: [new File([text], 'project.json')], value: 'project.json' } }
-    await importData(event)
-    return event
+    await importing.importData(event)
+    // Lets the same file be chosen again
+    expect(event.target.value).toBe('')
+    return importing
   }
+  const FILE = JSON.stringify({ version: 3, labels: [{ id: 'a', text: 'From file' }] })
 
   beforeEach(() => {
-    alertSpy = vi.spyOn(globalThis, 'alert').mockImplementation(() => {})
-    confirmSpy = vi.spyOn(globalThis, 'confirm').mockImplementation(() => true)
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
   afterEach(() => vi.restoreAllMocks())
 
-  it('loads the chosen file after asking, and clears the input, so the same file can be chosen again', async () => {
-    const event = await chooseFile(
-      JSON.stringify({ version: 3, labels: [{ id: 'a', text: 'From file' }] }),
-    )
-    expect(confirmSpy).toHaveBeenCalledWith(IMPORT_CONFIRMATION)
+  it('loads the chosen file only after the user confirms it', async () => {
+    const before = useStore().exportProject()
+    const { pendingImport, importFailed, confirmImport } = await chooseFile(FILE)
+    expect(pendingImport.value).not.toBeNull()
+    expect(useStore().exportProject()).toBe(before)
+
+    confirmImport()
     expect(useStore().labels.value.map((l) => l.text)).toEqual(['From file'])
-    expect(event.target.value).toBe('')
-    expect(alertSpy).not.toHaveBeenCalled()
+    expect(pendingImport.value).toBeNull()
+    expect(importFailed.value).toBe(false)
   })
 
   it('keeps the project when the question is cancelled', async () => {
-    confirmSpy.mockImplementation(() => false)
     const before = useStore().exportProject()
-    const event = await chooseFile(
-      JSON.stringify({ version: 3, labels: [{ id: 'b', text: 'Not wanted' }] }),
-    )
+    const { pendingImport, cancelImport } = await chooseFile(FILE)
+    cancelImport()
+    expect(pendingImport.value).toBeNull()
     expect(useStore().exportProject()).toBe(before)
-    expect(event.target.value).toBe('')
   })
 
   it.each(INVALID_FILES)('says so for %s and keeps the project', async (_, text) => {
     const before = useStore().exportProject()
-    const event = await chooseFile(text)
-    expect(alertSpy).toHaveBeenCalledWith('Invalid JSON file')
-    expect(confirmSpy).not.toHaveBeenCalled()
+    const { pendingImport, importFailed } = await chooseFile(text)
+    expect(importFailed.value).toBe(true)
+    expect(pendingImport.value).toBeNull()
     expect(useStore().exportProject()).toBe(before)
-    expect(event.target.value).toBe('')
   })
 })
