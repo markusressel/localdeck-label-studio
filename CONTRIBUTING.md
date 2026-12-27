@@ -32,6 +32,7 @@ If you use [just](https://github.com/casey/just), the same tasks are available a
 | Check the import rules (dependency-cruiser) | `npm run architecture` | `just architecture` |
 | Find copied code (jscpd) | `npm run duplicates` | `just duplicates` |
 | Lint the GitHub workflows (actionlint, zizmor) | | `just lint-workflows` |
+| Ship the icons that the code names (after using a new one) | `npm run icons` | |
 | Unit tests | `npm test` | `just test` (in watch mode) |
 | Browser tests of the production build (Playwright) | `npm run test:e2e` | `just test-e2e` |
 | Coverage report | `npm run test:coverage` | `just coverage` |

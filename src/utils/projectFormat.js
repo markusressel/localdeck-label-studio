@@ -2,8 +2,9 @@
 // Plain functions without Vue; see docs/reference/project-file.md.
 /** @import { Deck, Label, Project, ProjectSettings } from '../types.js' */
 import { createDefaultDecks } from './deck.js'
+import { cleanDrawing } from './iconDrawing.js'
 
-export const STATE_VERSION = 3
+export const STATE_VERSION = 4
 
 /**
  * A label as a project of any version holds it. The first versions stored the key in the label.
@@ -72,6 +73,11 @@ const migrations = [
     // the material presets, and the presets changed; reset both
     data.preview2dLedIntensity = 1
     Object.assign(data, presetOf(data))
+  },
+  (data) => {
+    // The project keeps the drawings of its icons. An older one has none: the
+    // app loads them once more, and then saves them
+    data.icons = {}
   },
 ]
 
@@ -201,6 +207,7 @@ const toId = (value) => {
  * - decks: at least one; each with an id of its own, a name, a width and
  *   height from 1 to 24 and a slots object that points only to labels
  * - activeDeckId names a deck; printGrid and selectedPrintIds hold only ids
+ * - icons holds only drawings that are safe to show (see iconDrawing.js)
  * - a setting of the wrong type is dropped (it keeps its current value)
  *
  * @param {Record<string, unknown>} project
@@ -254,6 +261,13 @@ export const normalizeProject = (project, newId) => {
     deck.slots = slots
   })
   data.decks = decks
+
+  data.icons = Object.fromEntries(
+    Object.entries(isPlainObject(data.icons) ? data.icons : {}).flatMap(([name, icon]) => {
+      const drawing = cleanDrawing(icon)
+      return drawing ? [[name, drawing]] : []
+    }),
+  )
 
   const activeDeckId = toId(data.activeDeckId)
   data.activeDeckId =

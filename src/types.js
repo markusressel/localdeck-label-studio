@@ -98,9 +98,23 @@
  */
 
 /**
+ * The drawing of an icon, as Iconify describes it. See utils/iconDrawing.js.
+ *
+ * @typedef {object} IconDrawing
+ * @property {string} body - the SVG code inside the <svg>
+ * @property {number} [width] - 16 if missing, as the height
+ * @property {number} [height]
+ * @property {number} [left]
+ * @property {number} [top]
+ * @property {number} [rotate] - in quarter turns
+ * @property {boolean} [hFlip]
+ * @property {boolean} [vFlip]
+ */
+
+/**
  * A project that normalizeProject() has checked and repaired. A setting that is missing keeps its value in the app.
  *
- * @typedef {{ version: number, decks: Deck[], activeDeckId: string, labels: Label[] } & Partial<ProjectSettings>} Project
+ * @typedef {{ version: number, decks: Deck[], activeDeckId: string, labels: Label[], icons: Record<string, IconDrawing> } & Partial<ProjectSettings>} Project
  */
 
 /**

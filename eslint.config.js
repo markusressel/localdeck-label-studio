@@ -219,7 +219,7 @@ export default [
     languageOptions: { sourceType: 'script', globals: { document$: 'readonly' } },
   },
   {
-    files: ['*.config.js', 'e2e/**'],
+    files: ['*.config.js', 'e2e/**', 'scripts/**'],
     languageOptions: { globals: { ...globals.node } },
   },
 ]

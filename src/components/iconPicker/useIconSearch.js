@@ -38,7 +38,7 @@ const fetchIconNames = async (query, signal) => {
 
 /**
  * Finds emoji (locally) and icons (with the Iconify API) for a text. `emojis` and `icons` hold
- * the matches of the last search, or the popular ones.
+ * the matches of the last search, or the popular ones. `hasFailed` tells that Iconify could not be reached.
  *
  * - `search(query)` ends the running search and starts one after a short delay. A query that is
  *   too short, or an emoji, shows the popular ones.
@@ -49,6 +49,8 @@ export function useIconSearch() {
   const emojis = shallowRef(popularEmojis)
   const icons = shallowRef(popularIcons)
   const isSearching = ref(false)
+  // Whether Iconify could not be reached for the last search
+  const hasFailed = ref(false)
 
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer
@@ -64,6 +66,7 @@ export function useIconSearch() {
     controller?.abort()
     controller = null
     isSearching.value = false
+    hasFailed.value = false
   }
 
   const reset = () => {
@@ -72,7 +75,11 @@ export function useIconSearch() {
     icons.value = popularIcons
   }
 
-  const findIcons = async (/** @type {string} */ query) => {
+  /**
+   * @param {string} query
+   * @param {string[]} popularMatches - what stays if Iconify can't be reached
+   */
+  const findIcons = async (query, popularMatches) => {
     const request = new AbortController()
     controller = request
     isSearching.value = true
@@ -80,7 +87,11 @@ export function useIconSearch() {
       const names = await fetchIconNames(query, request.signal)
       if (request === controller) icons.value = names
     } catch (e) {
-      if (request === controller) console.error('Failed to search icons', e)
+      if (request === controller) {
+        console.error('Failed to search icons', e)
+        icons.value = popularMatches
+        hasFailed.value = true
+      }
     } finally {
       if (request === controller) {
         controller = null
@@ -101,7 +112,7 @@ export function useIconSearch() {
     const popularMatches = popularIconsFuse.search(query).map((result) => result.item)
     if (popularMatches.length > 0) icons.value = popularMatches
 
-    findIcons(query)
+    findIcons(query, popularMatches)
   }
 
   const search = (/** @type {string} */ query) => {
@@ -115,5 +126,5 @@ export function useIconSearch() {
 
   onBeforeUnmount(cancel)
 
-  return { emojis, icons, isSearching, search, cancel, reset }
+  return { emojis, icons, isSearching, hasFailed, search, cancel, reset }
 }

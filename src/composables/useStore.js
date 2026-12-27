@@ -1,6 +1,7 @@
 import { createSettings } from './store/settings.js'
 import { createLabelsAndDecks } from './store/labelsAndDecks.js'
 import { createPrintLayout } from './store/printLayout.js'
+import { createIcons } from './store/icons.js'
 import { createHistory } from './store/history.js'
 import { createPersistence } from './store/persistence.js'
 
@@ -9,7 +10,7 @@ import { createPersistence } from './store/persistence.js'
  * values, the actions on it, and autosave to `storage`.
  *
  * The parts live in ./store/: settings, labels and decks, the print layout,
- * history (undo and redo), and persistence (autosave, load, export and import).
+ * the drawings of the icons, history (undo and redo), and persistence (autosave, load, export and import).
  * The app uses one shared instance via useStore(); tests create their own.
  *
  * @param {object} [options]
@@ -24,6 +25,7 @@ export function createStore({
 } = {}) {
   const settings = createSettings()
   const labelsAndDecks = createLabelsAndDecks()
+  const icons = createIcons({ labels: labelsAndDecks.labels })
   const printLayout = createPrintLayout({
     labelWidth: settings.labelWidth,
     labelHeight: settings.labelHeight,
@@ -88,6 +90,8 @@ export function createStore({
     lifecycleTarget,
     projectSettings: { ...designSettings, ...printSettings },
     viewSettings,
+    projectIcons: icons.projectIcons,
+    takeIcons: icons.takeIcons,
     beforeReceive: history.endStep,
     decks: labelsAndDecks.decks,
     activeDeckId: labelsAndDecks.activeDeckId,
@@ -97,6 +101,7 @@ export function createStore({
   return {
     ...settings,
     ...labelsAndDecks,
+    ...icons,
     ...printLayout,
     ...persistence,
     ...history,

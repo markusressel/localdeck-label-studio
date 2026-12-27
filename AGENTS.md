@@ -78,7 +78,7 @@ The native form elements don't fit the dark glass look and differ between browse
 | A value in a range | `<CustomSlider v-model="…" :min="0" :max="100" :step="1" aria-label="…" />` |
 | An exact number | `<NumberStepper v-model="…" :min="0" :max="100" aria-label="…" />` |
 | Text | `<CustomInput v-model="…" aria-label="…" />`, with `multiline` or `icon="mdi:…"` if needed |
-| An icon | `<Icon icon="mdi:…" />` of `@iconify/vue`; `<span class="iconify">` changes the DOM behind Vue's back and crashes it |
+| An icon | `<Icon icon="mdi:…" />` of `@iconify/vue`, then `npm run icons`, which ships it with the app; `<span class="iconify">` changes the DOM behind Vue's back and crashes it |
 | A question or a message | `ConfirmDialog.vue`, `AlertBox.vue` |
 
 - **Give every control a name** for screen readers with `aria-label`, the same words as the visible label next to it.

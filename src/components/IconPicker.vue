@@ -1,5 +1,6 @@
 <script setup>
 import { Icon } from '@iconify/vue'
+import AlertBox from './AlertBox.vue'
 import CustomInput from './CustomInput.vue'
 import { computed, shallowRef, useTemplateRef, watch } from 'vue'
 import { iconFromText, resolveShortCode, withoutOuterColons } from './iconPicker/iconText.js'
@@ -16,7 +17,7 @@ const pickerRef = useTemplateRef('pickerRef')
 const dropdownRef = useTemplateRef('dropdownRef')
 const contentRef = useTemplateRef('contentRef')
 
-const { emojis, icons, isSearching, search, cancel, reset } = useIconSearch()
+const { emojis, icons, isSearching, hasFailed, search, cancel, reset } = useIconSearch()
 
 // What was typed since the icon last changed or the list closed; null: the field shows the icon
 /** @type {import('vue').ShallowRef<string | null>} */
@@ -29,7 +30,9 @@ watch(model, () => {
 })
 
 const emojiHeadline = computed(() => (fieldText.value.length > 1 ? 'Matching Emojis' : 'Emojis'))
-const hasNoIcons = computed(() => icons.value.length === 0 && !isSearching.value)
+const foundNoIcons = computed(
+  () => icons.value.length === 0 && !isSearching.value && !hasFailed.value,
+)
 
 // Escape gives the focus back to the field: that focus must not open the list again
 let focusFromClose = false
@@ -160,8 +163,12 @@ const onInputKeydown = (/** @type {KeyboardEvent} */ e) => {
           </div>
 
           <div class="section-headline mt-3">Iconify Icons</div>
-          <div v-if="hasNoIcons" class="empty-state">
-            Type to search icons (e.g. 'home', 'arrow', 'user')...
+          <AlertBox v-if="hasFailed" type="error">
+            <strong>The icon search can't be reached.</strong> Check your internet connection, then
+            type again. Emoji work without it.
+          </AlertBox>
+          <div v-if="foundNoIcons" class="empty-state" role="status">
+            No icons found. Try another English word, such as "home" or "light".
           </div>
           <div v-else class="icon-grid">
             <button

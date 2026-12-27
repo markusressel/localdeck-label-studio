@@ -31,6 +31,7 @@ const {
   syncPrintGrid,
   movePrintLabels,
   updateLabel,
+  iconsNotLoaded,
   printLabels,
 } = useStore()
 
@@ -45,6 +46,10 @@ const shownPlaces = computed(() =>
 
 // PrintSheet draws only the places with a label, which shownPlaces names
 const labelOnSheet = (/** @type {string} */ id) => /** @type {Label} */ (getLabelByOccurrenceId(id))
+
+const missingIcons = computed(() =>
+  iconsNotLoaded(shownPlaces.value.flatMap((id) => (id ? [labelOnSheet(id)] : []))),
+)
 
 // Opening the print view: prints the shown deck unless labels are ticked already
 watch(previewMode, (isOpen) => {
@@ -99,6 +104,7 @@ watch(previewMode, (isOpen) => {
       v-model:offset-y="printOffsetY"
       class="print-preview-sidebar right-sidebar no-print"
       :unplaced-count="unplacedPrintCount"
+      :missing-icons="missingIcons"
       @print="printLabels"
       @close="previewMode = false"
     />

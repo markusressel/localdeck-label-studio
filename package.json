@@ -17,6 +17,7 @@
     "unused": "knip",
     "architecture": "depcruise src",
     "duplicates": "jscpd",
+    "icons": "node scripts/bundle-icons.js",
     "test:unit": "vitest",
     "test:coverage": "vitest run --coverage",
     "test": "vitest run",
@@ -31,6 +32,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@iconify-json/mdi": "^1.2.3",
     "@playwright/test": "^1.66.1",
     "@vitejs/plugin-vue": "^6.0.10",
     "@vitest/coverage-v8": "^5.1.0",
