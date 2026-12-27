@@ -166,29 +166,41 @@ export function createPersistence({
   // Saving it again would start an endless exchange between the tabs
   let isReceiving = false
 
-  /** What the tabs share, to compare it. */
-  const sharedPart = (/** @type {Record<string, unknown>} */ project) =>
-    JSON.stringify([
-      project.labels,
-      project.decks,
-      Object.keys(projectSettings).map((key) => project[key]),
-    ])
+  /**
+   * Whether what the tabs share differs. A setting that `before` doesn't have yet is no difference: the first save of
+   * an older project adds it.
+   *
+   * @param {Record<string, unknown>} before
+   * @param {Record<string, unknown>} after
+   */
+  const isChanged = (before, after) =>
+    ['labels', 'decks', ...Object.keys(projectSettings)].some(
+      (key) =>
+        before[key] !== undefined && JSON.stringify(before[key]) !== JSON.stringify(after[key]),
+    )
+
+  const readProject = (/** @type {string} */ text) =>
+    normalizeProject(parseProject(text), generateId)
 
   /**
    * Another tab saved the project. Both tabs save to the same place, so without this the
    * tab that saves last would silently undo the work in the other one. What only this tab
    * has comes back with undo.
    *
-   * @param {string} text
+   * @param {string | null} [previous] - what was saved before
    */
-  const receiveProject = (text) => {
+  const receiveProject = (previous) => {
+    const saved = storage.getItem(STORAGE_KEY)
+    if (!saved) return
     try {
       if (unreadableProject.value !== null) {
-        loadStateFromObject(parseProject(text))
+        loadStateFromObject(parseProject(saved))
         return
       }
-      const project = normalizeProject(parseProject(text), generateId)
-      if (sharedPart(project) === sharedPart(getStateObject())) return
+      const project = readProject(saved)
+      if (!isChanged(project, getStateObject())) return
+      // The other tab saved only its view: a change here that is not saved yet must stay
+      if (previous && !isChanged(readProject(previous), project)) return
       if (pendingSave !== null) clearTimeout(pendingSave)
       pendingSave = null
       isReceiving = true
@@ -215,12 +227,11 @@ export function createPersistence({
     })
     // Only the other tabs get this event, not the one that saved
     lifecycleTarget.addEventListener('storage', (e) => {
-      if (e.key === STORAGE_KEY && e.newValue) receiveProject(e.newValue)
+      if (e.key === STORAGE_KEY) receiveProject(e.oldValue)
     })
     // A page that comes back with the Back button missed the events
     lifecycleTarget.addEventListener('pageshow', (e) => {
-      const saved = e.persisted && storage.getItem(STORAGE_KEY)
-      if (saved) receiveProject(saved)
+      if (e.persisted) receiveProject()
     })
   }
 

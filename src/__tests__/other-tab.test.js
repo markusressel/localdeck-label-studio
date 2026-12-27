@@ -9,9 +9,10 @@ const openTabs = () => {
   const data = new Map()
   const windows = [new EventTarget(), new EventTarget()]
   const setItem = vi.fn((from, key, newValue) => {
-    if (data.get(key) === newValue) return
+    const oldValue = data.get(key) ?? null
+    if (oldValue === newValue) return
     data.set(key, newValue)
-    const event = Object.assign(new Event('storage'), { key, newValue })
+    const event = Object.assign(new Event('storage'), { key, oldValue, newValue })
     windows.filter((w) => w !== from).forEach((w) => w.dispatchEvent(event))
   })
   const stores = windows.map((lifecycleTarget) =>
@@ -70,6 +71,26 @@ describe('the project in two tabs', () => {
     expect(second.changedInOtherTab.value).toBe(false)
   })
 
+  it('keeps a change that is not saved yet when the other tab saves only its view', async () => {
+    second.updateLabel(second.labels.value[0].id, { text: 'Mine' })
+    await nextTick()
+    first.zoomLevel.value = 5
+    first.saveState()
+    await settle()
+    expect(texts(second)).toEqual(['Mine'])
+    expect(texts(first)).toEqual(['Mine'])
+  })
+
+  it('takes the first save of an older project for no change', async () => {
+    const old = JSON.stringify({ version: 3, labels: first.labels.value, decks: first.decks.value })
+    tabs.data.set(KEY, old)
+    second.updateLabel(second.labels.value[0].id, { text: 'Mine' })
+    await nextTick()
+    first.saveState()
+    await settle()
+    expect(texts(first)).toEqual(['Mine'])
+  })
+
   it('brings back with undo what the other tab replaced at the same moment', async () => {
     second.updateLabel(second.labels.value[0].id, { text: 'Mine' })
     await nextTick()
@@ -85,9 +106,7 @@ describe('the project in two tabs', () => {
 
   it('keeps the project when the other tab saved something unreadable', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
-    tabs.windows[1].dispatchEvent(
-      Object.assign(new Event('storage'), { key: KEY, newValue: '{broken' }),
-    )
+    tabs.setItem(tabs.windows[0], KEY, '{broken')
     expect(texts(second)).toEqual(['Lamp'])
     expect(error).toHaveBeenCalled()
     error.mockRestore()
