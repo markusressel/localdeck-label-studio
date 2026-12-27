@@ -17,6 +17,19 @@ test.describe('on a small laptop', () => {
     await expect(page.getByRole('textbox', { name: 'Label Text' })).toBeInViewport({ ratio: 1 })
   })
 
+  test('the labels change their size together with the keys', async ({ page }) => {
+    const key = deckKey(page, 19)
+    const { width } = await key.boundingBox()
+    await page.getByRole('separator', { name: 'Height of the deck' }).focus()
+    for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowUp')
+    const sizes = await key.evaluate((element) => ({
+      key: element.getBoundingClientRect().width,
+      cap: element.querySelector('.keycap-outer').getBoundingClientRect().width,
+    }))
+    expect(sizes.key).toBeLessThan(width)
+    expect(sizes.cap).toBeCloseTo(sizes.key, 0)
+  })
+
   test('a control that gets the focus does not push the page out of place', async ({ page }) => {
     const deck = page.locator('.grid-section')
     const { y } = await deck.boundingBox()
