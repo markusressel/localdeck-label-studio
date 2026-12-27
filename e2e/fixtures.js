@@ -29,6 +29,8 @@ export const test = base.extend({
   project: [sampleProject(), { option: true }],
   // The start of an error message that the page is supposed to log
   expectedError: ['', { option: true }],
+  // Whether Iconify answers; if not, the messages in the console about that are no problem
+  online: [true, { option: true }],
 
   storageState: async ({ project, baseURL }, use) => {
     const value = typeof project === 'string' ? project : JSON.stringify(project)
@@ -36,12 +38,13 @@ export const test = base.extend({
     await use({ cookies: [], origins: [{ origin: baseURL, localStorage }] })
   },
 
-  page: async ({ page, baseURL, expectedError }, use) => {
+  page: async ({ page, baseURL, expectedError, online }, use) => {
     const problems = []
     page.on('pageerror', (error) => problems.push(`Error: ${error.message}`))
     page.on('console', (message) => {
       if (expectedError && message.text().startsWith(expectedError)) return
       if (message.text().includes(FIREFOX_SCROLL_NOTICE)) return
+      if (!online) return
       if (['error', 'warning'].includes(message.type()))
         problems.push(`Console ${message.type()}: ${message.text()}`)
     })
@@ -50,16 +53,17 @@ export const test = base.extend({
     await page.context().route(
       (url) => url.origin !== baseURL,
       (route) => {
-        problems.push(`Request to the network: ${route.request().url()}`)
+        if (online) problems.push(`Request to the network: ${route.request().url()}`)
         return route.abort()
       },
     )
-    await page.context().route(`${ICONIFY_API}/**`, (route) =>
-      route.fulfill({
+    await page.context().route(`${ICONIFY_API}/**`, (route) => {
+      if (!online) return route.abort()
+      return route.fulfill({
         json: iconifyAnswer(new URL(route.request().url())),
         headers: { 'access-control-allow-origin': '*' },
-      }),
-    )
+      })
+    })
 
     // The page then uses the fallback font of its style sheet
     await page

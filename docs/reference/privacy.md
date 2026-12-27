@@ -12,7 +12,8 @@ Four services see some of what you do:
 - **GitHub Pages** serves the app and these pages, like any web host: it sees your IP address and the pages you load.
 - **Google Fonts** serves the font of the app (Inter): it sees your IP address when the app loads. These pages use
   the fonts of your computer and load nothing from Google.
-- **Iconify** gets the search text when you search for an icon, from 3 letters on, and serves the icons the app shows.
+- **Iconify** gets the search text when you search for an icon, from 3 letters on, and serves the icons you search for
+  and choose. The project keeps the drawing of an icon you chose, so it is loaded only once.
   See the [Iconify API](https://iconify.design/docs/api/).
 - **Amazon**, only if you follow one of the product links in the guides.
 

@@ -8,7 +8,7 @@ A short example, with one deck and one label:
 
 ```json
 {
-  "version": 3,
+  "version": 4,
   "decks": [
     { "id": "default", "name": "Main Deck", "width": 6, "height": 4, "slots": { "0": "k3x9a1b2c" } }
   ],
@@ -32,7 +32,10 @@ A short example, with one deck and one label:
       "lightBrightness": null,
       "lightEffect": null
     }
-  ]
+  ],
+  "icons": {
+    "mdi:lightbulb": { "body": "<path fill=\"currentColor\" d=\"M12 2a7 7…\"/>", "width": 24, "height": 24 }
+  }
 }
 ```
 
@@ -53,10 +56,11 @@ The app repairs a file with mistakes while it loads it, instead of refusing it:
 
 | Key | Meaning |
 |---|---|
-| `version` | The version of the format, 3 at the moment. The app updates an older file while it loads it. |
+| `version` | The version of the format, 4 at the moment. The app updates an older file while it loads it. |
 | `decks` | The decks, see [Decks](#decks). |
 | `activeDeckId` | The `id` of the deck shown. |
 | `labels` | The labels, in the order of the label library, see [Labels](#labels). |
+| `icons` | The drawings of the icons on the labels, see [Icons](#icons). |
 | `width`, `height` | The size of the labels in mm. |
 | `material` | `transparent`, `thin-paper` or `thick-paper`. |
 | `globalTextSize`, `globalTextColor`, `globalIconSize`, `globalIconColor`, `globalIconFlatten`, `globalBackgroundColor` | The [default styles](../usage/project-settings.md#default-label-styles). |
@@ -99,6 +103,20 @@ A value of `null`, or a missing key, means that the label uses the default.
 | `lightEnabled` | `false` turns the light of this key off. |
 | `lightColor`, `lightBrightness`, `lightEffect` | The LED override. |
 | `contrast`, `saturation` | The image adjustments in %. |
+
+## Icons
+
+The project keeps the drawing of each icon that is on a label, by its name. So it looks the same without an internet
+connection. A file without them is fine: the app then loads the drawings from Iconify.
+
+| Key | Meaning |
+|---|---|
+| `body` | The drawing, as the SVG code inside of `<svg>`. |
+| `width`, `height`, `left`, `top` | The part of the drawing area that the icon fills. |
+| `rotate`, `hFlip`, `vFlip` | Quarter turns, and mirroring. |
+
+The app only takes plain shapes from a file. It leaves a drawing out that holds anything else, such as a script, a style
+or an animation, and loads the icon from Iconify instead.
 
 ## Print entries
 

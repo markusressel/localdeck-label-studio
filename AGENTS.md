@@ -39,7 +39,7 @@ saving, or printing.
 |---|---|
 | `src/App.vue` | The header, and the parts of the screen below it |
 | `src/components/DeckWorkspace.vue` | The deck with its preview, and the label library; its parts are in `deckWorkspace/` |
-| `src/components/Sidebar.vue`, `LabelEditor.vue` | Project Settings, and Edit Label below them, with its sections in `labelEditor/` |
+| `src/components/Sidebar.vue`, `ProjectSettings.vue`, `LabelEditor.vue` | Project Settings, and Edit Label below them, with its sections in `labelEditor/` |
 | `src/components/PrintWorkspace.vue` | The print view; its parts are in `printWorkspace/` |
 | `src/components/LabelPreview.vue` | One label, as the deck, the library and the sheet show it |
 | `src/composables/useStore.js`, `store/` | The one shared store: settings, labels and decks, print layout, saving |
@@ -78,7 +78,7 @@ The native form elements don't fit the dark glass look and differ between browse
 | A value in a range | `<CustomSlider v-model="…" :min="0" :max="100" :step="1" aria-label="…" />` |
 | An exact number | `<NumberStepper v-model="…" :min="0" :max="100" aria-label="…" />` |
 | Text | `<CustomInput v-model="…" aria-label="…" />`, with `multiline` or `icon="mdi:…"` if needed |
-| An icon | `<Icon icon="mdi:…" />` of `@iconify/vue`; `<span class="iconify">` changes the DOM behind Vue's back and crashes it |
+| An icon | `<Icon icon="mdi:…" />` of `@iconify/vue`, then `npm run icons`, which ships it with the app; `<span class="iconify">` changes the DOM behind Vue's back and crashes it |
 | A question or a message | `ConfirmDialog.vue`, `AlertBox.vue` |
 
 - **Give every control a name** for screen readers with `aria-label`, the same words as the visible label next to it.
@@ -109,12 +109,13 @@ Older code breaks some of these rules: don't copy it, and fix the part you chang
    the sections in `labelEditor/`.
 2. **Extract a composable** when logic owns a listener, timer or observer, or when two components need it. Logic that
    needs no Vue is a plain function in a `.js` file, the cheapest thing to test. Example: `colorPicker/usePointerDrag.js` and
-   `colorPicker/colorMath.js`.
+   `utils/colorMath.js`.
 3. **Put a file next to its only user** (`components/colorPicker/`). It moves up to `components/`, `composables/` or
    `utils/` when a second, unrelated part uses it, so the place tells who depends on it.
 4. **State goes into the store** if it is saved with the project, or if two components need it that are not parent and
    child. All other state stays in its component, where it ends with it. Example: `search` in `LabelLibrary.vue`.
-5. **Only the parts of the screen call `useStore()`**: `App.vue`, the workspaces, `Sidebar.vue`, `LabelEditor.vue`. A
+5. **Only the parts of the screen call `useStore()`**: `App.vue`, the workspaces, `Sidebar.vue`, `ProjectSettings.vue`,
+   `LabelEditor.vue`. A
    component used in several places gets props and emits events, so it works with any data. The parts of a
    workspace get theirs from it the same way. Examples: `LabelPreview.vue`, `deckWorkspace/DeviceGrid.vue`.
 

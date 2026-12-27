@@ -23,6 +23,8 @@ export const AUTOSAVE_DELAY = 500
  * @param {Storage} deps.storage - where autosave reads and writes
  * @param {SettingRefs} deps.projectSettings - the saved settings by their key in the saved JSON: { key: ref }
  * @param {SettingRefs} deps.viewSettings - the saved settings that each browser tab has for itself, by their key
+ * @param {Readonly<import('vue').Ref<Project['icons']>>} deps.projectIcons - the drawings of the icons on the labels
+ * @param {(icons: Project['icons']) => void} deps.takeIcons - gets the drawings of a project that is opened
  * @param {() => void} deps.beforeReceive - called before the project of another browser tab replaces this one
  * @param {import('vue').Ref<Deck[]>} deps.decks
  * @param {import('vue').Ref<string>} deps.activeDeckId
@@ -34,6 +36,8 @@ export function createPersistence({
   storage,
   projectSettings,
   viewSettings,
+  projectIcons,
+  takeIcons,
   beforeReceive,
   decks,
   activeDeckId,
@@ -54,6 +58,7 @@ export function createPersistence({
       const value = project[/** @type {keyof ProjectSettings} */ (key)]
       if (value !== undefined && value !== null) setting.value = value
     }
+    takeIcons(project.icons)
     decks.value = project.decks
     labels.value = project.labels
   }
@@ -108,6 +113,7 @@ export function createPersistence({
       Object.entries(persistedSettings).map(([key, setting]) => [key, setting.value]),
     ),
     labels: labels.value,
+    icons: projectIcons.value,
   })
 
   /** The project file of Export, as JSON text. */
@@ -156,9 +162,13 @@ export function createPersistence({
     if (pendingSave !== null) saveState()
   }
 
-  watch([decks, activeDeckId, labels, ...Object.values(persistedSettings)], scheduleSave, {
-    deep: true,
-  })
+  watch(
+    [decks, activeDeckId, labels, projectIcons, ...Object.values(persistedSettings)],
+    scheduleSave,
+    {
+      deep: true,
+    },
+  )
 
   // Whether another tab changed the project, and this tab took the change over
   const changedInOtherTab = ref(false)

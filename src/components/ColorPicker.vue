@@ -1,5 +1,5 @@
 <script setup>
-/** @import { Rgba } from './colorPicker/colorMath.js' */
+/** @import { Rgba } from '../utils/colorMath.js' */
 import { ref, watch, computed, useId, useTemplateRef } from 'vue'
 import NumberStepper from './NumberStepper.vue'
 import ColorWheel from './colorPicker/ColorWheel.vue'
@@ -13,7 +13,7 @@ import {
   rgbToHsv,
   hsvToRgb,
   cssRgb,
-} from './colorPicker/colorMath.js'
+} from '../utils/colorMath.js'
 import { SWATCHES } from './colorPicker/swatches.js'
 import { usePopover } from './popover/usePopover.js'
 

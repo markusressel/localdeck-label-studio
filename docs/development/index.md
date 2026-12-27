@@ -58,8 +58,11 @@ many columns as `cols` of the store, so the browser can't wrap a row differently
 printer top margin pushes past the bottom margin, and the sheet never grows past the page, so nothing spills onto a
 second page.
 
-**Icons.** Icons are shown with the `@iconify/vue` component, which loads them from the Iconify API; the icon search
-calls that API directly. Emoji are detected with `\p{Extended_Pictographic}` (see AGENTS.md for why).
+**Icons.** Icons are shown with the `@iconify/vue` component. The app ships those that its code names, in
+`src/assets/icons.json`: run `npm run icons` after using a new one. All others come from the Iconify API, which the icon
+search calls directly. `store/icons.js` puts the drawings of the icons on the labels into the project and hands them to
+Iconify when a project is opened. As they become part of the page, `utils/iconDrawing.js` lets only plain shapes in from
+a file. Emoji are detected with `\p{Extended_Pictographic}` (see AGENTS.md for why).
 
 ## Deployment
 

@@ -9,9 +9,14 @@ const format = defineModel('format', { type: String, required: true })
 // Top margin of the printer in mm
 const offsetY = defineModel('offsetY', { type: Number, required: true })
 
-const { unplacedCount } = defineProps({
+const { unplacedCount, missingIcons } = defineProps({
   // Ticked labels without a place on the sheet
   unplacedCount: { type: Number, required: true },
+  // The names of the icons on the sheet that could not be loaded
+  missingIcons: {
+    type: /** @type {import('vue').PropType<string[]>} */ (Array),
+    default: () => [],
+  },
 })
 
 const emit = defineEmits(['print', 'close'])
@@ -25,6 +30,8 @@ const FORMAT_OPTIONS = [
 const unplacedText = computed(() =>
   unplacedCount === 1 ? "1 ticked label doesn't" : `${unplacedCount} ticked labels don't`,
 )
+
+const missingNames = computed(() => missingIcons.join(', '))
 
 // The reminder names the format as the list shows it, not its stored value
 const formatName = computed(
@@ -56,9 +63,18 @@ const formatName = computed(
     </div>
 
     <div class="print-actions-bottom">
-      <AlertBox v-if="unplacedCount > 0" type="error" class="print-overflow-warning">
+      <AlertBox v-if="unplacedCount > 0" key="unplaced" type="error" class="print-overflow-warning">
         {{ unplacedText }} fit on the sheet and won't be printed. Untick labels, or choose a bigger
         <strong>Paper Format</strong>.
+      </AlertBox>
+      <AlertBox
+        v-if="missingIcons.length > 0"
+        key="missing-icons"
+        type="error"
+        class="missing-icons-warning"
+      >
+        <strong>Icons are missing on the print:</strong> {{ missingNames }} could not be loaded.
+        Check your internet connection and reload the page, or choose other icons.
       </AlertBox>
       <AlertBox type="warning" class="paper-format-reminder">
         Please ensure your browser's print dialog is manually set to

@@ -4,8 +4,10 @@ The app runs in a current desktop browser, such as Firefox, Chrome or Edge, on a
 Placing labels and arranging the print sheet work by drag and drop, and moving the text of a label needs a Ctrl or Cmd
 key, so phones and tablets are not a good fit.
 
-The app needs an internet connection: to load the app itself, its font, and the icons, which come from the servers of
-Iconify as the app shows them. Without the font, the app uses a font of your computer. Text, emoji and uploaded pictures need no connection.
+The app needs an internet connection to load the app itself and its font, and to search for icons, which come from the
+servers of Iconify. Without the font, the app uses a font of your computer. The icons on your labels need no connection
+once they are there: the project keeps their drawings. If an icon could not be loaded, the
+[print view](../usage/printing.md#print) says so.
 
 ## Printing
 

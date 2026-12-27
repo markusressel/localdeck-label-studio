@@ -114,7 +114,7 @@ describe('useStore', () => {
   it('round-trips every persisted setting through export and import', () => {
     store.addLabel({ text: 'Keep' }, 0)
     const exported = JSON.parse(JSON.stringify(store.getStateObject()))
-    expect(exported.version).toBe(3)
+    expect(exported.version).toBe(4)
 
     store.globalTextSize.value = 99
     store.globalTextColor.value = '#123456'

@@ -51,12 +51,14 @@ the whole key lights up around it.
 
 ### Light symbols on a dark label
 
-In [Edit Label](../usage/labels.md#background), under **Background**, tick **Override Global Background** and click
-**Invert (Black)**. The background turns black and the symbol white. On film, the white part stays clear, so only the
-symbol lights up. Toner and ink let a little light through the black.
+Click **Light on black** under [Default Label Styles](../usage/project-settings.md#default-label-styles) in Project
+Settings. The background of all labels turns black and their symbols white. On film, the white part stays clear, so only
+the symbol lights up. Toner and ink let a little light through the black.
 
-For all labels at once, set the [default styles](../usage/project-settings.md#default-label-styles) instead: a black
-**Background Color** and a white **Text Color** and **Icon Color**. Colorful emoji keep their colors and print in
+For a single label, open it in [Edit Label](../usage/labels.md#background), tick **Override Global Background** under
+**Background**, and click **Invert (Black)**.
+
+Colorful emoji keep their colors and print in
 color; **Flatten icons to solid silhouette** turns them into plain shapes.
 
 A transparent text or icon color also cuts the symbol out of a colored background, so the light shines through it. See

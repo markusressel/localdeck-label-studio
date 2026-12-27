@@ -81,6 +81,9 @@ Click **Print** at the bottom right. The print dialog of your browser opens. Che
 
     Choose the same size in the app, in the dialog and in the printer, and print a test on paper first.
 
+If a red box above the button says that icons are missing on the print, the app could not load them. Check your internet
+connection and reload the page, or choose other icons for the labels.
+
 The print holds only the labels and their cut lines, not the rest of the app. **Material** in Project Settings doesn't
 change the print.
 

@@ -1,7 +1,20 @@
-/** @import { LabelStyle } from '../../types.js' */
+/** @import { LabelStyle, Look } from '../../types.js' */
 
 import { ref, computed, watch } from 'vue'
+import { isSameColor } from '../../utils/colorMath.js'
 import { PREVIEW_2D_PRESETS } from '../../utils/projectFormat.js'
+
+/**
+ * The looks that one click gives to all labels: the default colors of the text, the icon and the background. A printer
+ * can't print white, so white symbols stay clear on film.
+ *
+ * @type {Record<Look, { symbol: string, background: string }>}
+ */
+const LOOKS = {
+  dark: { symbol: '#000000', background: 'transparent' },
+  light: { symbol: '#ffffff', background: '#000000' },
+}
+const LOOK_NAMES = /** @type {Look[]} */ (Object.keys(LOOKS))
 
 /**
  * Project settings: label size and material, the default label styles, the
@@ -64,7 +77,28 @@ export function createSettings() {
     lightEffect: globalLightEffect.value,
   }))
 
+  /** The look that the default colors make up now, or null for colors of the user's own. */
+  const look = computed(
+    () =>
+      LOOK_NAMES.find((name) => {
+        const { symbol, background } = LOOKS[name]
+        return (
+          isSameColor(globalTextColor.value, symbol) &&
+          isSameColor(globalIconColor.value, symbol) &&
+          isSameColor(globalBackgroundColor.value, background)
+        )
+      }) ?? null,
+  )
+  const applyLook = (/** @type {Look} */ name) => {
+    const { symbol, background } = LOOKS[name]
+    globalTextColor.value = symbol
+    globalIconColor.value = symbol
+    globalBackgroundColor.value = background
+  }
+
   return {
+    look,
+    applyLook,
     labelWidth,
     labelHeight,
     labelMaterial,

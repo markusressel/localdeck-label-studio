@@ -54,7 +54,8 @@ pasted, or typed as a short code between colons, such as `:fire:`, which becomes
     Icons are drawings that look the same everywhere. Emoji are characters, and each operating system draws them in its
     own style. The printed emoji look like the emoji of the computer you print from.
 
-The icon search needs an internet connection: see [Privacy](../reference/privacy.md).
+The icon search needs an internet connection, and the app says so when it can't reach Iconify: see
+[Privacy](../reference/privacy.md). An icon that you chose is saved in the project and needs no connection any more.
 
 ### Size and color of the icon
 
@@ -114,8 +115,8 @@ white, so on film the white symbol stays clear and lights up: see
 [Printing on overhead film](../guides/overhead-film.md#light-symbols-on-a-dark-label).
 
 **Invert (Black)** is not a switch. Unticking **Override Global Background** takes the black off, but the white icon
-and text stay; untick **Override Global Text Style** and end the icon override to take them off too. For many labels,
-set the colors in the [default styles](project-settings.md#default-label-styles) instead.
+and text stay; untick **Override Global Text Style** and end the icon override to take them off too. For all labels at once, click
+**Light on black** in the [default styles](project-settings.md#default-label-styles) instead.
 
 ## Transparent colors
 
