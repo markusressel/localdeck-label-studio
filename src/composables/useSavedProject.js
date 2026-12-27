@@ -17,6 +17,7 @@ export function useSavedProject() {
     seedDefaultLabels,
     labels,
     selectedId,
+    clearHistory,
   } = useStore()
 
   const isUnreadable = computed(() => unreadableProject.value !== null)
@@ -32,11 +33,16 @@ export function useSavedProject() {
     discardUnreadableProject()
     seedDefaultLabels()
     selectFirstLabel()
+    clearHistory()
   }
 
   const openSavedProject = () => {
-    if (loadState()) selectFirstLabel()
-    else if (!isUnreadable.value) startNewProject()
+    if (!loadState()) {
+      if (!isUnreadable.value) startNewProject()
+      return
+    }
+    selectFirstLabel()
+    clearHistory()
   }
 
   const downloadUnreadable = () => {
@@ -54,6 +60,7 @@ export function useSavedProject() {
     try {
       importProject(await file.text())
       selectFirstLabel()
+      clearHistory()
     } catch (err) {
       console.error('Failed to import the project', err)
       importFailed.value = true

@@ -1,5 +1,12 @@
 # Keyboard and mouse
 
+## Everywhere
+
+| Input | What it does |
+|---|---|
+| ++ctrl+z++ (++cmd+z++ on a Mac) | Takes back the last change. In a search field, and while the app asks a question, it takes back only your typing. See [Undo and redo](../usage/saving.md#undo-and-redo). |
+| ++ctrl+shift+z++ or ++ctrl+y++ (++cmd+shift+z++ on a Mac) | Brings back the change you took back. |
+
 ## Deck and label library
 
 | Input | What it does |
@@ -31,7 +38,7 @@
 
 ## Questions
 
-The app asks for the name of a deck, and before it deletes one, in a small window in the middle of the screen.
+The app asks for the name of a deck, before it deletes one, and before a file replaces your project, in a small window in the middle of the screen.
 
 | Input | What it does |
 |---|---|

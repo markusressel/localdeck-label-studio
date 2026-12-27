@@ -25,7 +25,7 @@ at.
 - **Copy a label:** select it and click the copy icon at the top right of **Edit Label**. The copy lands in the library
   next to the original, on no key, and from then on it changes on its own.
 - **Delete a label:** select it and click **Delete Label** at the bottom of **Edit Label**. This removes the label from
-  the project, from every key of every deck. There is no undo.
+  the project, from every key of every deck. [Undo](saving.md#undo-and-redo) brings it back.
 
 To take a label off a key but keep it in the library, see [Decks](decks.md#take-a-label-off-a-key).
 

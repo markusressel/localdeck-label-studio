@@ -1,6 +1,6 @@
-/** @import { Deck, Label, ProjectSettings } from '../../types.js' */
+/** @import { Deck, Label, Project, ProjectSettings } from '../../types.js' */
 
-import { ref, shallowRef, watch } from 'vue'
+import { nextTick, ref, shallowRef, watch } from 'vue'
 import {
   STATE_VERSION,
   isProjectObject,
@@ -8,6 +8,8 @@ import {
   parseProject,
 } from '../../utils/projectFormat.js'
 import { generateId } from '../../utils/ids.js'
+
+/** @typedef {Partial<Record<keyof ProjectSettings, import('vue').Ref<any>>>} SettingRefs */
 
 const STORAGE_KEY = 'localdeck-labels'
 export const AUTOSAVE_DELAY = 500
@@ -19,7 +21,9 @@ export const AUTOSAVE_DELAY = 500
  *
  * @param {object} deps
  * @param {Storage} deps.storage - where autosave reads and writes
- * @param {Record<keyof ProjectSettings, import('vue').Ref<unknown>>} deps.persistedSettings - the saved settings by their key in the saved JSON: { key: ref }
+ * @param {SettingRefs} deps.projectSettings - the saved settings by their key in the saved JSON: { key: ref }
+ * @param {SettingRefs} deps.viewSettings - the saved settings that each browser tab has for itself, by their key
+ * @param {() => void} deps.beforeReceive - called before the project of another browser tab replaces this one
  * @param {import('vue').Ref<Deck[]>} deps.decks
  * @param {import('vue').Ref<string>} deps.activeDeckId
  * @param {import('vue').Ref<Label[]>} deps.labels
@@ -28,14 +32,31 @@ export const AUTOSAVE_DELAY = 500
  */
 export function createPersistence({
   storage,
-  persistedSettings,
+  projectSettings,
+  viewSettings,
+  beforeReceive,
   decks,
   activeDeckId,
   labels,
   saveDelay = AUTOSAVE_DELAY,
   lifecycleTarget = globalThis.window,
 }) {
-  const settingKeys = /** @type {(keyof ProjectSettings)[]} */ (Object.keys(persistedSettings))
+  const persistedSettings = { ...projectSettings, ...viewSettings }
+
+  /**
+   * Puts a project into the app.
+   *
+   * @param {Project} project
+   * @param {SettingRefs} settings - the settings to take from it; a missing one keeps its value
+   */
+  const applyProject = (project, settings) => {
+    for (const [key, setting] of Object.entries(settings)) {
+      const value = project[/** @type {keyof ProjectSettings} */ (key)]
+      if (value !== undefined && value !== null) setting.value = value
+    }
+    decks.value = project.decks
+    labels.value = project.labels
+  }
 
   /**
    * Replaces the whole project, labels included; throws and changes nothing if
@@ -48,13 +69,8 @@ export function createPersistence({
   const loadStateFromObject = (data) => {
     if (!isProjectObject(data)) throw new Error('Not a LocalDeck Label Studio project')
     const project = normalizeProject(data, generateId)
-    for (const key of settingKeys) {
-      const value = project[key]
-      if (value !== undefined && value !== null) persistedSettings[key].value = value
-    }
-    decks.value = project.decks
+    applyProject(project, persistedSettings)
     activeDeckId.value = project.activeDeckId
-    labels.value = project.labels
     unreadableProject.value = null
     return labels.value.length > 0
   }
@@ -130,6 +146,7 @@ export function createPersistence({
   let pendingSave = null
 
   const scheduleSave = () => {
+    if (isReceiving) return
     if (saveDelay <= 0) return saveState()
     if (pendingSave === null) pendingSave = setTimeout(saveState, saveDelay)
   }
@@ -143,6 +160,63 @@ export function createPersistence({
     deep: true,
   })
 
+  // Whether another tab changed the project, and this tab took the change over
+  const changedInOtherTab = ref(false)
+  // True while the project of another tab is put into this one: it is saved already.
+  // Saving it again would start an endless exchange between the tabs
+  let isReceiving = false
+
+  /**
+   * Whether what the tabs share differs. A setting that `before` doesn't have yet is no difference: the first save of
+   * an older project adds it.
+   *
+   * @param {Record<string, unknown>} before
+   * @param {Record<string, unknown>} after
+   */
+  const isChanged = (before, after) =>
+    ['labels', 'decks', ...Object.keys(projectSettings)].some(
+      (key) =>
+        before[key] !== undefined && JSON.stringify(before[key]) !== JSON.stringify(after[key]),
+    )
+
+  const readProject = (/** @type {string} */ text) =>
+    normalizeProject(parseProject(text), generateId)
+
+  /**
+   * Another tab saved the project. Both tabs save to the same place, so without this the
+   * tab that saves last would silently undo the work in the other one. What only this tab
+   * has comes back with undo.
+   *
+   * @param {string | null} [previous] - what was saved before
+   */
+  const receiveProject = (previous) => {
+    const saved = storage.getItem(STORAGE_KEY)
+    if (!saved) return
+    try {
+      if (unreadableProject.value !== null) {
+        loadStateFromObject(parseProject(saved))
+        return
+      }
+      const project = readProject(saved)
+      if (!isChanged(project, getStateObject())) return
+      // The other tab saved only its view: a change here that is not saved yet must stay
+      if (previous && !isChanged(readProject(previous), project)) return
+      if (pendingSave !== null) clearTimeout(pendingSave)
+      pendingSave = null
+      isReceiving = true
+      beforeReceive()
+      applyProject(project, projectSettings)
+      if (!decks.value.some((deck) => deck.id === activeDeckId.value))
+        activeDeckId.value = project.activeDeckId
+      changedInOtherTab.value = true
+      nextTick(() => {
+        isReceiving = false
+      })
+    } catch (e) {
+      console.error('Failed to read the project of another tab', e)
+    }
+  }
+
   // Closing or reloading the page, or leaving the tab (the last moment that
   // mobile browsers report reliably), saves what is still scheduled
   if (lifecycleTarget) {
@@ -150,6 +224,14 @@ export function createPersistence({
     lifecycleTarget.addEventListener('beforeunload', flushSave)
     lifecycleTarget.document?.addEventListener('visibilitychange', () => {
       if (lifecycleTarget.document.visibilityState === 'hidden') flushSave()
+    })
+    // Only the other tabs get this event, not the one that saved
+    lifecycleTarget.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) receiveProject(e.oldValue)
+    })
+    // A page that comes back with the Back button missed the events
+    lifecycleTarget.addEventListener('pageshow', (e) => {
+      if (e.persisted) receiveProject()
     })
   }
 
@@ -160,6 +242,7 @@ export function createPersistence({
     saveState,
     flushSave,
     saveFailed,
+    changedInOtherTab,
     loadStateFromObject,
     getStateObject,
     exportProject,

@@ -109,6 +109,7 @@ const onInputKeydown = (/** @type {KeyboardEvent} */ e) => {
       aria-label="Search icon"
       aria-haspopup="dialog"
       :aria-expanded="String(isOpen)"
+      :data-own-undo="typedText"
       @update:model-value="onType"
       @focus="onFocus"
       @click="open"

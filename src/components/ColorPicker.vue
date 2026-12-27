@@ -235,6 +235,7 @@ const toggleDropdown = async () => {
                   :id="hexId"
                   v-model="hexInput"
                   type="text"
+                  data-own-undo
                   @change="commitHex"
                   @blur="commitHex"
                   @keydown.enter="commitHex"

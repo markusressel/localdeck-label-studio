@@ -9,6 +9,8 @@ use for them.
 
 The **header** at the top holds these buttons:
 
+- The two arrows take back your last change, and bring it back again. See
+  [Undo and redo](saving.md#undo-and-redo).
 - **Help** opens this documentation in a new tab.
 - **GitHub** opens the project page on GitHub in a new tab, with the source code of the app.
 - **Import** loads a project from a file, and **Export** saves the project to a file. See

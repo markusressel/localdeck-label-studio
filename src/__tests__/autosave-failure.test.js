@@ -67,15 +67,15 @@ describe('the save warning in the app', () => {
     })
     const { saveFailed } = useStore()
     await nextTick() // the autosave of the starter labels has run
-    expect(wrapper.find('.save-warning').exists()).toBe(false)
+    expect(wrapper.find('.app-notice').exists()).toBe(false)
 
     saveFailed.value = true
     await nextTick()
-    expect(wrapper.find('.save-warning').text()).toContain('Your changes could not be saved.')
+    expect(wrapper.find('.app-notice').text()).toContain('Your changes could not be saved.')
 
     saveFailed.value = false
     await nextTick()
-    expect(wrapper.find('.save-warning').exists()).toBe(false)
+    expect(wrapper.find('.app-notice').exists()).toBe(false)
     wrapper.unmount()
   })
 })

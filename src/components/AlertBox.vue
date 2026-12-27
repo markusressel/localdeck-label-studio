@@ -3,12 +3,16 @@ import { Icon } from '@iconify/vue'
 import { computed } from 'vue'
 
 const { type } = defineProps({
+  // Shows a button that emits close; the parent then removes the box
+  closable: { type: Boolean, default: false },
   // warning, info, error or success; an error is read out at once (role=alert)
   type: {
     type: /** @type {import('vue').PropType<'warning' | 'info' | 'error' | 'success'>} */ (String),
     default: 'warning',
   },
 })
+
+const emit = defineEmits(['close'])
 
 const ICONS = {
   warning: 'mdi:alert-outline',
@@ -28,6 +32,16 @@ const iconName = computed(() => ICONS[type] || ICONS.warning)
     <div class="alert-content">
       <slot></slot>
     </div>
+    <button
+      v-if="closable"
+      type="button"
+      class="plain-btn close-btn"
+      title="Close"
+      aria-label="Close"
+      @click="emit('close')"
+    >
+      <Icon icon="mdi:close" />
+    </button>
   </div>
 </template>
 
@@ -49,6 +63,15 @@ const iconName = computed(() => ICONS[type] || ICONS.warning)
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.alert-content {
+  flex: 1;
+}
+
+.close-btn {
+  color: inherit;
+  font-size: 1.1rem;
 }
 
 /* Backgrounds and borders are the 500 shade of each color (src/colors.css) at 10% and 30%;
