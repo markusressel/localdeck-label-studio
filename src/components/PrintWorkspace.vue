@@ -117,10 +117,10 @@ watch(previewMode, (isOpen) => {
 #print-area {
   display: flex;
   position: fixed;
-  top: 76px;
+  top: var(--header-height);
   left: 0;
   width: 100%;
-  height: calc(100vh - 76px);
+  height: calc(100vh - var(--header-height));
   background: color-mix(in srgb, var(--slate-900) 98%, transparent);
   z-index: 40;
   transform: translateY(-120%);

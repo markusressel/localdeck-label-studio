@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { Icon } from '@iconify/vue'
 import { capSizeStyle } from '../../utils/capSize.js'
 import LabelTile from './LabelTile.vue'
+import { KEY_GAP } from './useDeckFit.js'
 
 const isDragging = defineModel('isDragging', { type: Boolean, required: true })
 const dropTarget = defineModel('dropTarget', {
@@ -11,13 +12,15 @@ const dropTarget = defineModel('dropTarget', {
   default: null,
 })
 
-const { columns, preview } = defineProps({
+const { columns, preview, scale } = defineProps({
   // The keys row by row; `label` is null for an empty key, `number` is the printed one
   keys: {
     type: /** @type {import('vue').PropType<DeckKey[]>} */ (Array),
     required: true,
   },
   columns: { type: Number, required: true },
+  // How large the keys are drawn, 1 is the real size
+  scale: { type: Number, required: true },
   // See LabelTile.vue
   preview: {
     type: /** @type {import('vue').PropType<PreviewSettings>} */ (Object),
@@ -28,11 +31,12 @@ const { columns, preview } = defineProps({
 // select(key), dropLabel({ labelId, fromSlot }, slot). moveContent: see LabelPreview.vue
 const emit = defineEmits(['select', 'dropLabel', 'moveContent'])
 
-const KEY_SCALE = 1.5
-
-const gridStyle = computed(() => ({ gridTemplateColumns: `repeat(${columns}, max-content)` }))
+const gridStyle = computed(() => ({
+  gridTemplateColumns: `repeat(${columns}, max-content)`,
+  gap: `${KEY_GAP}px`,
+}))
 // A key without a label has nothing that gives it its size
-const emptyKeyStyle = computed(() => capSizeStyle(preview.width, preview.height, KEY_SCALE))
+const emptyKeyStyle = computed(() => capSizeStyle(preview.width, preview.height, scale))
 </script>
 
 <template>
@@ -48,7 +52,7 @@ const emptyKeyStyle = computed(() => capSizeStyle(preview.width, preview.height,
       :style="key.label ? null : emptyKeyStyle"
       :label="key.label"
       :preview="preview"
-      :scale="KEY_SCALE"
+      :scale="scale"
       :is-selected="key.isSelected"
       :drop-id="'deck-' + key.index"
       :drag-source="String(key.index)"
@@ -65,7 +69,6 @@ const emptyKeyStyle = computed(() => capSizeStyle(preview.width, preview.height,
 <style scoped>
 .device-grid {
   display: grid;
-  gap: 6px;
 }
 
 .slot-hardware-index {

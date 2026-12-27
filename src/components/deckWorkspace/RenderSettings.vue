@@ -18,12 +18,11 @@ const isOpen = ref(false)
         class="floating-btn"
         :class="{ active: isOpen }"
         title="2D Render Settings"
+        aria-label="2D Render Settings"
         :aria-expanded="isOpen"
         @click="isOpen = !isOpen"
       >
         <Icon icon="mdi:cog" />
-        <span>2D Render Settings</span>
-        <Icon :icon="isOpen ? 'mdi:chevron-up' : 'mdi:chevron-down'" />
       </button>
 
       <div v-if="isOpen" class="settings-panel">
@@ -84,7 +83,7 @@ const isOpen = ref(false)
   gap: 0.5rem;
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  padding: 0.5rem 1rem;
+  padding: 0.5rem;
   border-radius: 8px;
   cursor: pointer;
   color: var(--text-muted);

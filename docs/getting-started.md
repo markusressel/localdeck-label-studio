@@ -19,7 +19,8 @@ Below the header with its buttons, the screen has four parts:
 - The **deck** at the top left is a picture of your LocalDeck. Each key of it shows the label that goes into it.
 - The **label library** below it holds all labels of your project, also those that are on no key.
 - **Project Settings** at the top right hold what all labels share: their size, their
-  [material](usage/project-settings.md#label-properties) and their default look.
+  [material](usage/project-settings.md#label-properties) and their default look. While a label is selected, only their
+  title shows: click it to open them.
 - **Edit Label** below it changes the label you clicked last.
 
 [The screen](usage/index.md) describes each part in detail.

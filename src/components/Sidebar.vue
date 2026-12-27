@@ -1,5 +1,5 @@
 <script setup>
-import { computed, useTemplateRef } from 'vue'
+import { computed, ref, useId, useTemplateRef } from 'vue'
 import { Icon } from '@iconify/vue'
 import { usePanelHeight } from '../composables/usePanelHeight.js'
 import { useStore } from '../composables/useStore.js'
@@ -13,6 +13,11 @@ const selectedLabel = computed(
   () => (selectedId.value && labelsById.value.get(selectedId.value)) || null,
 )
 
+// While a label is edited, Project Settings are folded to their title, unless the user opens them
+const isUnfolded = ref(false)
+const showsSettings = computed(() => !selectedLabel.value || isUnfolded.value)
+const settingsId = useId()
+
 // Project Settings keeps at least `min`; Edit Label below keeps the rest, at least
 // `reserved` with the gaps and the drag handle
 const { shownHeight, resizeBy } = usePanelHeight({
@@ -21,24 +26,41 @@ const { shownHeight, resizeBy } = usePanelHeight({
   min: 150,
   reserved: 180,
 })
+const settingsStyle = computed(() => {
+  if (!selectedLabel.value) return { flex: '1' }
+  return isUnfolded.value ? { flex: `0 0 ${shownHeight.value}px` } : null
+})
 </script>
 
 <template>
   <aside ref="sidebarRef" class="sidebar-section">
     <div
       class="editor-panel global-panel"
-      :style="{ flex: selectedLabel ? `0 0 ${shownHeight}px` : '1' }"
+      :class="{ 'is-folded': !showsSettings }"
+      :style="settingsStyle"
     >
       <div class="panel-header">
-        <h2>Project Settings</h2>
+        <h2 v-if="selectedLabel" class="fold-title">
+          <button
+            type="button"
+            class="plain-btn fold-btn"
+            :aria-expanded="isUnfolded"
+            :aria-controls="settingsId"
+            @click="isUnfolded = !isUnfolded"
+          >
+            Project Settings
+            <Icon :icon="isUnfolded ? 'mdi:chevron-up' : 'mdi:chevron-down'" />
+          </button>
+        </h2>
+        <h2 v-else>Project Settings</h2>
       </div>
-      <div class="panel-content">
+      <div v-show="showsSettings" :id="settingsId" class="panel-content">
         <div class="panel-body">
           <ProjectSettings />
         </div>
       </div>
     </div>
-    <DragHandle v-if="selectedLabel" @resize="resizeBy" />
+    <DragHandle v-if="selectedLabel && isUnfolded" @resize="resizeBy" />
 
     <div v-if="selectedLabel" class="editor-panel detail-panel">
       <div class="panel-header">
@@ -78,7 +100,7 @@ const { shownHeight, resizeBy } = usePanelHeight({
 
 <style scoped>
 .sidebar-section {
-  width: 400px;
+  width: clamp(320px, 28vw, 400px);
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -86,10 +108,31 @@ const { shownHeight, resizeBy } = usePanelHeight({
   height: 100%;
 }
 
+/* Project Settings and Edit Label stand close together while no bar is between them */
+.sidebar-section:has(.is-folded) {
+  gap: 0.75rem;
+}
+
 .global-panel {
   flex: none;
   height: auto;
   min-height: 150px;
+}
+
+.global-panel.is-folded {
+  min-height: 0;
+}
+
+.fold-title {
+  flex: 1;
+}
+
+.fold-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  font-weight: inherit;
 }
 
 .detail-panel {
@@ -111,7 +154,7 @@ const { shownHeight, resizeBy } = usePanelHeight({
 }
 
 .panel-header {
-  padding: 1.25rem 1.5rem;
+  padding: 0.9rem 1.5rem;
   border-bottom: 1px solid var(--card-border);
   display: flex;
   justify-content: space-between;
@@ -138,7 +181,7 @@ const { shownHeight, resizeBy } = usePanelHeight({
 }
 
 .panel-body {
-  padding: 1.5rem;
+  padding: 1rem 1.5rem 1.5rem;
   flex: 1;
 }
 

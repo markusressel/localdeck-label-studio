@@ -55,12 +55,12 @@ const effect = defineModel('effect', { type: String, required: true })
 }
 
 .brightness-slider {
-  width: 150px;
-  min-width: 120px;
+  flex: 0 1 150px;
+  min-width: 70px;
 }
 
 .effect-select {
-  min-width: 120px;
-  margin-left: 0.5rem;
+  flex: 0 1 150px;
+  min-width: 110px;
 }
 </style>

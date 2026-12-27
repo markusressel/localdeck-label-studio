@@ -162,11 +162,12 @@ watch(
 
 <style scoped>
 .section-header {
-  padding: 1.25rem 1.5rem;
+  padding: 0.6rem 1.25rem;
   border-bottom: 1px solid var(--card-border);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  gap: 0.5rem 1rem;
   background: color-mix(in srgb, var(--slate-900) 90%, transparent);
   position: sticky;
   top: 0;
@@ -192,9 +193,9 @@ watch(
 }
 
 .library-search {
-  /* The first part that gets narrower */
-  flex: 0 1 200px;
-  min-width: 90px;
+  /* Gets narrower before the header needs a second row */
+  flex: 4 1 90px;
+  max-width: 200px;
 }
 
 .outline-btn {
@@ -242,10 +243,10 @@ watch(
 }
 
 .interactive-grid {
-  padding: 2rem;
+  padding: 1rem 1.25rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 2rem;
+  gap: 1.5rem;
   align-content: flex-start;
   overflow-y: auto;
   flex: 1;

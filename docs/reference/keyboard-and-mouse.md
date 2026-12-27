@@ -19,8 +19,8 @@
 | ++delete++ or ++backspace++ | Takes the label off the key you clicked; it stays in the library. Does nothing while the print view is open. See [Decks](../usage/decks.md#take-a-label-off-a-key). |
 | ++ctrl++ + drag the text or the icon of a label (++cmd++ on a Mac) | Moves the text or the icon on the label; it snaps to the middle. See [Designing labels](../usage/labels.md#moving-the-text-or-the-icon). |
 | ++esc++ in **Search labels...** | Empties the search. |
-| Drag the bar below the deck, or between Project Settings and Edit Label | Changes the height of the parts. |
-| Double click on the bar below the deck | Makes the deck as high as it needs to be. |
+| Drag the bar below the deck, or between the open Project Settings and Edit Label | Changes the height of the parts. |
+| Double click on the bar below the deck | Gives the deck its normal height again. |
 
 ## Fields
 
@@ -29,7 +29,7 @@
 | Mouse wheel over a number field you clicked | Raises or lowers the number. Over any other number field, the wheel scrolls as usual. |
 | ++arrow-up++ or ++arrow-down++ in a number field | Raises or lowers the number like its arrows. |
 | ++arrow-left++ or ++arrow-right++ on a slider, such as **Brightness** | Moves it one step. ++shift++ with an arrow moves it ten steps, ++page-up++ and ++page-down++ move it by a tenth, ++home++ and ++end++ to its ends. |
-| ++arrow-up++ or ++arrow-down++ on the bar below the deck, or between Project Settings and Edit Label | Changes the height of the parts. ++enter++ on the bar below the deck makes the deck as high as it needs to be. |
+| ++arrow-up++ or ++arrow-down++ on the bar below the deck, or between the open Project Settings and Edit Label | Changes the height of the parts. ++enter++ on the bar below the deck gives the deck its normal height again. |
 | ++space++ on a checkbox or a switch | Ticks or unticks it. |
 | ++arrow-down++ on a list of choices, such as **Paper Format** | Opens it and moves through the choices; ++enter++ takes the marked one. Typing the first letters of a choice jumps to it, and takes it at once while the list is closed. |
 | ++arrow-down++ in the icon field | Moves from the field into the list of icons; ++tab++ moves on from icon to icon. |

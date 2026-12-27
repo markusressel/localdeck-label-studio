@@ -1,9 +1,13 @@
 import { expect, test } from './fixtures.js'
 import { printViewSettled } from './locators.js'
 
+// They are folded while a label is edited
+const openProjectSettings = (page) => page.getByRole('button', { name: 'Project Settings' }).click()
+
 const option = (page, name) => page.getByRole('option', { name, exact: true })
 
 test('a list is used with the keyboard and gives the focus back', async ({ page }) => {
+  await openProjectSettings(page)
   const material = page.getByRole('combobox', { name: 'Material' })
   const list = page.getByRole('listbox')
   await expect(material).toHaveText('Transparent Film')
@@ -38,6 +42,7 @@ test('a list is used with the keyboard and gives the focus back', async ({ page 
 })
 
 test('one click closes a list and does its work beside it', async ({ page }) => {
+  await openProjectSettings(page)
   await page.getByRole('combobox', { name: 'Material' }).click()
   await expect(page.getByRole('listbox')).toBeVisible()
   // The rest of the page is hidden from screen readers now, so it can't be found by role
@@ -78,7 +83,8 @@ test('a slider follows the mouse, also outside of it, and then the keys', async 
 
   await page.mouse.move(x + width / 2, y + height / 2)
   await page.mouse.down()
-  await expect(brightness).toHaveAttribute('aria-valuenow', '50')
+  // The mouse moves in whole pixels, which are more than 1 % of the bar
+  await expect(brightness).toHaveAttribute('aria-valuenow', /^(49|50|51)$/)
   await page.mouse.move(x + width + 60, y + height + 80, { steps: 4 })
   await expect(brightness).toHaveAttribute('aria-valuenow', '100')
   await page.mouse.up()

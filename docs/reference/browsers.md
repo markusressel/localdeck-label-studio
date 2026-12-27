@@ -4,6 +4,9 @@ The app runs in a current desktop browser, such as Firefox, Chrome or Edge, on a
 Placing labels and arranging the print sheet work by drag and drop, and moving the text of a label needs a Ctrl or Cmd
 key, so phones and tablets are not a good fit.
 
+In a narrow window, Project Settings and Edit Label move below the label library: scroll down to reach them. The
+buttons at the top then show only their icons.
+
 The app needs an internet connection to load the app itself and its font, and to search for icons, which come from the
 servers of Iconify. Without the font, the app uses a font of your computer. The icons on your labels need no connection
 once they are there: the project keeps their drawings. If an icon could not be loaded, the

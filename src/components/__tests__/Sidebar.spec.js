@@ -50,10 +50,28 @@ describe('Sidebar.vue', () => {
     expect(wrapper.find('.empty-state').exists()).toBe(true)
   })
 
+  const settingsButton = () => wrapper.find('.fold-btn')
+  const showsSettings = () =>
+    wrapper.find('.project-settings').element.closest('.panel-content').style.display !== 'none'
+
+  it('folds Project Settings while a label is edited, until the user opens them', async () => {
+    wrapper = mount(Sidebar)
+    expect(showsSettings()).toBe(true)
+    expect(settingsButton().exists()).toBe(false)
+
+    store.selectedId.value = store.addLabel({ text: 'Lamp' })
+    await nextTick()
+    expect(showsSettings()).toBe(false)
+    expect(settingsButton().attributes('aria-expanded')).toBe('false')
+    await settingsButton().trigger('click')
+    expect(showsSettings()).toBe(true)
+  })
+
   it('shrinks a saved Project Settings height that no longer fits the window', async () => {
     store.selectedId.value = store.addLabel({ text: 'Lamp' })
     store.globalPanelHeight.value = 600
     wrapper = mount(Sidebar)
+    await settingsButton().trigger('click')
     await setSidebarHeight(1000)
     expect(wrapper.find('.global-panel').attributes('style')).toContain('0 0 600px')
     await setSidebarHeight(500)
