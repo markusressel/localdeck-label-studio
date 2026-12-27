@@ -1,6 +1,6 @@
 <script setup>
 /** @import { Label, LabelStyle } from '../../types.js' */
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import ColorPicker from '../ColorPicker.vue'
 import CustomCheckbox from '../CustomCheckbox.vue'
 import CustomInput from '../CustomInput.vue'
@@ -17,6 +17,9 @@ const { label, defaults } = defineProps({
 
 // A patch with the changed fields of the label
 const emit = defineEmits(['update'])
+
+const inputRef = useTemplateRef('inputRef')
+defineExpose({ selectText: () => inputRef.value?.select() })
 
 const isMoved = computed(() => !!label.textOffsetX || !!label.textOffsetY)
 
@@ -40,6 +43,7 @@ const isOverridden = computed({
 
     <div class="control-group">
       <CustomInput
+        ref="inputRef"
         :model-value="label.text"
         multiline
         aria-label="Label Text"

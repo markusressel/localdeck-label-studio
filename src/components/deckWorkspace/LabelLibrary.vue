@@ -1,8 +1,7 @@
 <script setup>
 /** @import { Label, PreviewSettings } from '../../types.js' */
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { Icon } from '@iconify/vue'
-import { capSizeStyle } from '../../utils/capSize.js'
 import CustomInput from '../CustomInput.vue'
 import CustomSlider from '../CustomSlider.vue'
 import LabelTile from './LabelTile.vue'
@@ -14,7 +13,7 @@ const dropTarget = defineModel('dropTarget', {
   default: null,
 })
 
-const { labels, preview } = defineProps({
+const { labels, selectedId } = defineProps({
   labels: {
     type: /** @type {import('vue').PropType<Label[]>} */ (Array),
     required: true,
@@ -38,11 +37,11 @@ const emit = defineEmits(['select', 'add', 'fillDeck', 'reorder', 'moveContent']
 const MIN_ZOOM = 1
 const MAX_ZOOM = 6
 const ZOOM_STEP = 0.5
+// Room for the frame of a label that is scrolled into view, in px
+const TILE_MARGIN = 16
 const zoomBy = (/** @type {number} */ step) => {
   zoom.value = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom.value + step))
 }
-
-const addButtonStyle = computed(() => capSizeStyle(preview.width, preview.height, zoom.value))
 
 const search = ref('')
 const foundLabels = computed(() => {
@@ -52,6 +51,31 @@ const foundLabels = computed(() => {
     value && value.toLowerCase().includes(query)
   return labels.filter((l) => matches(l.text) || matches(l.icon))
 })
+
+const add = () => {
+  // A search would hide the new label
+  search.value = ''
+  emit('add')
+}
+
+// Shows the selected label, such as a new one at the end or the one of a clicked key. Not with scrollIntoView(),
+// which would scroll the parts around the list, too
+const listRef = useTemplateRef('listRef')
+watch(
+  [() => selectedId, () => labels.length],
+  () => {
+    const list = listRef.value
+    const tile = /** @type {HTMLElement | null | undefined} */ (list?.querySelector('.is-selected'))
+    if (!list || !tile) return
+    const [view, box] = [list.getBoundingClientRect(), tile.getBoundingClientRect()]
+    const toTop = box.top - view.top - TILE_MARGIN
+    const toBottom = box.bottom - view.bottom + TILE_MARGIN
+    // Its top matters more when it is higher than the list
+    if (toTop < 0) list.scrollTop += toTop
+    else if (toBottom > 0) list.scrollTop += Math.min(toTop, toBottom)
+  },
+  { flush: 'post' },
+)
 </script>
 
 <template>
@@ -70,9 +94,12 @@ const foundLabels = computed(() => {
         />
       </div>
 
+      <button type="button" class="outline-btn" title="Add new label to library" @click="add">
+        <Icon icon="mdi:plus" /> New Label
+      </button>
       <button
         type="button"
-        class="fill-btn"
+        class="outline-btn"
         title="Put labels that are not on this deck yet onto its empty keys"
         @click="emit('fillDeck')"
       >
@@ -112,7 +139,7 @@ const foundLabels = computed(() => {
       </div>
     </div>
 
-    <div class="interactive-grid">
+    <div ref="listRef" class="interactive-grid">
       <LabelTile
         v-for="label in foundLabels"
         :key="label.id"
@@ -129,17 +156,6 @@ const foundLabels = computed(() => {
         @drop-label="emit('reorder', $event.labelId, label.id)"
         @move-content="(labelId, changes) => emit('moveContent', labelId, changes)"
       />
-
-      <button
-        type="button"
-        class="add-grid-item"
-        :style="addButtonStyle"
-        title="Add new label to library"
-        aria-label="Add new label to library"
-        @click="emit('add')"
-      >
-        <Icon icon="mdi:plus" />
-      </button>
     </div>
   </div>
 </template>
@@ -157,6 +173,11 @@ const foundLabels = computed(() => {
   z-index: 30;
 }
 
+.section-header > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .section-header h2 {
   font-size: 1.1rem;
   margin: 0;
@@ -171,11 +192,12 @@ const foundLabels = computed(() => {
 }
 
 .library-search {
-  margin-left: 1rem;
-  width: 200px;
+  /* The first part that gets narrower */
+  flex: 0 1 200px;
+  min-width: 90px;
 }
 
-.fill-btn {
+.outline-btn {
   background: transparent;
   color: var(--primary);
   border: 1px dashed var(--primary);
@@ -184,9 +206,8 @@ const foundLabels = computed(() => {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  margin-left: 0.5rem;
 }
-.fill-btn:hover {
+.outline-btn:hover {
   background: color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
@@ -210,7 +231,7 @@ const foundLabels = computed(() => {
 }
 
 .zoom-slider {
-  width: 100px;
+  width: 80px;
 }
 
 .zoom-text {
@@ -242,28 +263,5 @@ const foundLabels = computed(() => {
 .grid-item-wrapper.is-selected {
   outline: 3px solid var(--primary);
   outline-offset: 4px;
-}
-
-.add-grid-item {
-  padding: 0;
-  box-shadow: none;
-  border: 2px dashed var(--card-border);
-  border-radius: 6px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  cursor: pointer;
-  color: var(--text-muted);
-  transition: all 0.2s;
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.add-grid-item:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 5%, transparent);
-}
-.add-grid-item svg {
-  font-size: 1.5rem;
 }
 </style>

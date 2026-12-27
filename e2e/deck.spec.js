@@ -89,3 +89,16 @@ test('the handle below the deck resizes it, and a double-click fits it again', a
   await handle.dblclick()
   await expect.poll(async () => (await centerOf(handle)).y).toBeCloseTo(fitted.y, 0)
 })
+
+test('a click on an empty key makes a label there, ready to be typed', async ({ page }) => {
+  await deckKey(page, 1).click()
+  await page.keyboard.type('Cinema')
+  await expect(deckKey(page, 1)).toContainText('Cinema')
+  await expect(libraryLabel(page, 'Cinema')).toBeInViewport()
+})
+
+test('a new label is ready to be typed, and shown in the library', async ({ page }) => {
+  await page.getByRole('button', { name: 'New Label' }).click()
+  await page.keyboard.type('Cinema')
+  await expect(libraryLabel(page, 'Cinema')).toBeInViewport()
+})

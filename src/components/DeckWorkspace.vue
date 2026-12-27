@@ -43,7 +43,7 @@ const {
   matrixWidth,
   matrixHeight,
   totalMatrixSlots,
-  addLabel,
+  addLabelToFill,
   updateLabel,
   placeLabelInSlot,
   moveLibraryLabel,
@@ -90,6 +90,7 @@ const { selectKey, selectLibraryLabel, isKeySelected } = useKeySelection({
   // The print view covers the deck: don't change keys the user can't see
   canClear: () => !previewMode.value,
   clearSlot,
+  addLabel: addLabelToFill,
 })
 
 // The keys of the active deck, row by row: their slot index, label (or null) and printed key number
@@ -185,7 +186,7 @@ const dropTarget = ref(null)
       :ids-on-keys="labelIdsOnKeys"
       :preview="preview"
       @select="selectLibraryLabel"
-      @add="addLabel()"
+      @add="addLabelToFill()"
       @fill-deck="fillMatrix"
       @reorder="moveLibraryLabel"
       @move-content="updateLabel"

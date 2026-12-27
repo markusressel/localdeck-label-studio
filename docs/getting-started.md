@@ -9,7 +9,7 @@ Open [the app](https://markusressel.github.io/localdeck-label-studio/) in your b
 no account to create.
 
 On the first start, the app shows a deck called "Main Deck" with 6 columns and 4 rows, like a LocalDeck, and puts a
-starter label on each key: a room or a device with a fitting icon, chosen at random. They are examples to try things
+starter label on each key: a room, a device or a scene with a fitting icon. They are examples to try things
 with: change them, or delete them with **Delete Label** in **Edit Label**.
 
 ![The app with a sample project: the deck at the top, the label library below it, the project settings and the label editor on the right](images/screenshot.png){ .screenshot }
@@ -41,9 +41,9 @@ Click a key of the deck. Its label gets a pencil mark, and **Edit Label** shows 
 The key shows the change at once. If the text breaks in the middle of a word, the label is too narrow for it: use a
 shorter word, or a smaller text size (see [Designing labels](usage/labels.md#text)).
 
-To make a new label instead, click the **+** tile at the end of the label library. Then drag it from the library onto a
-key: see [Put labels on keys](usage/decks.md#put-labels-on-keys). A label you drag from the library stays in the
-library, and you can put the same label on several keys.
+To make a new label instead, click an empty key, and type its text. To use a label that exists already, drag it from the
+label library onto a key: see [Put labels on keys](usage/decks.md#put-labels-on-keys). It stays in the library, and you
+can put the same label on several keys.
 
 ## 3. Check the light
 

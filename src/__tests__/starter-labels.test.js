@@ -40,6 +40,13 @@ describe('loadState and the starter labels', () => {
     expect(reopened.decks.value[0].name).toBe('Kept Deck')
   })
 
+  it('puts a different label on each key', () => {
+    const store = createStore({ storage: createMemoryStorage() })
+    store.seedDefaultLabels()
+    expect(new Set(store.labels.value.map((l) => l.text)).size).toBe(24)
+    expect(new Set(store.labels.value.map((l) => l.icon)).size).toBe(24)
+  })
+
   it('reports unreadable saved data as not loaded', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const storage = createMemoryStorage()

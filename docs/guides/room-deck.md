@@ -19,10 +19,9 @@ first deck too; a change to it shows on both decks.
 
 For each label that is new:
 
-1. Click the **+** tile at the end of the label library.
-2. Drag the new label, "New Label", onto a key of the deck.
-3. Click the label on the key. In **Edit Label**, choose its icon and type its text, as
-   [Designing labels](../usage/labels.md) explains.
+1. Click an empty key of the deck. It gets a new label.
+2. Type the text of the label.
+3. In **Edit Label**, choose its icon, as [Designing labels](../usage/labels.md) explains.
 
 If a label of the first deck should look different in the kitchen, don't change it: select it, click the copy icon at
 the top of **Edit Label**, change the copy, and put the copy on the kitchen deck.

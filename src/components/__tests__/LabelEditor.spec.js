@@ -23,6 +23,20 @@ describe('LabelEditor.vue', () => {
     expect(label.text).toBe('New Text')
   })
 
+  it('puts the cursor into the text of a new label, once, so that typing replaces it', () => {
+    store.addLabelToFill()
+    label = store.labels.value.at(-1)
+    const open = () => {
+      const wrapper = mount(LabelEditor, { props: { label }, attachTo: document.body })
+      const field = wrapper.find('textarea').element
+      const state = [document.activeElement === field, field.selectionEnd - field.selectionStart]
+      wrapper.unmount()
+      return state
+    }
+    expect(open()).toEqual([true, 'New Label'.length])
+    expect(open()[0]).toBe(false)
+  })
+
   it('resets a moved icon with the Reset Pos button', async () => {
     store.updateLabel(label.id, { iconOffsetX: 3, iconOffsetY: -2 })
     const wrapper = mountEditor()
